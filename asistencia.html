@@ -556,11 +556,7 @@
 
       try {
         await html5Qr.start(
-          {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          },
+          { facingMode: 'environment' },
           config,
           async (decodedText) => {
             if (procesandoScan) return;
