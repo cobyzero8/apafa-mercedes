@@ -365,7 +365,7 @@
     }
 
     function obtenerHoraBaseEvento(ev) {
-      return ev?.hora || ev?.hora_inicio || ev?.hora_evento || null;
+      return ev?.hora_inicio || ev?.hora || ev?.hora_evento || null;
     }
 
     function obtenerToleranciaEvento(ev) {
@@ -514,6 +514,7 @@
           titulo,
           fecha,
           tipo,
+          hora_inicio: `${hora}:00`,
           hora_tolerancia: sumarMinutosHora(hora, 15),
           habilitada: false
         })
