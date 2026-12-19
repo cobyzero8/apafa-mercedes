@@ -92,50 +92,58 @@
       </a>
     </section>
 
-    <!-- Gestión de roles de la Junta (Solo Admin) -->
-    <section id="secRolesAdmin" class="mercedes-card p-5 border-2 border-yellow-400 hidden space-y-4">
+    <!-- Gestión de usuarios de la Junta (Solo Admin) -->
+    <section id="secUsuariosApafa" class="mercedes-card p-5 border-2 border-yellow-400 hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-extrabold text-[#b80000] text-base">Gestión de roles de la Junta (Solo Admin)</h2>
+          <h2 class="font-extrabold text-[#b80000] text-base">Usuarios de la Junta (Solo Admin)</h2>
           <p class="text-xs text-slate-600">
-            Primero crea el usuario en Supabase Auth; luego asigna, cambia o desactiva aquí su rol en APAFA.
+            Agrega o actualiza miembros en Supabase (<code>apafa_usuarios</code>). Todos pueden escanear QR en reuniones.
           </p>
         </div>
         <span class="px-3 py-1 rounded-full bg-yellow-100 text-[#9e0000] text-xs font-bold border border-yellow-300">
-          ● Huanta · Control de accesos
+          ● Huanta · Primaria
         </span>
       </div>
 
-      <form id="formRol" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+      <form id="formUsuarioApafa" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
         <input
-          id="inputUuid"
+          id="uNombre"
           type="text"
           required
-          placeholder="UUID del usuario (Auth / perfiles)"
-          class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+          placeholder="Nombre completo"
+          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+        />
+        <input
+          id="uUsuario"
+          type="text"
+          required
+          placeholder="Usuario (ej. tesorera)"
+          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+        />
+        <input
+          id="uPin"
+          type="text"
+          required
+          placeholder="PIN / Clave"
+          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
         />
         <select
-          id="selectRol"
-          class="sm:col-span-3 rounded-xl border-2 border-[#ff0000] px-3 py-2.5 text-sm font-semibold bg-white"
+          id="uRol"
+          class="sm:col-span-2 rounded-xl border-2 border-[#ff0000] px-3 py-2.5 text-sm font-semibold bg-white"
         >
-          <option value="directiva">directiva</option>
-          <option value="tesorero">tesorero</option>
-          <option value="fiscalizador">fiscalizador</option>
+          <option value="directiva">directiva (Secretaria)</option>
+          <option value="tesorero">tesorero (Caja)</option>
+          <option value="fiscalizador">fiscalizador (Vigilancia)</option>
           <option value="admin">admin</option>
-        </select>
-        <select
-          id="selectEstado"
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
-        >
-          <option value="true">Activo</option>
-          <option value="false">Inactivo</option>
         </select>
         <button
           type="submit"
+          id="btnGuardarUsuario"
           style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15; border-radius: 0.75rem; padding: 0.625rem 1rem; font-weight: 700; font-size: 0.875rem; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(255, 0, 0, 0.55);"
           class="sm:col-span-2 w-full"
         >
-          Guardar rol
+          Guardar
         </button>
       </form>
 
@@ -143,13 +151,14 @@
         <table class="w-full text-sm text-left border-collapse min-w-[540px]">
           <thead>
             <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
-              <th class="py-2.5 px-3">Correo</th>
               <th class="py-2.5 px-3">Nombre</th>
-              <th class="py-2.5 px-3">Rol APAFA</th>
+              <th class="py-2.5 px-3">Usuario</th>
+              <th class="py-2.5 px-3">Rol</th>
               <th class="py-2.5 px-3">Estado</th>
+              <th class="py-2.5 px-3">Acción</th>
             </tr>
           </thead>
-          <tbody id="tablaRoles" class="divide-y divide-red-100 bg-white"></tbody>
+          <tbody id="tablaUsuariosApafa" class="divide-y divide-red-100 bg-white"></tbody>
         </table>
       </div>
     </section>
@@ -159,71 +168,112 @@
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
 
+    const infoUsuario = document.getElementById('infoUsuario');
+    const secUsuariosApafa = document.getElementById('secUsuariosApafa');
+    const tablaUsuariosApafa = document.getElementById('tablaUsuariosApafa');
+
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
 
-    document.getElementById('infoUsuario').textContent =
-      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+    infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    if (usuario.rol === 'admin') {
-      document.getElementById('secRolesAdmin').classList.remove('hidden');
-      await cargarRoles();
-    }
-
-    async function cargarRoles() {
-      const { data: roles, error } = await supabase
-        .from('apafa_roles_usuario')
-        .select('user_id, rol, activo');
+    async function cargarUsuariosApafa() {
+      const { data, error } = await supabase
+        .from('apafa_usuarios')
+        .select('id, nombre, usuario, rol, activo')
+        .order('creado_en', { ascending: true });
 
       if (error) {
-        alert('Error al cargar roles: ' + error.message);
+        alert('Error al cargar usuarios: ' + error.message);
         return;
       }
 
-      const { data: perfiles } = await supabase
-        .from('perfiles')
-        .select('id, nombre, email');
-
-      const mapaPerfiles = new Map((perfiles || []).map((p) => [p.id, p]));
-      const tbody = document.getElementById('tablaRoles');
-
-      tbody.innerHTML = (roles || []).map((r) => {
-        const p = mapaPerfiles.get(r.user_id);
-        return `
+      if (!data || data.length === 0) {
+        tablaUsuariosApafa.innerHTML = `
           <tr>
-            <td class="py-2.5 px-3">${p?.email || r.user_id}</td>
-            <td class="py-2.5 px-3">${p?.nombre || '—'}</td>
-            <td class="py-2.5 px-3 font-extrabold text-[#c80000]">${r.rol}</td>
-            <td class="py-2.5 px-3">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${r.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
-                ${r.activo ? 'Activo' : 'Inactivo'}
-              </span>
+            <td colspan="5" class="py-5 px-3 text-center text-slate-500">
+              No hay usuarios registrados en <code>apafa_usuarios</code> todavía.
             </td>
           </tr>
         `;
-      }).join('');
-    }
-
-    document.getElementById('formRol')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const user_id = document.getElementById('inputUuid').value.trim();
-      const rol = document.getElementById('selectRol').value;
-      const activo = document.getElementById('selectEstado').value === 'true';
-
-      const { error } = await supabase
-        .from('apafa_roles_usuario')
-        .upsert({ user_id, rol, activo }, { onConflict: 'user_id' });
-
-      if (error) {
-        alert('Error al guardar rol: ' + error.message);
         return;
       }
 
-      e.target.reset();
-      await cargarRoles();
-      alert('Rol actualizado.');
+      tablaUsuariosApafa.innerHTML = data.map((u) => `
+        <tr class="hover:bg-red-50/60 transition">
+          <td class="py-2.5 px-3 font-medium">${u.nombre}</td>
+          <td class="py-2.5 px-3">${u.usuario}</td>
+          <td class="py-2.5 px-3 font-extrabold text-[#c80000]">${u.rol}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+              ${u.activo ? 'Activo' : 'Inactivo'}
+            </span>
+          </td>
+          <td class="py-2.5 px-3">
+            <button
+              type="button"
+              data-id="${u.id}"
+              data-activo="${!u.activo}"
+              class="btnToggleUsuario px-2.5 py-1 rounded-lg bg-yellow-100 text-[#9e0000] border border-yellow-300 hover:bg-yellow-200 text-xs font-bold cursor-pointer"
+            >
+              ${u.activo ? 'Desactivar' : 'Activar'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      tablaUsuariosApafa.querySelectorAll('.btnToggleUsuario').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const activo = btn.dataset.activo === 'true';
+          const { error: errUpd } = await supabase
+            .from('apafa_usuarios')
+            .update({ activo })
+            .eq('id', btn.dataset.id);
+
+          if (errUpd) {
+            alert('Error al cambiar estado: ' + errUpd.message);
+            return;
+          }
+          await cargarUsuariosApafa();
+        });
+      });
+    }
+
+    document.getElementById('formUsuarioApafa')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btnGuardar = document.getElementById('btnGuardarUsuario');
+      btnGuardar.disabled = true;
+
+      try {
+        const payload = {
+          nombre: document.getElementById('uNombre').value.trim(),
+          usuario: document.getElementById('uUsuario').value.trim().toLowerCase(),
+          pin: document.getElementById('uPin').value.trim(),
+          rol: document.getElementById('uRol').value,
+          activo: true
+        };
+
+        const { error } = await supabase
+          .from('apafa_usuarios')
+          .upsert(payload, { onConflict: 'usuario' });
+
+        if (error) throw new Error('Error al guardar usuario: ' + error.message);
+
+        e.target.reset();
+        await cargarUsuariosApafa();
+        alert('Usuario guardado en apafa_usuarios.');
+      } catch (err) {
+        alert(err.message || 'No se pudo guardar el usuario.');
+      } finally {
+        btnGuardar.disabled = false;
+      }
     });
+
+    if (usuario.rol === 'admin') {
+      secUsuariosApafa.classList.remove('hidden');
+      await cargarUsuariosApafa();
+    }
   </script>
 </body>
 </html>
