@@ -8,168 +8,128 @@
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    @page {
-      size: A4 portrait;
-      margin: 8mm;
-    }
-
-    .fotocheck-card {
-      position: relative;
-      width: 340px;
-      height: 214px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid #facc15;
-      background: #ffffff;
-      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      page-break-inside: avoid;
-      break-inside: avoid;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    /* Marca de agua sutil anti-copia visual */
-    .marca-agua-seguridad {
-      position: absolute;
-      inset: 38px 24px 24px 10px;
+    .hoja-carnets {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      place-items: center;
-      font-size: 7px;
-      font-weight: 800;
-      letter-spacing: 1.6px;
-      color: rgba(184, 0, 0, 0.065);
-      transform: rotate(-18deg);
-      pointer-events: none;
-      user-select: none;
-      z-index: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6mm;
+      margin-bottom: 8mm;
     }
 
-    .fotocheck-header {
-      position: relative;
-      z-index: 3;
-      background: linear-gradient(90deg, #ff0000 0%, #b80000 100%);
-      color: #ffffff;
-      padding: 5px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid #facc15;
-    }
-
-    .fotocheck-body-frente {
-      position: relative;
-      z-index: 1;
-      flex: 1;
-      padding: 6px 26px 5px 12px;
+    .carnet-pair {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      background: #ffffff;
+      gap: 2mm;
+      break-inside: avoid;
     }
 
-    /* Palabra APAFA vertical en el margen blanco derecho (sin cinta ni recuadro) */
-    .apafa-vertical {
+    .carnet-cara,
+    .carnet-reverso {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid #dc2626;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      break-inside: avoid;
+    }
+
+    .carnet-cara {
+      padding: 8px 10px 8px 10px;
+      border-top: 8px solid #b80000;
+    }
+
+    .carnet-reverso {
+      padding: 10px;
+      border-top: 8px solid #b80000;
+      min-height: 172px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .marca-agua {
       position: absolute;
-      top: 44px;
-      bottom: 8px;
-      right: 5px;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
-      letter-spacing: 4px;
-      color: #b80000;
-      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: rgba(184, 0, 0, 0.06);
+      transform: rotate(-24deg);
       pointer-events: none;
       user-select: none;
-      z-index: 3;
     }
 
-    .qr-centro-box {
-      position: relative;
-      z-index: 2;
-      width: 94px;
-      height: 94px;
-      padding: 4px;
-      border: 2px solid #ff0000;
-      border-radius: 8px;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qr-centro-box img,
-    .qr-centro-box canvas {
-      width: 100% !important;
-      height: 100% !important;
-      display: block;
-    }
-
-    .fotocheck-body-dorso {
-      position: relative;
-      z-index: 1;
-      flex: 1;
-      padding: 9px 14px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: #fffdf7;
-      font-size: 9.8px;
-      line-height: 1.32;
-      color: #1e293b;
-    }
-
-    .sello-control {
-      border: 1.5px dashed rgba(184, 0, 0, 0.55);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 7.5px;
-      font-weight: 800;
-      color: #9e0000;
-      text-transform: uppercase;
-      background: rgba(254, 249, 195, 0.55);
+    .franja-lateral {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      color: #991b1b;
+      pointer-events: none;
     }
 
     @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
       }
-      body.mercedes-bg {
+
+      body {
         background: #ffffff !important;
-        margin: 0 !important;
       }
-      .no-print {
+
+      .no-print,
+      header {
         display: none !important;
       }
+
       main {
-        max-width: 100% !important;
+        max-width: none !important;
         padding: 0 !important;
         margin: 0 !important;
       }
-      #gridCarnets {
-        display: grid !important;
-        grid-template-columns: repeat(2, 340px) !important;
-        gap: 14px !important;
-        justify-content: center !important;
+
+      .hoja-carnets {
+        gap: 4mm;
+        margin-bottom: 0;
+        page-break-after: always;
+        break-after: page;
       }
-      .fotocheck-card {
+
+      .hoja-carnets:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      body.modo-caras .carnet-reverso {
+        display: none !important;
+      }
+
+      body.modo-sellos .carnet-cara {
+        display: none !important;
+      }
+
+      body.modo-ambos .hoja-carnets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .carnet-cara,
+      .carnet-reverso {
         box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
     }
   </style>
 </head>
-<body class="mercedes-bg min-h-screen text-slate-800">
-  <header class="mercedes-header text-white px-4 py-3.5 no-print">
+<body class="mercedes-bg min-h-screen text-slate-800 modo-caras">
+  <header class="mercedes-header text-white px-4 py-3.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <img
@@ -180,7 +140,7 @@
         />
         <div class="min-w-0">
           <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
-            Impresión de Carnets QR · Primaria
+            Carnets QR · APAFA Primaria
           </h1>
           <p id="infoUsuario" class="text-xs text-yellow-200 truncate">Cargando sesión...</p>
         </div>
@@ -205,55 +165,67 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-5">
-    <section class="mercedes-card p-4 sm:p-5 space-y-4 no-print">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <select id="filtroVista" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
-          <option value="frente_dorso">Frente y reverso</option>
-          <option value="solo_frente">Solo frente (QR)</option>
-          <option value="solo_dorso">Solo reverso</option>
-        </select>
+    <section class="no-print mercedes-card p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Buscar DNI o Apellido</label>
+          <input
+            id="buscarTexto"
+            type="text"
+            placeholder="Ej. 70110101 o Quispe"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+          />
+        </div>
 
-        <select id="filtroGrado" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
-          <option value="">Todos los grados</option>
-          <option value="1">1.° Primaria</option>
-          <option value="2">2.° Primaria</option>
-          <option value="3">3.° Primaria</option>
-          <option value="4">4.° Primaria</option>
-          <option value="5">5.° Primaria</option>
-          <option value="6">6.° Primaria</option>
-        </select>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Grado</label>
+          <select id="filtroGrado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="TODOS">Todos</option>
+            <option value="1">1.° Grado</option>
+            <option value="2">2.° Grado</option>
+            <option value="3">3.° Grado</option>
+            <option value="4">4.° Grado</option>
+            <option value="5">5.° Grado</option>
+            <option value="6">6.° Grado</option>
+          </select>
+        </div>
 
-        <select id="filtroSeccion" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
-          <option value="">Todas las secciones</option>
-          <option value="A">Sección A</option>
-          <option value="B">Sección B</option>
-          <option value="C">Sección C</option>
-          <option value="D">Sección D</option>
-        </select>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Sección</label>
+          <select id="filtroSeccion" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="TODAS">Todas</option>
+            <option value="A">Sección A</option>
+            <option value="B">Sección B</option>
+            <option value="C">Sección C</option>
+            <option value="D">Sección D</option>
+          </select>
+        </div>
 
-        <input
-          id="buscarCarnet"
-          type="text"
-          placeholder="Buscar DNI o apellido..."
-          class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
-        />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Modo de impresión</label>
+          <select id="modoImpresion" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
+            <option value="caras">1.° Solo CARAS (frente)</option>
+            <option value="sellos">2.° Solo SELLOS (espejado)</option>
+            <option value="ambos">Cara + Reverso (vista)</option>
+          </select>
+        </div>
 
         <button
           id="btnImprimir"
           type="button"
           style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-          class="rounded-xl py-2.5 px-4 text-sm font-extrabold shadow cursor-pointer"
+          class="w-full rounded-xl py-2.5 px-4 text-sm font-extrabold shadow cursor-pointer"
         >
-          Imprimir / Guardar PDF
+          Imprimir
         </button>
       </div>
 
-      <p id="contadorCarnets" class="text-sm font-extrabold text-[#b80000]">
-        Carnets listos para imprimir: 0
+      <p id="contadorRegistros" class="text-xs font-bold text-slate-600">
+        Cargando registros...
       </p>
     </section>
 
-    <section id="gridCarnets" class="flex flex-wrap gap-5 justify-center sm:justify-start"></section>
+    <div id="contenedorCarnets"></div>
   </main>
 
   <script type="module">
@@ -263,212 +235,260 @@
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
 
+    const nombreOperador = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Operador';
     document.getElementById('infoUsuario').textContent =
-      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+      `${nombreOperador} (${usuario.email || usuario.usuario || 'Junta'}) — Rol: ${usuario.rol || 'operador'}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    const gridCarnets = document.getElementById('gridCarnets');
-    const contadorCarnets = document.getElementById('contadorCarnets');
-    const filtroVista = document.getElementById('filtroVista');
+    const contenedorCarnets = document.getElementById('contenedorCarnets');
+    const contadorRegistros = document.getElementById('contadorRegistros');
+    const buscarTexto = document.getElementById('buscarTexto');
     const filtroGrado = document.getElementById('filtroGrado');
     const filtroSeccion = document.getElementById('filtroSeccion');
-    const buscarCarnet = document.getElementById('buscarCarnet');
+    const modoImpresion = document.getElementById('modoImpresion');
 
-    let registros = [];
+    let registrosTodos = [];
 
-    function parsearGradoSeccion(valor = '') {
-      const limpio = String(valor).trim().toUpperCase();
-      const matchGrado = limpio.match(/([1-6])/);
-      const matchSeccion = limpio.match(/([A-D])\s*$/);
-      return {
-        grado: matchGrado ? matchGrado[1] : '',
-        seccion: matchSeccion ? matchSeccion[1] : ''
-      };
+    function extraerGradoSeccion(raw) {
+      const s = String(raw || '').trim().toUpperCase();
+      const g = (s.match(/[1-6]/) || [''])[0];
+      const sec = (s.replace(/^\s*[1-6]?\s*[°º.-]?\s*/, '').match(/[A-D]/) || [''])[0];
+      return { grado: g, seccion: sec, texto: raw || '—' };
     }
 
-    function generarSerieOfuscada(dni = '', id = '') {
-      const base = `${dni}|${id}|MERCEDES-2026-HUANTA`;
-      let hash = 2166136261;
-      for (let i = 0; i < base.length; i++) {
-        hash ^= base.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+    function codigoSeguridad(dni) {
+      const str = String(dni || '00000000');
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) % 999999;
       }
-      const codigo = (hash >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-      return `SEG-26-${codigo}`;
+      return `SEG-26-${String(hash).padStart(6, '0').slice(0, 3)}LRS3`;
     }
 
-    async function cargarDatos() {
-      const { data, error } = await supabase
-        .from('apafa_estudiantes')
-        .select(`
-          id, nombre_completo, nivel, grado_seccion, padre_id,
-          padre:apafa_padres ( id, dni, apellidos_nombres, codigo_qr )
-        `)
-        .order('grado_seccion', { ascending: true })
-        .order('nombre_completo', { ascending: true });
+    function plantillaCara(item) {
+      const qrValor = item.codigo_qr || `MERCEDES-${item.dni}`;
+      const seg = codigoSeguridad(item.dni);
+      return `
+        <div class="marca-agua">APAFA MERCEDES</div>
+        <div class="franja-lateral">APAFA</div>
+        <div class="flex items-center justify-between gap-1.5 border-b border-red-100 pb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <img src="./assets/logo-mercedes.png" alt="Escudo" class="w-6 h-7 object-contain bg-white rounded border border-yellow-400 shrink-0" onerror="this.style.display='none'" />
+            <div class="leading-tight min-w-0">
+              <p class="text-[9px] font-black text-[#991b1b] uppercase truncate">I.E. "NUESTRA SEÑORA DE LAS MERCEDES"</p>
+              <p class="text-[8px] font-bold text-slate-600 uppercase">Primaria</p>
+            </div>
+          </div>
+          <span class="bg-yellow-400 text-[#7a0000] text-[8px] font-black px-1.5 py-0.5 rounded shrink-0">2026</span>
+        </div>
 
-      if (error) {
-        alert('Error al cargar estudiantes para carnets: ' + error.message);
-        return;
-      }
+        <div class="text-center my-1.5">
+          <p class="text-[11px] font-black text-slate-900 uppercase leading-tight truncate">${item.estudiante}</p>
+          <p class="text-[8.5px] font-extrabold text-[#b80000] uppercase">GRADO Y SECCIÓN: ${item.grado_seccion}</p>
+        </div>
 
-      registros = (data || []).filter((est) =>
-        !est.nivel || String(est.nivel).toLowerCase().includes('primaria')
-      );
-      renderCarnets();
+        <div class="flex justify-center my-1">
+          <div id="${item.qrId}" class="p-1 bg-white border-2 border-red-600 rounded-lg" data-qr="${qrValor}"></div>
+        </div>
+
+        <div class="flex items-end justify-between gap-1 pt-1 border-t border-slate-200 text-[8px]">
+          <div class="leading-tight min-w-0">
+            <p class="truncate"><span class="font-bold">Apoderado:</span> ${item.padre}</p>
+            <p><span class="font-bold">DNI:</span> <span class="font-black text-[#991b1b]">${item.dni}</span></p>
+          </div>
+          <span class="bg-yellow-300 text-slate-900 font-black px-1.5 py-0.5 rounded text-[7px] shrink-0">${seg}</span>
+        </div>
+      `;
     }
 
-    function renderCarnets() {
-      const vista = filtroVista.value;
-      const grado = filtroGrado.value;
-      const seccion = filtroSeccion.value;
-      const q = buscarCarnet.value.trim().toLowerCase();
+    function plantillaReverso(item) {
+      const seg = codigoSeguridad(item.dni);
+      return `
+        <div class="marca-agua">APAFA MERCEDES</div>
+        <div>
+          <div class="bg-[#b80000] text-yellow-300 text-center text-[9.5px] font-black uppercase py-1 rounded tracking-wide">
+            Carnet Oficial de Asistencia APAFA
+          </div>
+          <ul class="mt-2 space-y-1 text-[8px] text-slate-800 list-disc pl-3.5 leading-snug">
+            <li>Este carnet es personal e intransferible.</li>
+            <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
+            <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
+            <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
+          </ul>
+        </div>
+        <div class="pt-2 border-t border-yellow-400 flex items-end justify-between text-[7.5px] text-slate-700">
+          <div class="leading-tight">
+            <p class="font-bold">Válido año escolar 2026</p>
+            <p class="text-[6.8px] text-slate-500">${seg} · DNI ${item.dni}</p>
+          </div>
+          <div class="text-center border-t border-slate-700 pt-0.5 px-2 font-bold text-slate-900">
+            Junta Directiva APAFA
+          </div>
+        </div>
+      `;
+    }
 
-      const filtrados = registros.filter((est) => {
-        const parsed = parsearGradoSeccion(est.grado_seccion);
-        if (grado && parsed.grado !== grado) return false;
-        if (seccion && parsed.seccion !== seccion) return false;
-        const nombrePadre = est.padre?.apellidos_nombres || '';
-        if (q) {
-          const txt = `${est.nombre_completo || ''} ${est.grado_seccion || ''} ${nombrePadre} ${est.padre?.dni || ''}`.toLowerCase();
-          if (!txt.includes(q)) return false;
-        }
-        return true;
+    function pintarQRs(lista) {
+      lista.forEach((item) => {
+        const el = document.getElementById(item.qrId);
+        if (!el) return;
+        el.innerHTML = '';
+        new QRCode(el, {
+          text: item.codigo_qr || `MERCEDES-${item.dni}`,
+          width: 78,
+          height: 78,
+          correctLevel: QRCode.CorrectLevel.M
+        });
       });
+    }
 
-      contadorCarnets.textContent = `Carnets listos para imprimir: ${filtrados.length}`;
-      gridCarnets.innerHTML = '';
+    function obtenerFiltrados() {
+      const q = buscarTexto.value.trim().toLowerCase();
+      const g = filtroGrado.value;
+      const sec = filtroSeccion.value;
+
+      return registrosTodos.filter((r) => {
+        const okTexto = !q ||
+          r.dni.toLowerCase().includes(q) ||
+          r.padre.toLowerCase().includes(q) ||
+          r.estudiante.toLowerCase().includes(q);
+        const okGrado = g === 'TODOS' || r.grado === g;
+        const okSec = sec === 'TODAS' || r.seccion === sec;
+        return okTexto && okGrado && okSec;
+      });
+    }
+
+    function renderizar() {
+      const modo = modoImpresion.value;
+      document.body.classList.remove('modo-caras', 'modo-sellos', 'modo-ambos');
+      document.body.classList.add(`modo-${modo}`);
+
+      const filtrados = obtenerFiltrados();
+      contadorRegistros.textContent =
+        `Mostrando ${filtrados.length} carnet(s) · Modo: ${modo === 'caras' ? 'Solo Caras (frente)' : modo === 'sellos' ? 'Solo Sellos (espejado por fila)' : 'Cara + Reverso'}`;
+
+      contenedorCarnets.innerHTML = '';
 
       if (!filtrados.length) {
-        gridCarnets.innerHTML = `
-          <div class="mercedes-card p-6 text-center text-slate-500 w-full">
-            No hay estudiantes que coincidan con el filtro seleccionado.
+        contenedorCarnets.innerHTML = `
+          <div class="mercedes-card p-6 text-center text-sm text-slate-600">
+            No hay carnets que coincidan con el filtro.
           </div>
         `;
         return;
       }
 
-      filtrados.forEach((est, idx) => {
-        const dni = est.padre?.dni || '00000000';
-        const codigoQr = est.padre?.codigo_qr || `MERCEDES-${dni}`;
-        const padreNombre = est.padre?.apellidos_nombres || 'No registrado';
-        const gradoSec = est.grado_seccion || '—';
-        const serieSeg = generarSerieOfuscada(dni, est.id);
+      if (modo === 'sellos') {
+        const porHoja = 9; // 3 columnas x 3 filas
+        for (let i = 0; i < filtrados.length; i += porHoja) {
+          const hoja = document.createElement('div');
+          hoja.className = 'hoja-carnets';
+          const lote = filtrados.slice(i, i + porHoja);
 
-        if (vista === 'frente_dorso' || vista === 'solo_frente') {
-          const frente = document.createElement('article');
-          frente.className = 'fotocheck-card';
-          frente.innerHTML = `
-            <div class="fotocheck-header">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
-                <img
-                  src="./assets/logo-mercedes.png"
-                  alt="Escudo"
-                  class="w-7 h-8 object-contain bg-white rounded p-0.5 border border-yellow-300 shrink-0"
-                  onerror="this.style.display='none'"
-                />
-                <div class="leading-tight min-w-0 flex-1 text-center pr-2">
-                  <div class="text-[8.5px] font-black uppercase tracking-wide truncate">
-                    I.E. "NUESTRA SEÑORA DE LAS MERCEDES"
-                  </div>
-                  <div class="text-[8.5px] text-yellow-200 font-extrabold uppercase tracking-widest">
-                    PRIMARIA
-                  </div>
-                </div>
-              </div>
-              <span class="text-[9px] font-black bg-yellow-400 text-[#7a0000] px-1.5 py-0.5 rounded shrink-0">
-                2026
-              </span>
-            </div>
+          for (let r = 0; r < lote.length; r += 3) {
+            const fila = lote.slice(r, r + 3);
+            const filaEspejada = [...fila].reverse();
+            while (filaEspejada.length < 3) filaEspejada.push(null);
 
-            <div class="apafa-vertical" aria-hidden="true">APAFA</div>
-
-            <div class="fotocheck-body-frente">
-              <div class="marca-agua-seguridad" aria-hidden="true">
-                <span>APAFA MERCEDES</span>
-                <span>HUANTA 2026</span>
-                <span>CONTROL OFICIAL</span>
-                <span>APAFA MERCEDES</span>
-              </div>
-
-              <div class="w-full relative z-10">
-                <div class="text-[12px] font-black text-slate-900 uppercase leading-tight truncate">
-                  ${est.nombre_completo}
-                </div>
-                <div class="text-[10px] font-extrabold text-[#c80000] uppercase">
-                  Grado y Sección: ${gradoSec}
-                </div>
-              </div>
-
-              <div class="qr-centro-box" id="qr-${idx}-${est.id}"></div>
-
-              <div class="w-full border-t border-red-100 pt-1 leading-tight relative z-10 flex items-center justify-between gap-2 text-left">
-                <div class="min-w-0">
-                  <div class="text-[8px] text-slate-600 truncate">
-                    <span class="font-bold text-slate-800">Apoderado:</span> ${padreNombre}
-                  </div>
-                  <div class="text-[8px] text-slate-500">
-                    DNI: <span class="font-bold text-slate-700">${dni}</span>
-                  </div>
-                </div>
-                <div class="sello-control shrink-0">${serieSeg}</div>
-              </div>
-            </div>
-          `;
-          gridCarnets.appendChild(frente);
-
-          const qrCont = frente.querySelector(`#qr-${idx}-${est.id}`);
-          new QRCode(qrCont, {
-            text: codigoQr,
-            width: 94,
-            height: 94,
-            colorDark: '#000000',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-          });
+            filaEspejada.forEach((item) => {
+              const div = document.createElement('div');
+              div.className = 'carnet-reverso';
+              if (item) {
+                div.innerHTML = plantillaReverso(item);
+              } else {
+                div.style.visibility = 'hidden';
+                div.innerHTML = '&nbsp;';
+              }
+              hoja.appendChild(div);
+            });
+          }
+          contenedorCarnets.appendChild(hoja);
         }
+        return;
+      }
 
-        if (vista === 'frente_dorso' || vista === 'solo_dorso') {
-          const dorso = document.createElement('article');
-          dorso.className = 'fotocheck-card';
-          dorso.innerHTML = `
-            <div class="fotocheck-header">
-              <div class="text-[10px] font-black uppercase tracking-wide w-full text-center">
-                Carnet Oficial de Asistencia APAFA
-              </div>
-            </div>
-            <div class="fotocheck-body-dorso">
-              <ul class="space-y-1.5 list-disc pl-4">
-                <li>Este carnet es personal e intransferible.</li>
-                <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
-                <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
-                <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
-              </ul>
+      const porHoja = modo === 'ambos' ? 6 : 9;
+      for (let i = 0; i < filtrados.length; i += porHoja) {
+        const hoja = document.createElement('div');
+        hoja.className = 'hoja-carnets';
+        const lote = filtrados.slice(i, i + porHoja);
 
-              <div class="pt-2 flex items-end justify-between text-[8.5px] text-slate-600 border-t border-yellow-300/70">
-                <div>
-                  <div>Válido año escolar 2026</div>
-                  <div class="font-mono text-[7.5px] text-slate-500">${serieSeg}</div>
-                </div>
-                <div class="text-center">
-                  <div class="w-28 border-b border-slate-500 mb-0.5"></div>
-                  <div class="font-bold text-slate-800">Junta Directiva APAFA</div>
-                </div>
-              </div>
-            </div>
-          `;
-          gridCarnets.appendChild(dorso);
-        }
-      });
+        lote.forEach((item) => {
+          if (modo === 'ambos') {
+            const pair = document.createElement('div');
+            pair.className = 'carnet-pair';
+            pair.innerHTML = `
+              <div class="carnet-cara">${plantillaCara(item)}</div>
+              <div class="carnet-reverso">${plantillaReverso(item)}</div>
+            `;
+            hoja.appendChild(pair);
+          } else {
+            const cara = document.createElement('div');
+            cara.className = 'carnet-cara';
+            cara.innerHTML = plantillaCara(item);
+            hoja.appendChild(cara);
+          }
+        });
+
+        contenedorCarnets.appendChild(hoja);
+      }
+
+      pintarQRs(filtrados);
     }
 
-    filtroVista.addEventListener('change', renderCarnets);
-    filtroGrado.addEventListener('change', renderCarnets);
-    filtroSeccion.addEventListener('change', renderCarnets);
-    buscarCarnet.addEventListener('input', renderCarnets);
-    document.getElementById('btnImprimir').addEventListener('click', () => window.print());
+    async function cargarCarnets() {
+      const { data: estudiantes, error: errEst } = await supabase
+        .from('apafa_estudiantes')
+        .select('padre_id, nombre_completo, nivel, grado_seccion')
+        .order('grado_seccion', { ascending: true });
 
-    await cargarDatos();
+      if (errorEst) {
+        contadorRegistros.textContent = 'Error al cargar estudiantes: ' + errorEst.message;
+        return;
+      }
+
+      const padreIds = [...new Set((estudiantes || []).map((e) => e.padre_id).filter(Boolean))];
+      let padresMap = new Map();
+
+      if (padreIds.length) {
+        const { data: padres } = await supabase
+          .from('apafa_padres')
+          .select('id, dni, apellidos_nombres, codigo_qr')
+          .in('id', padreIds);
+
+        (padres || []).forEach((p) => padresMap.set(String(p.id), p));
+      }
+
+      registrosTodos = (estudiantes || []).map((est, idx) => {
+        const padre = padresMap.get(String(est.padre_id)) || {};
+        const parsed = extraerGradoSeccion(est.grado_seccion);
+        const dni = padre.dni || '00000000';
+        return {
+          qrId: `qr-carnet-${idx}-${dni}`,
+          estudiante: est.nombre_completo || '—',
+          grado_seccion: est.grado_seccion || '—',
+          grado: parsed.grado,
+          seccion: parsed.seccion,
+          padre: padre.apellidos_nombres || '—',
+          dni,
+          codigo_qr: padre.codigo_qr || `MERCEDES-${dni}`
+        };
+      });
+
+      renderizar();
+    }
+
+    buscarTexto.addEventListener('input', renderizar);
+    filtroGrado.addEventListener('change', renderizar);
+    filtroSeccion.addEventListener('change', renderizar);
+    modoImpresion.addEventListener('change', renderizar);
+
+    document.getElementById('btnImprimir').addEventListener('click', () => {
+      renderizar();
+      setTimeout(() => window.print(), 120);
+    });
+
+    await cargarCarnets();
   </script>
 </body>
 </html>
