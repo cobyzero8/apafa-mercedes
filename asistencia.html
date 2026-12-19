@@ -230,14 +230,15 @@
     </section>
   </main>
 
-  <!-- Modal PDF de firmas en horizontal por Grado / Sección -->
+  <!-- Modal PDF de firmas en vertical por Grado / Sección -->
   <div id="modalFirmas" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 max-w-md w-full border-2 border-yellow-400 shadow-2xl space-y-4">
       <div>
-        <h3 class="font-extrabold text-[#b80000] text-base">PDF de Firmas (Horizontal)</h3>
+        <h3 class="font-extrabold text-[#b80000] text-base">PDF de Firmas (Vertical)</h3>
         <p class="text-xs text-slate-600 mt-1">
-          Encabezado solo en la hoja 1; casillas de firma en horizontal con nombre, apellido y DNI debajo.
+          Título y subtítulo centrados solo en la hoja 1; cuadrícula compacta de firmas con nombre y DNI debajo.
         </p>
+        <p id="resumenAulasModal" class="text-xs font-bold text-slate-700 mt-1.5"></p>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -251,6 +252,7 @@
             <option value="4">4.° Grado</option>
             <option value="5">5.° Grado</option>
             <option value="6">6.° Grado</option>
+            <option value="SIN_AULA">Sin aula asignada</option>
           </select>
         </div>
 
@@ -409,6 +411,20 @@
 
     document.getElementById('evFecha').value = new Date().toISOString().slice(0, 10);
 
+    function normalizarGrado(val) {
+      const s = String(val || '').trim().toUpperCase();
+      const match = s.match(/[1-6]/);
+      if (match) return match[0];
+      const mapa = { PRIMERO: '1', SEGUNDO: '2', TERCERO: '3', CUARTO: '4', QUINTO: '5', SEXTO: '6' };
+      return mapa[s] || '';
+    }
+
+    function normalizarSeccion(val) {
+      const s = String(val || '').trim().toUpperCase();
+      const match = s.match(/[A-D]/);
+      return match ? match[0] : '';
+    }
+
     function horaATextoMinutos(horaStr) {
       if (!horaStr) return null;
       const partes = String(horaStr).split(':');
@@ -476,12 +492,19 @@
       estudiantesPorPadre = new Map();
       data.forEach((est) => {
         if (!est.padre_id) return;
-        const gradoNorm = String(est.grado || '').replace(/\D/g, '') || String(est.grado || '').trim();
-        const secNorm = String(est.seccion || '').trim().toUpperCase();
+        const grado = normalizarGrado(est.grado);
+        const seccion = normalizarSeccion(est.seccion);
         const arr = estudiantesPorPadre.get(String(est.padre_id)) || [];
-        arr.push({ grado: gradoNorm, seccion: secNorm });
+        arr.push({ grado, seccion });
         estudiantesPorPadre.set(String(est.padre_id), arr);
       });
+    }
+
+    async function obtenerAulaPadre(padreId) {
+      if (!estudiantesPorPadre.size) await cargarEstudiantesMapa();
+      const aulas = estudiantesPorPadre.get(String(padreId)) || [];
+      if (!aulas.length) return '';
+      return aulas.map((a) => `${a.grado || '?'}°${a.seccion || ''}`).join(', ');
     }
 
     async function cargarEventos(seleccionarId = null) {
@@ -684,6 +707,7 @@
         return;
       }
 
+      const aulaTxt = await obtenerAulaPadre(padre.id);
       const tramo = selectTramo.value;
       const existente = asistencias.find((a) => String(a.padre_id) === String(padre.id));
       const ahora = new Date();
@@ -718,7 +742,11 @@
           return;
         }
 
-        mostrarAviso('ok', 'Entrada registrada', `${padre.apellidos_nombres} (${capitalizarEstado(estado)}).`);
+        mostrarAviso(
+          'ok',
+          'Entrada registrada',
+          `${padre.apellidos_nombres} (${capitalizarEstado(estado)})${aulaTxt ? ` · ${aulaTxt}` : ''}.`
+        );
         await cargarAsistencias();
         return;
       }
@@ -748,7 +776,7 @@
         return;
       }
 
-      mostrarAviso('ok', 'Salida registrada', `${padre.apellidos_nombres} — continúa escaneando.`);
+      mostrarAviso('ok', 'Salida registrada', `${padre.apellidos_nombres}${aulaTxt ? ` · ${aulaTxt}` : ''}.`);
       await cargarAsistencias();
     }
 
@@ -811,11 +839,12 @@
       }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
 
       doc.setFontSize(13);
-      doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', 14, 16);
+      doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', pageW / 2, 16, { align: 'center' });
       doc.setFontSize(10);
-      doc.text(`Acta de Asistencia: ${eventoActual.titulo} (${eventoActual.fecha}) · Total: ${asistencias.length}`, 14, 23);
+      doc.text(`Acta de Asistencia: ${eventoActual.titulo} (${eventoActual.fecha}) · Total: ${asistencias.length}`, pageW / 2, 23, { align: 'center' });
 
       doc.autoTable({
         startY: 29,
@@ -834,14 +863,19 @@
       doc.save(`acta-general-${eventoActual.fecha}.pdf`);
     });
 
-    // Modal PDF 2: Cuadrícula horizontal de firmas por Grado / Sección (solo firma, nombre/apellido y DNI)
+    // Modal PDF 2: Cuadrícula VERTICAL de firmas por Grado / Sección
     const modalFirmas = document.getElementById('modalFirmas');
+    const resumenAulasModal = document.getElementById('resumenAulasModal');
+
     document.getElementById('btnAbrirModalFirmas').addEventListener('click', async () => {
       if (!eventoActual) {
         alert('Selecciona una reunión primero.');
         return;
       }
       await cargarEstudiantesMapa();
+      const sinAula = asistencias.filter((a) => !(estudiantesPorPadre.get(String(a.padre_id)) || []).length).length;
+      resumenAulasModal.textContent =
+        `Asistentes en reunión: ${asistencias.length} · Sin aula vinculada: ${sinAula}`;
       modalFirmas.classList.remove('hidden');
       modalFirmas.classList.add('flex');
     });
@@ -857,6 +891,7 @@
 
       const filtrados = asistencias.filter((a) => {
         const aulas = estudiantesPorPadre.get(String(a.padre_id)) || [];
+        if (gradoSel === 'SIN_AULA') return aulas.length === 0;
         if (gradoSel === 'TODOS' && secSel === 'TODAS') return true;
         return aulas.some((au) => {
           const okGrado = gradoSel === 'TODOS' || au.grado === gradoSel;
@@ -866,44 +901,50 @@
       });
 
       if (!filtrados.length) {
-        alert('No hay asistentes registrados para ese grado/sección en esta reunión.');
+        alert('No hay asistentes registrados para ese grado/sección en esta reunión (revisa si el apoderado está vinculado en apafa_estudiantes).');
         return;
       }
 
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
 
       const marginX = 10;
-      const cols = 3;
-      const rows = 3;
+      const cols = 2;
       const gapX = 4;
-      const gapY = 4;
+      const gapY = 3.5;
       const boxW = (pageW - marginX * 2 - gapX * (cols - 1)) / cols;
 
-      const gradoLabel = gradoSel === 'TODOS' ? 'Todos los grados' : `${gradoSel}.° Primaria`;
+      const gradoLabel =
+        gradoSel === 'TODOS' ? 'Todos los grados'
+        : gradoSel === 'SIN_AULA' ? 'Sin aula asignada'
+        : `${gradoSel}.° Primaria`;
       const secLabel = secSel === 'TODAS' ? 'Secciones A–D' : `Sección ${secSel}`;
 
       let idx = 0;
       let pageNum = 1;
 
       while (idx < filtrados.length) {
-        if (pageNum > 1) doc.addPage('a4', 'landscape');
+        if (pageNum > 1) doc.addPage('a4', 'portrait');
 
-        let topY = 10;
+        let topY = 9;
+        let rows = 7;
+
         if (pageNum === 1) {
-          doc.setFontSize(13);
+          doc.setFontSize(12.5);
           doc.setFont(undefined, 'bold');
-          doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', marginX, topY + 4);
+          doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', pageW / 2, topY + 4, { align: 'center' });
           doc.setFontSize(9.5);
           doc.setFont(undefined, 'normal');
           doc.text(
-            `Padrón de Firmas · ${eventoActual.titulo} (${eventoActual.fecha}) · ${gradoLabel} · ${secLabel} · Asistentes: ${filtrados.length}`,
-            marginX,
-            topY + 10
+            `Padrón de Firmas · ${eventoActual.titulo} (${eventoActual.fecha}) · ${gradoLabel} · ${secLabel}`,
+            pageW / 2,
+            topY + 10,
+            { align: 'center' }
           );
-          topY = 25;
+          topY = 24;
+          rows = 6;
         }
 
         const usableH = pageH - topY - 8;
@@ -915,31 +956,31 @@
             const x = marginX + c * (boxW + gapX);
             const y = topY + r * (boxH + gapY);
 
-            // Recuadro de firma
+            // Recuadro compacto de firma
             doc.setDrawColor(140);
             doc.setLineWidth(0.35);
             doc.rect(x, y, boxW, boxH);
 
-            // Línea base para firma
-            const lineaY = y + boxH - 15;
-            doc.setDrawColor(180);
-            doc.line(x + 6, lineaY, x + boxW - 6, lineaY);
-            doc.setFontSize(7.5);
-            doc.setTextColor(120);
-            doc.text('Firma', x + boxW / 2, lineaY + 3.5, { align: 'center' });
+            // Línea de firma arriba/centro
+            const lineaY = y + boxH - 12.5;
+            doc.setDrawColor(175);
+            doc.line(x + 5, lineaY, x + boxW - 5, lineaY);
+            doc.setFontSize(7);
+            doc.setTextColor(125);
+            doc.text('Firma', x + boxW / 2, lineaY + 3, { align: 'center' });
 
             // Solo nombre/apellido y DNI debajo
             const nombre = a.padre?.apellidos_nombres || '—';
             const dni = a.padre?.dni || a.dni_carnet || '—';
 
             doc.setTextColor(20);
-            doc.setFontSize(8.5);
+            doc.setFontSize(8.2);
             doc.setFont(undefined, 'bold');
-            doc.text(nombre.slice(0, 48), x + 4, y + boxH - 7.5);
+            doc.text(nombre.slice(0, 42), x + 3.5, y + boxH - 6.2);
 
             doc.setFont(undefined, 'normal');
-            doc.setFontSize(7.5);
-            doc.text(`DNI: ${dni}`, x + 4, y + boxH - 3);
+            doc.setFontSize(7.4);
+            doc.text(`DNI: ${dni}`, x + 3.5, y + boxH - 2.3);
           }
         }
 
