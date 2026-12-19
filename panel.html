@@ -44,27 +44,38 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-6">
+    <!-- Resumen del cargo activo -->
+    <section class="mercedes-card px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs sm:text-sm text-slate-700">
+        <span class="font-extrabold text-[#b80000]">Vista habilitada para tu cargo:</span>
+        <span id="resumenPermisos" class="font-medium">Cargando...</span>
+      </div>
+      <span id="badgeCargo" class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-yellow-100 text-[#9e0000] border border-yellow-300">
+        —
+      </span>
+    </section>
+
     <!-- Módulos APAFA (Primaria) -->
-    <section id="gridModulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <a id="cardPadron" href="./padron.html" class="mercedes-card p-5 block group">
+    <section id="gridModulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a id="cardPadron" href="./padron.html" class="mercedes-card p-5 block group hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">01</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
         </div>
         <h2 class="font-extrabold text-slate-900 text-base">Padrón y QR</h2>
-        <p class="text-xs text-slate-600 mt-1">Padres, hijos de Primaria y PDF de firmas</p>
+        <p id="descPadron" class="text-xs text-slate-600 mt-1">Padres, hijos de Primaria y PDF de firmas</p>
       </a>
 
-      <a id="cardAsistencia" href="./asistencia.html" class="mercedes-card p-5 block group">
+      <a id="cardAsistencia" href="./asistencia.html" class="mercedes-card p-5 block group hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">02</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
         </div>
         <h2 class="font-extrabold text-slate-900 text-base">Asistencia y Acta PDF</h2>
-        <p class="text-xs text-slate-600 mt-1">Escáner QR en celular y lista para firmar</p>
+        <p id="descAsistencia" class="text-xs text-slate-600 mt-1">Escáner QR en celular y lista para firmar</p>
       </a>
 
-      <a id="cardCarnets" href="./carnets.html" class="mercedes-card p-5 block group border-2 border-yellow-400/80">
+      <a id="cardCarnets" href="./carnets.html" class="mercedes-card p-5 block group border-2 border-yellow-400/80 hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-yellow-100 text-[#9e0000]">03</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
@@ -73,7 +84,7 @@
         <p class="text-xs text-slate-600 mt-1">Imprimir individual, por sección o todos</p>
       </a>
 
-      <a id="cardFinanzas" href="./finanzas.html" class="mercedes-card p-5 block group">
+      <a id="cardFinanzas" href="./finanzas.html" class="mercedes-card p-5 block group hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">04</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
@@ -82,13 +93,13 @@
         <p id="descFinanzas" class="text-xs text-slate-600 mt-1">Ingresos, multas y egresos con recibo</p>
       </a>
 
-      <a id="cardFiscalizacion" href="./fiscalizacion.html" class="mercedes-card p-5 block group">
+      <a id="cardFiscalizacion" href="./fiscalizacion.html" class="mercedes-card p-5 block group hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">05</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
         </div>
         <h2 class="font-extrabold text-slate-900 text-base">Fiscalización</h2>
-        <p class="text-xs text-slate-600 mt-1">Auditoría y reportes de vigilancia</p>
+        <p id="descFiscalizacion" class="text-xs text-slate-600 mt-1">Auditoría y reportes de vigilancia</p>
       </a>
     </section>
 
@@ -242,27 +253,66 @@
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
 
+    const rol = usuario.rol || 'fiscalizador';
+    const userHandle = String(usuario.usuario || '').toLowerCase();
     const nombreMostrar = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Usuario';
     const identificador = usuario.email || usuario.usuario || 'Junta';
-    infoUsuario.textContent = `${nombreMostrar} (${identificador}) — Rol: ${usuario.rol}`;
+
+    infoUsuario.textContent = `${nombreMostrar} (${identificador}) — Rol: ${rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    // Visibilidad de módulos según el rol
-    const esAdmin = usuario.rol === 'admin';
-    const esDirectiva = usuario.rol === 'directiva';
-    const esTesorero = usuario.rol === 'tesorero';
-    const esFiscalizador = usuario.rol === 'fiscalizador';
+    const PERMISOS_POR_ROL = {
+      admin: {
+        badge: 'Admin / Fiscalizador',
+        resumen: 'Control total: padrón, reuniones, carnets, caja, auditoría y usuarios de la Junta.',
+        modulos: ['padron', 'asistencia', 'carnets', 'finanzas', 'fiscalizacion'],
+        descFinanzas: 'Ingresos, multas y egresos con recibo',
+        descAsistencia: 'Crear/habilitar reuniones, escanear QR y acta PDF'
+      },
+      directiva: {
+        badge: 'Junta Directiva',
+        resumen: 'Padrón, reuniones y QR, carnets, consulta de caja y vigilancia.',
+        modulos: ['padron', 'asistencia', 'carnets', 'finanzas', 'fiscalizacion'],
+        descFinanzas: 'Consulta de caja, cuotas y multas (solo lectura)',
+        descAsistencia: 'Habilitar reuniones, escanear QR y generar acta PDF'
+      },
+      tesorero: {
+        badge: 'Tesorería / Caja',
+        resumen: 'Registro de caja, cuotas y multas, más escaneo QR en reuniones habilitadas.',
+        modulos: ['asistencia', 'finanzas', 'fiscalizacion'],
+        descFinanzas: 'Registrar ingresos, multas de S/ 50 y egresos',
+        descAsistencia: 'Escanear QR en reuniones habilitadas'
+      },
+      fiscalizador: {
+        badge: 'Vocalía / Fiscalización',
+        resumen: 'Auditoría de asistencia y caja, consulta de padrón y escaneo QR.',
+        modulos: ['padron', 'asistencia', 'finanzas', 'fiscalizacion'],
+        descFinanzas: 'Revisión de movimientos y saldos (solo lectura)',
+        descAsistencia: 'Escanear QR y verificar auditoría de operador'
+      }
+    };
 
-    document.getElementById('cardPadron')?.classList.toggle('hidden', !(esAdmin || esDirectiva || esFiscalizador));
-    document.getElementById('cardCarnets')?.classList.toggle('hidden', !(esAdmin || esDirectiva));
-    document.getElementById('cardAsistencia')?.classList.remove('hidden'); // Todos escanean en reuniones habilitadas
-    document.getElementById('cardFinanzas')?.classList.remove('hidden'); // Solo admin/tesorero editan dentro
-    document.getElementById('cardFiscalizacion')?.classList.toggle('hidden', !(esAdmin || esDirectiva || esTesorero || esFiscalizador));
+    const cfg = PERMISOS_POR_ROL[rol] || PERMISOS_POR_ROL.fiscalizador;
+    const cargoEtiqueta = userHandle ? `${cfg.badge} · ${userHandle}` : cfg.badge;
 
-    if (!esAdmin && !esTesorero) {
-      const descFinanzas = document.getElementById('descFinanzas');
-      if (descFinanzas) descFinanzas.textContent = 'Consulta de ingresos, multas y egresos (solo lectura)';
-    }
+    document.getElementById('badgeCargo').textContent = cargoEtiqueta;
+    document.getElementById('resumenPermisos').textContent = cfg.resumen;
+
+    const mapaTarjetas = {
+      padron: document.getElementById('cardPadron'),
+      asistencia: document.getElementById('cardAsistencia'),
+      carnets: document.getElementById('cardCarnets'),
+      finanzas: document.getElementById('cardFinanzas'),
+      fiscalizacion: document.getElementById('cardFiscalizacion')
+    };
+
+    Object.entries(mapaTarjetas).forEach(([clave, el]) => {
+      if (!el) return;
+      el.classList.toggle('hidden', !cfg.modulos.includes(clave));
+    });
+
+    if (cfg.descFinanzas) document.getElementById('descFinanzas').textContent = cfg.descFinanzas;
+    if (cfg.descAsistencia) document.getElementById('descAsistencia').textContent = cfg.descAsistencia;
 
     let usuariosCache = [];
 
@@ -451,7 +501,7 @@
       }
     });
 
-    if (esAdmin) {
+    if (rol === 'admin') {
       secUsuariosApafa.classList.remove('hidden');
       await cargarUsuariosApafa();
     }
