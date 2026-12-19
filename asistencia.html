@@ -3,33 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asistencia QR y Acta PDF - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <title>Carnets QR Primaria - APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-</head>
-<body class="mercedes-bg min-h-screen text-slate-800">
-  <!-- Toast flotante de confirmación / aviso (no bloquea el escaneo) -->
-  <div
-    id="toastScan"
-    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md pointer-events-none opacity-0 -translate-y-3 transition-all duration-200"
-    role="status"
-    aria-live="polite"
-  >
-    <div
-      id="toastInner"
-      class="rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-slate-900 text-white border-yellow-400"
-    >
-      <span id="toastIcon" class="text-lg font-black shrink-0">✓</span>
-      <div class="min-w-0">
-        <p id="toastTitulo" class="text-xs font-extrabold uppercase tracking-wide">Registrado</p>
-        <p id="toastTexto" class="text-sm font-semibold leading-snug break-words"></p>
-      </div>
-    </div>
-  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .hoja-carnets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6mm;
+      margin-bottom: 8mm;
+    }
 
+    .carnet-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+      break-inside: avoid;
+    }
+
+    .carnet-cara,
+    .carnet-reverso {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid #dc2626;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      break-inside: avoid;
+    }
+
+    .carnet-cara {
+      padding: 8px 10px 8px 10px;
+      border-top: 8px solid #b80000;
+    }
+
+    .carnet-reverso {
+      padding: 10px;
+      border-top: 8px solid #b80000;
+      min-height: 172px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .marca-agua {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: rgba(184, 0, 0, 0.06);
+      transform: rotate(-24deg);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .franja-lateral {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      color: #991b1b;
+      pointer-events: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
+
+      .no-print,
+      header {
+        display: none !important;
+      }
+
+      main {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .hoja-carnets {
+        gap: 4mm;
+        margin-bottom: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .hoja-carnets:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      body.modo-caras .carnet-reverso {
+        display: none !important;
+      }
+
+      body.modo-sellos .carnet-cara {
+        display: none !important;
+      }
+
+      body.modo-ambos .hoja-carnets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .carnet-cara,
+      .carnet-reverso {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="mercedes-bg min-h-screen text-slate-800 modo-caras">
   <header class="mercedes-header text-white px-4 py-3.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -41,7 +140,7 @@
         />
         <div class="min-w-0">
           <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
-            Asistencia QR y Acta PDF · Primaria
+            Carnets QR · APAFA Primaria
           </h1>
           <p id="infoUsuario" class="text-xs text-yellow-200 truncate">Cargando sesión...</p>
         </div>
@@ -66,228 +165,68 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-5">
-    <!-- Crear reunión -->
-    <section id="secCrearEvento" class="mercedes-card p-4 sm:p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-extrabold text-[#b80000] text-base">Nueva Asamblea / Faena / Reunión</h2>
-        <span class="text-xs font-semibold text-slate-600">Tolerancia automática: +15 min</span>
-      </div>
-      <form id="formEvento" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <input
-          id="evTitulo"
-          type="text"
-          required
-          placeholder="Título (ej. Asamblea Ordinaria)"
-          class="sm:col-span-5 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
-        />
-        <input
-          id="evFecha"
-          type="date"
-          required
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
-        />
-        <input
-          id="evHora"
-          type="time"
-          required
-          value="08:00"
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
-        />
-        <select
-          id="evTipo"
-          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
-        >
-          <option value="asamblea">Asamblea</option>
-          <option value="faena">Faena</option>
-          <option value="reunion_aula">Reunión de aula</option>
-          <option value="otro">Otro</option>
-        </select>
-        <button
-          type="submit"
-          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-          class="sm:col-span-12 rounded-xl py-2.5 font-extrabold text-sm shadow cursor-pointer"
-        >
-          Crear reunión
-        </button>
-      </form>
-    </section>
-
-    <!-- Control y escáner -->
-    <section class="mercedes-card p-4 sm:p-5 space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-        <select
-          id="selectEvento"
-          class="lg:col-span-4 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
-        >
-          <option value="">Selecciona una reunión...</option>
-        </select>
-
-        <button
-          id="btnLimpiarEvento"
-          type="button"
-          class="lg:col-span-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 px-3 text-sm font-bold text-slate-700 cursor-pointer"
-        >
-          Sin seleccionar
-        </button>
-
-        <button
-          id="btnToggleHabilitada"
-          type="button"
-          class="lg:col-span-2 rounded-xl py-2.5 px-3 text-sm font-extrabold bg-yellow-400 text-[#7a0000] border border-yellow-500 cursor-pointer"
-        >
-          Habilitar reunión
-        </button>
-
-        <select
-          id="selectTramo"
-          class="lg:col-span-1 rounded-xl border border-slate-300 px-2 py-2.5 text-sm font-bold bg-white"
-        >
-          <option value="Entrada">Entrada</option>
-          <option value="Salida">Salida</option>
-        </select>
-
-        <div class="lg:col-span-3 flex gap-2">
-          <button
-            id="btnPdfActa"
-            type="button"
-            style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-            class="flex-1 rounded-xl py-2.5 px-2.5 text-xs sm:text-sm font-extrabold cursor-pointer"
-          >
-            PDF Acta
-          </button>
-          <button
-            id="btnAbrirModalFirmas"
-            type="button"
-            class="flex-1 rounded-xl py-2.5 px-2.5 text-xs sm:text-sm font-extrabold bg-slate-900 hover:bg-slate-800 text-yellow-300 border-2 border-yellow-400 cursor-pointer"
-          >
-            PDF Grado/Sec.
-          </button>
-        </div>
-      </div>
-
-      <p id="estadoEvento" class="text-xs font-bold text-slate-600">
-        Ninguna reunión seleccionada.
-      </p>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-5 space-y-3">
-          <div id="lectorQr" class="w-full min-h-[240px] rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-900"></div>
-
-          <div class="flex gap-2">
-            <button
-              id="btnIniciarCamara"
-              type="button"
-              style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-              class="flex-1 rounded-xl py-2.5 text-sm font-extrabold cursor-pointer"
-            >
-              Activar cámara
-            </button>
-            <button
-              id="btnDetenerCamara"
-              type="button"
-              class="px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 cursor-pointer"
-            >
-              Detener
-            </button>
-          </div>
-
-          <form id="formManual" class="flex gap-2">
-            <input
-              id="inputCodigoManual"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              placeholder="DNI (8 dígitos) o MERCEDES-DNI"
-              class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
-            <button
-              type="submit"
-              class="rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-extrabold px-4 py-2 text-sm cursor-pointer"
-            >
-              Marcar
-            </button>
-          </form>
-
-          <div id="mensajeScan" class="text-xs font-bold text-slate-700 break-words min-h-[20px]"></div>
-        </div>
-
-        <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-red-100">
-          <table class="w-full text-sm text-left border-collapse min-w-[660px]">
-            <thead>
-              <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
-                <th class="py-2.5 px-3">Padre / Apoderado</th>
-                <th class="py-2.5 px-3">DNI</th>
-                <th class="py-2.5 px-3">Grado / Sec.</th>
-                <th class="py-2.5 px-3">Entrada</th>
-                <th class="py-2.5 px-3">Salida</th>
-                <th class="py-2.5 px-3">Estado</th>
-                <th class="py-2.5 px-3">Escaneado por</th>
-              </tr>
-            </thead>
-            <tbody id="tablaAsistencias" class="divide-y divide-red-100 bg-white"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Modal PDF de firmas en vertical por Grado / Sección -->
-  <div id="modalFirmas" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl p-6 max-w-md w-full border-2 border-yellow-400 shadow-2xl space-y-4">
-      <div>
-        <h3 class="font-extrabold text-[#b80000] text-base">PDF de Firmas (Vertical)</h3>
-        <p class="text-xs text-slate-600 mt-1">
-          Encabezado centrado solo en la hoja 1; líneas de firma en 3 columnas con nombre y DNI debajo.
-        </p>
-        <p id="resumenAulasModal" class="text-xs font-bold text-slate-700 mt-1.5"></p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
+    <section class="no-print mercedes-card p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Grado (Primaria)</label>
-          <select id="filtroGradoPdf" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="TODOS">Todos los grados</option>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Buscar DNI o Apellido</label>
+          <input
+            id="buscarTexto"
+            type="text"
+            placeholder="Ej. 70110101 o Quispe"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Grado</label>
+          <select id="filtroGrado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="TODOS">Todos</option>
             <option value="1">1.° Grado</option>
             <option value="2">2.° Grado</option>
             <option value="3">3.° Grado</option>
             <option value="4">4.° Grado</option>
             <option value="5">5.° Grado</option>
             <option value="6">6.° Grado</option>
-            <option value="SIN_AULA">Sin aula asignada</option>
           </select>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Sección</label>
-          <select id="filtroSeccionPdf" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="TODAS">Todas (A–D)</option>
+          <select id="filtroSeccion" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="TODAS">Todas</option>
             <option value="A">Sección A</option>
             <option value="B">Sección B</option>
             <option value="C">Sección C</option>
             <option value="D">Sección D</option>
           </select>
         </div>
-      </div>
 
-      <div class="flex gap-2 pt-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Modo de impresión</label>
+          <select id="modoImpresion" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
+            <option value="caras">1.° Solo CARAS (frente)</option>
+            <option value="sellos">2.° Solo SELLOS (espejado)</option>
+            <option value="ambos">Cara + Reverso (vista)</option>
+          </select>
+        </div>
+
         <button
-          id="btnCerrarModalFirmas"
-          type="button"
-          class="w-1/2 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-        >
-          Cancelar
-        </button>
-        <button
-          id="btnGenerarPdfFirmas"
+          id="btnImprimir"
           type="button"
           style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-          class="w-1/2 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer"
+          class="w-full rounded-xl py-2.5 px-4 text-sm font-extrabold shadow cursor-pointer"
         >
-          Generar PDF
+          Imprimir
         </button>
       </div>
-    </div>
-  </div>
+
+      <p id="contadorRegistros" class="text-xs font-bold text-slate-600">
+        Cargando registros...
+      </p>
+    </section>
+
+    <div id="contenedorCarnets"></div>
+  </main>
 
   <script type="module">
     import { supabase } from './js/config.js';
@@ -297,778 +236,259 @@
     if (!usuario) throw new Error('Sin sesión');
 
     const nombreOperador = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Operador';
-    const userOperador = usuario.usuario || usuario.email || 'operador';
-    const rolOperador = usuario.rol || 'operador';
-    const etiquetaAuditoria = `${nombreOperador} (${rolOperador})`;
-
     document.getElementById('infoUsuario').textContent =
-      `${nombreOperador} (${usuario.email || usuario.usuario || 'Junta'}) — Rol: ${rolOperador}`;
+      `${nombreOperador} (${usuario.email || usuario.usuario || 'Junta'}) — Rol: ${usuario.rol || 'operador'}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    const puedeGestionarEventos = ['admin', 'directiva'].includes(rolOperador);
-    if (!puedeGestionarEventos) {
-      document.getElementById('secCrearEvento').classList.add('hidden');
-      document.getElementById('btnToggleHabilitada').disabled = true;
-      document.getElementById('btnToggleHabilitada').classList.add('opacity-60', 'cursor-not-allowed');
+    const contenedorCarnets = document.getElementById('contenedorCarnets');
+    const contadorRegistros = document.getElementById('contadorRegistros');
+    const buscarTexto = document.getElementById('buscarTexto');
+    const filtroGrado = document.getElementById('filtroGrado');
+    const filtroSeccion = document.getElementById('filtroSeccion');
+    const modoImpresion = document.getElementById('modoImpresion');
+
+    let registrosTodos = [];
+
+    function extraerGradoSeccion(raw) {
+      const s = String(raw || '').trim().toUpperCase();
+      const g = (s.match(/[1-6]/) || [''])[0];
+      const sec = (s.replace(/^\s*[1-6]?\s*[°º.-]?\s*/, '').match(/[A-D]/) || [''])[0];
+      return { grado: g, seccion: sec, texto: raw || '—' };
     }
 
-    const selectEvento = document.getElementById('selectEvento');
-    const estadoEvento = document.getElementById('estadoEvento');
-    const btnToggleHabilitada = document.getElementById('btnToggleHabilitada');
-    const tablaAsistencias = document.getElementById('tablaAsistencias');
-    const mensajeScan = document.getElementById('mensajeScan');
-    const selectTramo = document.getElementById('selectTramo');
-
-    const toastScan = document.getElementById('toastScan');
-    const toastInner = document.getElementById('toastInner');
-    const toastIcon = document.getElementById('toastIcon');
-    const toastTitulo = document.getElementById('toastTitulo');
-    const toastTexto = document.getElementById('toastTexto');
-    let toastTimer = null;
-
-    let audioCtx = null;
-    function reproducirSonido(tipo = 'ok') {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-        if (tipo === 'ok') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(980, now);
-          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.start(now);
-          osc.stop(now + 0.12);
-        } else if (tipo === 'warn') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.17);
-        } else {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(240, now);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.23);
-        }
-      } catch (_) {}
+    function codigoSeguridad(dni) {
+      const str = String(dni || '00000000');
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) % 999999;
+      }
+      return `SEG-26-${String(hash).padStart(6, '0').slice(0, 3)}LRS3`;
     }
 
-    function mostrarAviso(tipo, titulo, texto) {
-      mensajeScan.textContent = texto;
-      if (tipo === 'ok') {
-        mensajeScan.className = 'text-xs font-bold text-emerald-700 break-words min-h-[20px]';
-        toastInner.className = 'rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-emerald-700 text-white border-emerald-200';
-        toastIcon.textContent = '✓';
-        if (navigator.vibrate) navigator.vibrate(70);
-        reproducirSonido('ok');
-      } else if (tipo === 'warn') {
-        mensajeScan.className = 'text-xs font-bold text-amber-700 break-words min-h-[20px]';
-        toastInner.className = 'rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-amber-500 text-slate-950 border-amber-200';
-        toastIcon.textContent = '!';
-        if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
-        reproducirSonido('warn');
-      } else {
-        mensajeScan.className = 'text-xs font-bold text-red-700 break-words min-h-[20px]';
-        toastInner.className = 'rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-red-700 text-white border-yellow-300';
-        toastIcon.textContent = '✕';
-        if (navigator.vibrate) navigator.vibrate(180);
-        reproducirSonido('err');
-      }
+    function plantillaCara(item) {
+      const qrValor = item.codigo_qr || `MERCEDES-${item.dni}`;
+      const seg = codigoSeguridad(item.dni);
+      return `
+        <div class="marca-agua">APAFA MERCEDES</div>
+        <div class="franja-lateral">APAFA</div>
+        <div class="flex items-center justify-between gap-1.5 border-b border-red-100 pb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <img src="./assets/logo-mercedes.png" alt="Escudo" class="w-6 h-7 object-contain bg-white rounded border border-yellow-400 shrink-0" onerror="this.style.display='none'" />
+            <div class="leading-tight min-w-0">
+              <p class="text-[9px] font-black text-[#991b1b] uppercase truncate">I.E. "NUESTRA SEÑORA DE LAS MERCEDES"</p>
+              <p class="text-[8px] font-bold text-slate-600 uppercase">Primaria</p>
+            </div>
+          </div>
+          <span class="bg-yellow-400 text-[#7a0000] text-[8px] font-black px-1.5 py-0.5 rounded shrink-0">2026</span>
+        </div>
 
-      toastTitulo.textContent = titulo;
-      toastTexto.textContent = texto;
-      toastScan.classList.remove('opacity-0', '-translate-y-3');
-      toastScan.classList.add('opacity-100', 'translate-y-0');
+        <div class="text-center my-1.5">
+          <p class="text-[11px] font-black text-slate-900 uppercase leading-tight truncate">${item.estudiante}</p>
+          <p class="text-[8.5px] font-extrabold text-[#b80000] uppercase">GRADO Y SECCIÓN: ${item.grado_seccion}</p>
+        </div>
 
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastScan.classList.remove('opacity-100', 'translate-y-0');
-        toastScan.classList.add('opacity-0', '-translate-y-3');
-      }, 2200);
+        <div class="flex justify-center my-1">
+          <div id="${item.qrId}" class="p-1 bg-white border-2 border-red-600 rounded-lg" data-qr="${qrValor}"></div>
+        </div>
+
+        <div class="flex items-end justify-between gap-1 pt-1 border-t border-slate-200 text-[8px]">
+          <div class="leading-tight min-w-0">
+            <p class="truncate"><span class="font-bold">Apoderado:</span> ${item.padre}</p>
+            <p><span class="font-bold">DNI:</span> <span class="font-black text-[#991b1b]">${item.dni}</span></p>
+          </div>
+          <span class="bg-yellow-300 text-slate-900 font-black px-1.5 py-0.5 rounded text-[7px] shrink-0">${seg}</span>
+        </div>
+      `;
     }
 
-    let eventos = [];
-    let eventoActual = null;
-    let asistencias = [];
-    let estudiantesPorPadre = new Map();
-    let soportaColumnasAulaAsistencia = true;
-    let html5Qr = null;
-    let escaneando = false;
-    let procesandoScan = false;
-    let ultimoCodigo = '';
-    let ultimoTiempo = 0;
-
-    document.getElementById('evFecha').value = new Date().toISOString().slice(0, 10);
-
-    function normalizarGrado(val) {
-      const s = String(val || '').trim().toUpperCase();
-      const match = s.match(/[1-6]/);
-      if (match) return match[0];
-      const mapa = { PRIMERO: '1', SEGUNDO: '2', TERCERO: '3', CUARTO: '4', QUINTO: '5', SEXTO: '6' };
-      return mapa[s] || '';
+    function plantillaReverso(item) {
+      const seg = codigoSeguridad(item.dni);
+      return `
+        <div class="marca-agua">APAFA MERCEDES</div>
+        <div>
+          <div class="bg-[#b80000] text-yellow-300 text-center text-[9.5px] font-black uppercase py-1 rounded tracking-wide">
+            Carnet Oficial de Asistencia APAFA
+          </div>
+          <ul class="mt-2 space-y-1 text-[8px] text-slate-800 list-disc pl-3.5 leading-snug">
+            <li>Este carnet es personal e intransferible.</li>
+            <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
+            <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
+            <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
+          </ul>
+        </div>
+        <div class="pt-2 border-t border-yellow-400 flex items-end justify-between text-[7.5px] text-slate-700">
+          <div class="leading-tight">
+            <p class="font-bold">Válido año escolar 2026</p>
+            <p class="text-[6.8px] text-slate-500">${seg} · DNI ${item.dni}</p>
+          </div>
+          <div class="text-center border-t border-slate-700 pt-0.5 px-2 font-bold text-slate-900">
+            Junta Directiva APAFA
+          </div>
+        </div>
+      `;
     }
 
-    function normalizarSeccion(val) {
-      const s = String(val || '').trim().toUpperCase();
-      const match = s.match(/[A-D]/);
-      return match ? match[0] : '';
-    }
-
-    function parsearGradoSeccion(rawStr) {
-      const raw = String(rawStr || '').trim().toUpperCase();
-      if (!raw) return { grado: '', seccion: '', etiqueta: '' };
-      const grado = normalizarGrado(raw);
-      const sinGrado = raw.replace(/^\s*(PRIMARIA|INICIAL|SECUNDARIA)?\s*[1-6]?\s*[°º.-]?\s*/, '');
-      const seccion = normalizarSeccion(sinGrado || raw);
-      const etiqueta = grado ? `${grado}°${seccion ? ' ' + seccion : ''}` : raw;
-      return { grado, seccion, etiqueta };
-    }
-
-    function horaATextoMinutos(horaStr) {
-      if (!horaStr) return null;
-      const partes = String(horaStr).split(':');
-      const h = Number(partes[0]);
-      const m = Number(partes[1]);
-      if (Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function minutosAHoraTexto(totalMin) {
-      const norm = ((totalMin % (24 * 60)) + (24 * 60)) % (24 * 60);
-      const hh = String(Math.floor(norm / 60)).padStart(2, '0');
-      const mm = String(norm % 60).padStart(2, '0');
-      return `${hh}:${mm}:00`;
-    }
-
-    function sumarMinutosHora(horaStr = '08:00', minutos = 15) {
-      const base = horaATextoMinutos(horaStr);
-      if (base === null) return '08:15:00';
-      return minutosAHoraTexto(base + minutos);
-    }
-
-    function obtenerHoraBaseEvento(ev) {
-      return ev?.hora_inicio || ev?.hora || ev?.hora_evento || null;
-    }
-
-    function obtenerToleranciaEvento(ev) {
-      const base = obtenerHoraBaseEvento(ev);
-      const minBase = horaATextoMinutos(base);
-      if (minBase !== null) return minutosAHoraTexto(minBase + 15);
-      if (ev?.hora_tolerancia) {
-        const minTol = horaATextoMinutos(ev.hora_tolerancia);
-        if (minTol !== null) return minutosAHoraTexto(minTol);
-      }
-      return null;
-    }
-
-    function formatearHora(iso) {
-      if (!iso) return '—';
-      return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function capitalizarEstado(estado) {
-      if (!estado) return '—';
-      return String(estado).charAt(0).toUpperCase() + String(estado).slice(1).toLowerCase();
-    }
-
-    function etiquetaTipo(tipo) {
-      const mapa = {
-        asamblea: 'Asamblea',
-        faena: 'Faena',
-        reunion_aula: 'Reunión de aula',
-        otro: 'Otro'
-      };
-      return mapa[tipo] || tipo || 'Reunión';
-    }
-
-    async function cargarEstudiantesMapa() {
-      const { data, error } = await supabase
-        .from('apafa_estudiantes')
-        .select('padre_id, nivel, grado_seccion');
-
-      if (error || !data) return;
-
-      estudiantesPorPadre = new Map();
-      data.forEach((est) => {
-        if (!est.padre_id) return;
-        const parsed = parsearGradoSeccion(est.grado_seccion);
-        const arr = estudiantesPorPadre.get(String(est.padre_id)) || [];
-        arr.push({
-          nivel: est.nivel || 'Primaria',
-          grado: parsed.grado,
-          seccion: parsed.seccion,
-          etiqueta: est.grado_seccion || parsed.etiqueta
-        });
-        estudiantesPorPadre.set(String(est.padre_id), arr);
-      });
-    }
-
-    function obtenerAulasDeAsistencia(asistencia) {
-      const aulasMapa = estudiantesPorPadre.get(String(asistencia.padre_id)) || [];
-      if (aulasMapa.length) return aulasMapa;
-      if (asistencia.grado_seccion) {
-        const parsed = parsearGradoSeccion(asistencia.grado_seccion);
-        return [{
-          nivel: asistencia.nivel_aula || 'Primaria',
-          grado: parsed.grado,
-          seccion: parsed.seccion,
-          etiqueta: asistencia.grado_seccion
-        }];
-      }
-      return [];
-    }
-
-    async function cargarEventos(seleccionarId = null) {
-      const { data, error } = await supabase
-        .from('apafa_eventos')
-        .select('*')
-        .order('fecha', { ascending: false });
-
-      if (error) {
-        alert('Error al cargar reuniones: ' + error.message);
-        return;
-      }
-
-      eventos = data || [];
-      const idObjetivo = seleccionarId || eventoActual?.id || '';
-
-      selectEvento.innerHTML = `<option value="">Selecciona una reunión...</option>` +
-        eventos.map((ev) => {
-          const base = obtenerHoraBaseEvento(ev);
-          const tol = obtenerToleranciaEvento(ev);
-          const hTxt = (base || tol || '').slice(0, 5);
-          return `
-            <option value="${ev.id}">
-              [${etiquetaTipo(ev.tipo)}] ${ev.titulo} — ${ev.fecha}${hTxt ? ' ' + hTxt : ''} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
-            </option>
-          `;
-        }).join('');
-
-      if (idObjetivo && eventos.some((e) => String(e.id) === String(idObjetivo))) {
-        selectEvento.value = String(idObjetivo);
-        eventoActual = eventos.find((e) => String(e.id) === String(idObjetivo));
-      } else {
-        eventoActual = null;
-      }
-
-      actualizarEstadoEvento();
-      await cargarAsistencias();
-    }
-
-    function actualizarEstadoEvento() {
-      if (!eventoActual) {
-        estadoEvento.textContent = 'Ninguna reunión seleccionada.';
-        btnToggleHabilitada.textContent = 'Habilitar reunión';
-        return;
-      }
-      const base = obtenerHoraBaseEvento(eventoActual);
-      const tol = obtenerToleranciaEvento(eventoActual);
-      const inicioTxt = base ? String(base).slice(0, 5) : '—';
-      const tolTxt = tol ? String(tol).slice(0, 5) : '—';
-
-      estadoEvento.innerHTML = eventoActual.habilitada
-        ? `Estado: <span class="text-emerald-700 font-extrabold">HABILITADA</span> · Inicio: ${inicioTxt} · Tolerancia (+15m): ${tolTxt} · Auditoría activa: ${etiquetaAuditoria}`
-        : `Estado: <span class="text-red-700 font-extrabold">CERRADA (no se puede escanear)</span> · Inicio: ${inicioTxt} · Tolerancia (+15m): ${tolTxt}`;
-
-      btnToggleHabilitada.textContent = eventoActual.habilitada ? 'Cerrar reunión' : 'Habilitar reunión';
-    }
-
-    async function cargarAsistencias() {
-      if (!eventoActual) {
-        asistencias = [];
-        tablaAsistencias.innerHTML = `
-          <tr>
-            <td colspan="7" class="py-5 px-3 text-center text-slate-500">
-              Selecciona una reunión para ver la asistencia.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      await cargarEstudiantesMapa();
-
-      let data = null;
-      let error = null;
-
-      if (soportaColumnasAulaAsistencia) {
-        ({ data, error } = await supabase
-          .from('apafa_asistencias')
-          .select(`
-            id, padre_id, hora_entrada, hora_salida, estado,
-            dni_carnet, codigo_qr, grado_seccion, nivel_aula,
-            escaneado_por_usuario, escaneado_por_nombre, escaneado_por_rol,
-            padre:apafa_padres ( dni, apellidos_nombres )
-          `)
-          .eq('evento_id', eventoActual.id)
-          .order('hora_entrada', { ascending: false }));
-
-        if (error && String(error.message || '').includes('grado_seccion')) {
-          soportaColumnasAulaAsistencia = false;
-        }
-      }
-
-      if (!soportaColumnasAulaAsistencia) {
-        ({ data, error } = await supabase
-          .from('apafa_asistencias')
-          .select(`
-            id, padre_id, hora_entrada, hora_salida, estado,
-            dni_carnet, codigo_qr,
-            escaneado_por_usuario, escaneado_por_nombre, escaneado_por_rol,
-            padre:apafa_padres ( dni, apellidos_nombres )
-          `)
-          .eq('evento_id', eventoActual.id)
-          .order('hora_entrada', { ascending: false }));
-      }
-
-      if (error) {
-        mostrarAviso('err', 'Error de carga', 'Error al cargar asistencias: ' + error.message);
-        return;
-      }
-
-      asistencias = data || [];
-      if (!asistencias.length) {
-        tablaAsistencias.innerHTML = `
-          <tr>
-            <td colspan="7" class="py-5 px-3 text-center text-slate-500">
-              Aún no hay registros en esta reunión.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tablaAsistencias.innerHTML = asistencias.map((a) => {
-        const aulas = obtenerAulasDeAsistencia(a);
-        const aulaTxt = aulas.length ? aulas.map((x) => x.etiqueta).join(', ') : '—';
-        return `
-          <tr class="hover:bg-red-50/60">
-            <td class="py-2 px-3 font-medium">${a.padre?.apellidos_nombres || '—'}</td>
-            <td class="py-2 px-3">${a.padre?.dni || a.dni_carnet || '—'}</td>
-            <td class="py-2 px-3 font-semibold text-slate-700">${aulaTxt}</td>
-            <td class="py-2 px-3">${formatearHora(a.hora_entrada)}</td>
-            <td class="py-2 px-3">${formatearHora(a.hora_salida)}</td>
-            <td class="py-2 px-3 font-bold text-[#c80000]">${capitalizarEstado(a.estado)}</td>
-            <td class="py-2 px-3 text-xs text-slate-600">${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('formEvento').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!puedeGestionarEventos) return;
-
-      const titulo = document.getElementById('evTitulo').value.trim();
-      const fecha = document.getElementById('evFecha').value;
-      const hora = document.getElementById('evHora').value;
-      const tipo = document.getElementById('evTipo').value;
-
-      const { data, error } = await supabase
-        .from('apafa_eventos')
-        .insert({
-          titulo,
-          fecha,
-          tipo,
-          hora_inicio: `${hora}:00`,
-          hora_tolerancia: sumarMinutosHora(hora, 15),
-          habilitada: false
-        })
-        .select()
-        .single();
-
-      if (error) {
-        alert('Error al crear reunión: ' + error.message);
-        return;
-      }
-
-      document.getElementById('evTitulo').value = '';
-      await cargarEventos(data.id);
-      alert('Reunión creada (cerrada por defecto). Habilítala cuando inicie el escaneo.');
-    });
-
-    selectEvento.addEventListener('change', async () => {
-      eventoActual = eventos.find((e) => String(e.id) === String(selectEvento.value)) || null;
-      actualizarEstadoEvento();
-      await cargarAsistencias();
-    });
-
-    document.getElementById('btnLimpiarEvento').addEventListener('click', async () => {
-      selectEvento.value = '';
-      eventoActual = null;
-      actualizarEstadoEvento();
-      await cargarAsistencias();
-    });
-
-    btnToggleHabilitada.addEventListener('click', async () => {
-      if (!eventoActual || !puedeGestionarEventos) return;
-      const nuevoEstado = !eventoActual.habilitada;
-      const { error } = await supabase
-        .from('apafa_eventos')
-        .update({ habilitada: nuevoEstado })
-        .eq('id', eventoActual.id);
-
-      if (error) {
-        alert('No se pudo cambiar el estado de la reunión: ' + error.message);
-        return;
-      }
-      await cargarEventos(eventoActual.id);
-    });
-
-    async function registrarCodigo(rawCodigo) {
-      const limpio = String(rawCodigo || '').trim().toUpperCase();
-      if (!limpio) return;
-
-      if (!eventoActual) {
-        mostrarAviso('err', 'Sin reunión', 'Selecciona primero una reunión.');
-        return;
-      }
-
-      if (!eventoActual.habilitada) {
-        mostrarAviso('err', 'Reunión cerrada', 'Habilítala antes de escanear.');
-        return;
-      }
-
-      const ahoraMs = Date.now();
-      if (limpio === ultimoCodigo && ahoraMs - ultimoTiempo < 1800) return;
-      ultimoCodigo = limpio;
-      ultimoTiempo = ahoraMs;
-
-      const dni = limpio.startsWith('MERCEDES-') ? limpio.replace('MERCEDES-', '').trim() : limpio;
-
-      const { data: padre, error: errPadre } = await supabase
-        .from('apafa_padres')
-        .select('id, dni, apellidos_nombres, codigo_qr')
-        .or(`codigo_qr.eq.${limpio},dni.eq.${dni}`)
-        .maybeSingle();
-
-      if (errPadre || !padre) {
-        mostrarAviso('err', 'No encontrado', `No se encontró apoderado para "${limpio}".`);
-        return;
-      }
-
-      await cargarEstudiantesMapa();
-      const aulasPadre = estudiantesPorPadre.get(String(padre.id)) || [];
-      const gradoSeccionDetectado = aulasPadre.map((x) => x.etiqueta).filter(Boolean).join(', ') || null;
-      const nivelDetectado = aulasPadre[0]?.nivel || null;
-
-      const tramo = selectTramo.value;
-      const existente = asistencias.find((a) => String(a.padre_id) === String(padre.id));
-      const ahora = new Date();
-
-      if (tramo === 'Entrada') {
-        if (existente && existente.hora_entrada) {
-          mostrarAviso('warn', 'Duplicado', `${padre.apellidos_nombres} ya tiene Entrada registrada.`);
-          return;
-        }
-
-        const minActual = ahora.getHours() * 60 + ahora.getMinutes();
-        const tolStr = obtenerToleranciaEvento(eventoActual);
-        const minTol = horaATextoMinutos(tolStr);
-        const estado = (minTol !== null && minActual > minTol) ? 'tardanza' : 'presente';
-
-        const payloadBase = {
-          evento_id: eventoActual.id,
-          padre_id: padre.id,
-          hora_entrada: ahora.toISOString(),
-          estado,
-          dni_carnet: padre.dni,
-          codigo_qr: padre.codigo_qr || `MERCEDES-${padre.dni}`,
-          escaneado_por_usuario: userOperador,
-          escaneado_por_nombre: nombreOperador,
-          escaneado_por_rol: rolOperador
-        };
-
-        const payloadConAula = soportaColumnasAulaAsistencia
-          ? { ...payloadBase, grado_seccion: gradoSeccionDetectado, nivel_aula: nivelDetectado }
-          : payloadBase;
-
-        let { error: errIns } = await supabase.from('apafa_asistencias').insert(payloadConAula);
-
-        if (errIns && soportaColumnasAulaAsistencia && String(errIns.message || '').includes('grado_seccion')) {
-          soportaColumnasAulaAsistencia = false;
-          ({ error: errIns } = await supabase.from('apafa_asistencias').insert(payloadBase));
-        }
-
-        if (errIns) {
-          mostrarAviso('err', 'Error al guardar', 'Error al registrar entrada: ' + errIns.message);
-          return;
-        }
-
-        mostrarAviso(
-          'ok',
-          'Entrada registrada',
-          `${padre.apellidos_nombres} (${capitalizarEstado(estado)})${gradoSeccionDetectado ? ` · ${gradoSeccionDetectado}` : ''}.`
-        );
-        await cargarAsistencias();
-        return;
-      }
-
-      if (!existente) {
-        mostrarAviso('warn', 'Sin entrada', `${padre.apellidos_nombres} aún no tiene Entrada registrada.`);
-        return;
-      }
-
-      if (existente.hora_salida) {
-        mostrarAviso('warn', 'Duplicado', `${padre.apellidos_nombres} ya tiene Salida registrada.`);
-        return;
-      }
-
-      const updateBase = {
-        hora_salida: ahora.toISOString(),
-        escaneado_por_usuario: userOperador,
-        escaneado_por_nombre: nombreOperador,
-        escaneado_por_rol: rolOperador
-      };
-      const updateConAula = soportaColumnasAulaAsistencia
-        ? { ...updateBase, grado_seccion: gradoSeccionDetectado || existente.grado_seccion || null, nivel_aula: nivelDetectado || existente.nivel_aula || null }
-        : updateBase;
-
-      let { error: errUpd } = await supabase.from('apafa_asistencias').update(updateConAula).eq('id', existente.id);
-      if (errUpd && soportaColumnasAulaAsistencia && String(errUpd.message || '').includes('grado_seccion')) {
-        soportaColumnasAulaAsistencia = false;
-        ({ error: errUpd } = await supabase.from('apafa_asistencias').update(updateBase).eq('id', existente.id));
-      }
-
-      if (errUpd) {
-        mostrarAviso('err', 'Error al guardar', 'Error al registrar salida: ' + errUpd.message);
-        return;
-      }
-
-      mostrarAviso('ok', 'Salida registrada', `${padre.apellidos_nombres}${gradoSeccionDetectado ? ` · ${gradoSeccionDetectado}` : ''}.`);
-      await cargarAsistencias();
-    }
-
-    document.getElementById('formManual').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('inputCodigoManual');
-      await registrarCodigo(input.value);
-      input.value = '';
-      input.focus();
-    });
-
-    document.getElementById('btnIniciarCamara').addEventListener('click', async () => {
-      if (escaneando) return;
-      if (!html5Qr) html5Qr = new Html5Qrcode('lectorQr');
-
-      const config = {
-        fps: 15,
-        aspectRatio: 1,
-        qrbox: (w, h) => {
-          const s = Math.max(200, Math.min(280, Math.floor(Math.min(w, h) * 0.78)));
-          return { width: s, height: s };
-        },
-        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-      };
-
-      try {
-        await html5Qr.start(
-          { facingMode: 'environment' },
-          config,
-          async (decodedText) => {
-            if (procesandoScan) return;
-            procesandoScan = true;
-            try {
-              await registrarCodigo(decodedText);
-            } finally {
-              setTimeout(() => { procesandoScan = false; }, 1200);
-            }
-          },
-          () => {}
-        );
-        escaneando = true;
-        mostrarAviso('ok', 'Cámara activa', 'Acerca el QR; el registro es continuo.');
-      } catch (err) {
-        alert('No se pudo activar la cámara: ' + (err?.message || err));
-      }
-    });
-
-    document.getElementById('btnDetenerCamara').addEventListener('click', async () => {
-      if (!html5Qr || !escaneando) return;
-      await html5Qr.stop();
-      escaneando = false;
-    });
-
-    // PDF 1: Lista general de asistencia de la reunión
-    document.getElementById('btnPdfActa').addEventListener('click', () => {
-      if (!eventoActual) {
-        alert('Selecciona una reunión para generar el Acta PDF.');
-        return;
-      }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pageW = doc.internal.pageSize.getWidth();
-
-      doc.setFontSize(13);
-      doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', pageW / 2, 16, { align: 'center' });
-      doc.setFontSize(10);
-      doc.text(`Acta de Asistencia: ${eventoActual.titulo} (${eventoActual.fecha}) · Total: ${asistencias.length}`, pageW / 2, 23, { align: 'center' });
-
-      doc.autoTable({
-        startY: 29,
-        head: [['Padre / Apoderado', 'DNI', 'Grado/Sec.', 'Entrada', 'Salida', 'Estado', 'Escaneado por', 'Firma']],
-        body: asistencias.map((a) => {
-          const aulas = obtenerAulasDeAsistencia(a);
-          return [
-            a.padre?.apellidos_nombres || '—',
-            a.padre?.dni || a.dni_carnet || '—',
-            aulas.length ? aulas.map((x) => x.etiqueta).join(', ') : '—',
-            formatearHora(a.hora_entrada),
-            formatearHora(a.hora_salida),
-            capitalizarEstado(a.estado),
-            `${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})`,
-            ''
-          ];
-        })
-      });
-
-      doc.save(`acta-general-${eventoActual.fecha}.pdf`);
-    });
-
-    // Modal PDF 2: Padrón formal de firmas en vertical (sin recuadros, 3 columnas, encabezado solo en hoja 1)
-    const modalFirmas = document.getElementById('modalFirmas');
-    const resumenAulasModal = document.getElementById('resumenAulasModal');
-
-    document.getElementById('btnAbrirModalFirmas').addEventListener('click', async () => {
-      if (!eventoActual) {
-        alert('Selecciona una reunión primero.');
-        return;
-      }
-      await cargarEstudiantesMapa();
-      const sinAula = asistencias.filter((a) => !obtenerAulasDeAsistencia(a).length).length;
-      resumenAulasModal.textContent =
-        `Asistentes en reunión: ${asistencias.length} · Sin aula vinculada: ${sinAula}`;
-      modalFirmas.classList.remove('hidden');
-      modalFirmas.classList.add('flex');
-    });
-
-    document.getElementById('btnCerrarModalFirmas').addEventListener('click', () => {
-      modalFirmas.classList.add('hidden');
-      modalFirmas.classList.remove('flex');
-    });
-
-    document.getElementById('btnGenerarPdfFirmas').addEventListener('click', () => {
-      const gradoSel = document.getElementById('filtroGradoPdf').value;
-      const secSel = document.getElementById('filtroSeccionPdf').value;
-
-      const filtrados = asistencias.filter((a) => {
-        const aulas = obtenerAulasDeAsistencia(a);
-        if (gradoSel === 'SIN_AULA') return aulas.length === 0;
-        if (gradoSel === 'TODOS' && secSel === 'TODAS') return true;
-        return aulas.some((au) => {
-          const okGrado = gradoSel === 'TODOS' || au.grado === gradoSel;
-          const okSec = secSel === 'TODAS' || au.seccion === secSel;
-          return okGrado && okSec;
+    function pintarQRs(lista) {
+      lista.forEach((item) => {
+        const el = document.getElementById(item.qrId);
+        if (!el) return;
+        el.innerHTML = '';
+        new QRCode(el, {
+          text: item.codigo_qr || `MERCEDES-${item.dni}`,
+          width: 78,
+          height: 78,
+          correctLevel: QRCode.CorrectLevel.M
         });
       });
+    }
+
+    function obtenerFiltrados() {
+      const q = buscarTexto.value.trim().toLowerCase();
+      const g = filtroGrado.value;
+      const sec = filtroSeccion.value;
+
+      return registrosTodos.filter((r) => {
+        const okTexto = !q ||
+          r.dni.toLowerCase().includes(q) ||
+          r.padre.toLowerCase().includes(q) ||
+          r.estudiante.toLowerCase().includes(q);
+        const okGrado = g === 'TODOS' || r.grado === g;
+        const okSec = sec === 'TODAS' || r.seccion === sec;
+        return okTexto && okGrado && okSec;
+      });
+    }
+
+    function renderizar() {
+      const modo = modoImpresion.value;
+      document.body.classList.remove('modo-caras', 'modo-sellos', 'modo-ambos');
+      document.body.classList.add(`modo-${modo}`);
+
+      const filtrados = obtenerFiltrados();
+      contadorRegistros.textContent =
+        `Mostrando ${filtrados.length} carnet(s) · Modo: ${modo === 'caras' ? 'Solo Caras (frente)' : modo === 'sellos' ? 'Solo Sellos (espejado por fila)' : 'Cara + Reverso'}`;
+
+      contenedorCarnets.innerHTML = '';
 
       if (!filtrados.length) {
-        alert('No hay asistentes registrados para ese grado/sección en esta reunión.');
+        contenedorCarnets.innerHTML = `
+          <div class="mercedes-card p-6 text-center text-sm text-slate-600">
+            No hay carnets que coincidan con el filtro.
+          </div>
+        `;
         return;
       }
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pageW = doc.internal.pageSize.getWidth();
-      const pageH = doc.internal.pageSize.getHeight();
+      if (modo === 'sellos') {
+        const porHoja = 9; // 3 columnas x 3 filas
+        for (let i = 0; i < filtrados.length; i += porHoja) {
+          const hoja = document.createElement('div');
+          hoja.className = 'hoja-carnets';
+          const lote = filtrados.slice(i, i + porHoja);
 
-      const marginX = 12;
-      const cols = 3;
-      const gapX = 6;
-      const gapY = 4;
-      const colW = (pageW - marginX * 2 - gapX * (cols - 1)) / cols;
+          for (let r = 0; r < lote.length; r += 3) {
+            const fila = lote.slice(r, r + 3);
+            const filaEspejada = [...fila].reverse();
+            while (filaEspejada.length < 3) filaEspejada.push(null);
 
-      const gradoLabel =
-        gradoSel === 'TODOS' ? 'Todos los grados'
-        : gradoSel === 'SIN_AULA' ? 'Sin aula asignada'
-        : `${gradoSel}.° Primaria`;
-      const secLabel = secSel === 'TODAS' ? 'Secciones A–D' : `Sección ${secSel}`;
-
-      let idx = 0;
-      let pageNum = 1;
-
-      while (idx < filtrados.length) {
-        if (pageNum > 1) doc.addPage('a4', 'portrait');
-
-        let topY = 10;
-        let rows = 7;
-
-        if (pageNum === 1) {
-          doc.setFontSize(12.5);
-          doc.setFont(undefined, 'bold');
-          doc.setTextColor(15);
-          doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', pageW / 2, 13, { align: 'center' });
-
-          doc.setFontSize(9.5);
-          doc.setFont(undefined, 'normal');
-          doc.setTextColor(60);
-          doc.text(
-            `Padrón de Firmas · ${eventoActual.titulo} (${eventoActual.fecha}) · ${gradoLabel} · ${secLabel}`,
-            pageW / 2,
-            18.5,
-            { align: 'center' }
-          );
-
-          topY = 23;
-          rows = 6;
-        }
-
-        const usableH = pageH - topY - 10;
-        const rowH = Math.min(36, (usableH - gapY * (rows - 1)) / rows);
-
-        for (let r = 0; r < rows && idx < filtrados.length; r++) {
-          for (let c = 0; c < cols && idx < filtrados.length; c++) {
-            const a = filtrados[idx++];
-            const x = marginX + c * (colW + gapX);
-            const y = topY + r * (rowH + gapY);
-
-            const lineaY = y + Math.min(21, rowH - 13);
-            doc.setDrawColor(90);
-            doc.setLineWidth(0.35);
-            doc.line(x + 2, lineaY, x + colW - 2, lineaY);
-
-            doc.setFontSize(6.8);
-            doc.setTextColor(110);
-            doc.setFont(undefined, 'normal');
-            doc.text('Firma', x + colW / 2, lineaY + 3, { align: 'center' });
-
-            const nombre = a.padre?.apellidos_nombres || '—';
-            const dni = a.padre?.dni || a.dni_carnet || '—';
-
-            doc.setTextColor(20);
-            doc.setFontSize(7.6);
-            doc.setFont(undefined, 'bold');
-            doc.text(nombre.slice(0, 34), x + 2, lineaY + 7.6);
-
-            doc.setFont(undefined, 'normal');
-            doc.setFontSize(7);
-            doc.text(`DNI: ${dni}`, x + 2, lineaY + 11.4);
+            filaEspejada.forEach((item) => {
+              const div = document.createElement('div');
+              div.className = 'carnet-reverso';
+              if (item) {
+                div.innerHTML = plantillaReverso(item);
+              } else {
+                div.style.visibility = 'hidden';
+                div.innerHTML = '&nbsp;';
+              }
+              hoja.appendChild(div);
+            });
           }
+          contenedorCarnets.appendChild(hoja);
         }
-
-        pageNum++;
+        return;
       }
 
-      doc.save(`firmas-${eventoActual.fecha}-${gradoSel}-${secSel}.pdf`);
-      modalFirmas.classList.add('hidden');
-      modalFirmas.classList.remove('flex');
+      const porHoja = modo === 'ambos' ? 6 : 9;
+      for (let i = 0; i < filtrados.length; i += porHoja) {
+        const hoja = document.createElement('div');
+        hoja.className = 'hoja-carnets';
+        const lote = filtrados.slice(i, i + porHoja);
+
+        lote.forEach((item) => {
+          if (modo === 'ambos') {
+            const pair = document.createElement('div');
+            pair.className = 'carnet-pair';
+            pair.innerHTML = `
+              <div class="carnet-cara">${plantillaCara(item)}</div>
+              <div class="carnet-reverso">${plantillaReverso(item)}</div>
+            `;
+            hoja.appendChild(pair);
+          } else {
+            const cara = document.createElement('div');
+            cara.className = 'carnet-cara';
+            cara.innerHTML = plantillaCara(item);
+            hoja.appendChild(cara);
+          }
+        });
+
+        contenedorCarnets.appendChild(hoja);
+      }
+
+      pintarQRs(filtrados);
+    }
+
+    async function cargarCarnets() {
+      const { data: estudiantes, error: errEst } = await supabase
+        .from('apafa_estudiantes')
+        .select('padre_id, nombre_completo, nivel, grado_seccion')
+        .order('grado_seccion', { ascending: true });
+
+      if (errorEst) {
+        contadorRegistros.textContent = 'Error al cargar estudiantes: ' + errorEst.message;
+        return;
+      }
+
+      const padreIds = [...new Set((estudiantes || []).map((e) => e.padre_id).filter(Boolean))];
+      let padresMap = new Map();
+
+      if (padreIds.length) {
+        const { data: padres } = await supabase
+          .from('apafa_padres')
+          .select('id, dni, apellidos_nombres, codigo_qr')
+          .in('id', padreIds);
+
+        (padres || []).forEach((p) => padresMap.set(String(p.id), p));
+      }
+
+      registrosTodos = (estudiantes || []).map((est, idx) => {
+        const padre = padresMap.get(String(est.padre_id)) || {};
+        const parsed = extraerGradoSeccion(est.grado_seccion);
+        const dni = padre.dni || '00000000';
+        return {
+          qrId: `qr-carnet-${idx}-${dni}`,
+          estudiante: est.nombre_completo || '—',
+          grado_seccion: est.grado_seccion || '—',
+          grado: parsed.grado,
+          seccion: parsed.seccion,
+          padre: padre.apellidos_nombres || '—',
+          dni,
+          codigo_qr: padre.codigo_qr || `MERCEDES-${dni}`
+        };
+      });
+
+      renderizar();
+    }
+
+    buscarTexto.addEventListener('input', renderizar);
+    filtroGrado.addEventListener('change', renderizar);
+    filtroSeccion.addEventListener('change', renderizar);
+    modoImpresion.addEventListener('change', renderizar);
+
+    document.getElementById('btnImprimir').addEventListener('click', () => {
+      renderizar();
+      setTimeout(() => window.print(), 120);
     });
 
-    await cargarEventos();
+    await cargarCarnets();
   </script>
 </body>
 </html>
