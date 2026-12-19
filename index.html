@@ -2,10 +2,100 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=login.html" />
-  <title>APAFA - I.E. Nuestra Sra. de las Mercedes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APAFA Primaria - I.E. Nuestra Sra. de las Mercedes (Huanta)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
 </head>
-<body>
-  <p>Redirigiendo a <a href="login.html">login.html</a>...</p>
+<body class="mercedes-bg min-h-screen text-slate-800 flex flex-col">
+  <header class="mercedes-header text-white px-4 py-3.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="./assets/logo-mercedes.png"
+          alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg uppercase tracking-wide truncate">
+            APAFA · I.E. Nuestra Sra. de las Mercedes
+          </h1>
+          <p class="text-xs text-yellow-200 font-medium truncate">
+            Huanta · Nivel Primaria (1° a 6°, secciones A–D)
+          </p>
+        </div>
+      </div>
+
+      <a
+        href="./login.html"
+        class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition shrink-0"
+      >
+        Acceso Junta / Admin
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
+    <section class="mercedes-card p-6 sm:p-8 border-2 border-yellow-400 text-center space-y-4">
+      <img
+        src="./assets/logo-mercedes.png"
+        alt="Escudo institucional"
+        class="w-20 h-24 object-contain mx-auto bg-white rounded-2xl p-1.5 border-2 border-yellow-300 shadow"
+        onerror="this.style.display='none'"
+      />
+      <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-[#b80000] text-xs font-extrabold uppercase">
+        Portal de Transparencia · Primaria
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 uppercase">
+        Control de Padrón, Asistencia QR y Fiscalización
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+        Plataforma institucional de la Asociación de Padres de Familia para el registro de asistencia
+        en asambleas y faenas, emisión de carnets QR, control de caja y vigilancia estatutaria.
+      </p>
+
+      <div class="pt-2 flex flex-wrap justify-center gap-3">
+        <a
+          href="./login.html"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+          class="px-6 py-3 rounded-xl text-sm font-extrabold shadow cursor-pointer"
+        >
+          Iniciar sesión (Junta / Admin)
+        </a>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="mercedes-card p-5 space-y-1.5">
+        <div class="text-xs font-extrabold text-[#b80000] uppercase">Padrón y Carnets</div>
+        <p class="text-xs text-slate-600">
+          Padres y estudiantes de Primaria con código QR individual, por grado/sección o lote completo.
+        </p>
+      </div>
+      <div class="mercedes-card p-5 space-y-1.5">
+        <div class="text-xs font-extrabold text-[#b80000] uppercase">Asistencia en Reuniones</div>
+        <p class="text-xs text-slate-600">
+          Escaneo desde celular solo en reuniones habilitadas, con actas en PDF y auditoría de operador.
+        </p>
+      </div>
+      <div class="mercedes-card p-5 space-y-1.5">
+        <div class="text-xs font-extrabold text-[#b80000] uppercase">Caja y Cuotas</div>
+        <p class="text-xs text-slate-600">
+          Registro de cuotas ordinarias, multas de S/ 50 por inasistencia y egresos con comprobante.
+        </p>
+      </div>
+      <div class="mercedes-card p-5 space-y-1.5">
+        <div class="text-xs font-extrabold text-[#b80000] uppercase">Fiscalización</div>
+        <p class="text-xs text-slate-600">
+          Seguimiento de vigilancia sobre asistencias, responsables de escaneo y saldo disponible.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-white/90 py-4 px-4 bg-black/25">
+    I.E. Nuestra Señora de las Mercedes · Huanta — APAFA Nivel Primaria
+  </footer>
 </body>
 </html>
