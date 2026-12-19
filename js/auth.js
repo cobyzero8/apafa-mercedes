@@ -1,4 +1,3 @@
-// js/auth.js
 import { supabase } from './config.js';
 
 export async function iniciarSesion(email, password) {
@@ -9,13 +8,13 @@ export async function iniciarSesion(email, password) {
 
 export async function cerrarSesion() {
   await supabase.auth.signOut();
-  window.location.href = 'login.html';
+  window.location.replace('./login.html');
 }
 
 export async function verificarAcceso(rolesPermitidos = []) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) {
-    window.location.href = 'login.html';
+    window.location.replace('./login.html');
     return null;
   }
 
@@ -24,11 +23,11 @@ export async function verificarAcceso(rolesPermitidos = []) {
     .select('rol')
     .eq('user_id', session.user.id)
     .eq('activo', true)
-    .single();
+    .maybeSingle();
 
   if (rolError || !rolData) {
-    alert('Tu cuenta no tiene un rol activo asignado en APAFA.');
-    await cerrarSesion();
+    await supabase.auth.signOut();
+    window.location.replace('./login.html');
     return null;
   }
 
@@ -46,27 +45,9 @@ export async function verificarAcceso(rolesPermitidos = []) {
   };
 
   if (rolesPermitidos.length > 0 && !rolesPermitidos.includes(usuario.rol)) {
-    alert('No tienes permisos para acceder a este módulo.');
-    window.location.href = 'panel.html';
+    window.location.replace('./panel.html');
     return null;
   }
 
-  iniciarTemporizadorInactividad();
   return usuario;
-}
-
-let timerInactividad;
-function iniciarTemporizadorInactividad() {
-  const reset = () => {
-    clearTimeout(timerInactividad);
-    timerInactividad = setTimeout(() => {
-      alert('Tu sesión se cerró por 20 minutos de inactividad.');
-      cerrarSesion();
-    }, 20 * 60 * 1000);
-  };
-
-  ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(ev =>
-    document.addEventListener(ev, reset, { passive: true })
-  );
-  reset();
 }
