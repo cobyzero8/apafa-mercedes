@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APAFA Primaria - I.E. Nuestra Sra. de las Mercedes (Huanta)</title>
+  <title>Portal APAFA · I.E. Nuestra Señora de las Mercedes (Huanta)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
 </head>
-<body class="mercedes-bg min-h-screen text-slate-800 flex flex-col">
+<body class="mercedes-bg min-h-screen text-slate-800">
   <header class="mercedes-header text-white px-4 py-3.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -18,11 +18,11 @@
           onerror="this.style.display='none'"
         />
         <div class="min-w-0">
-          <h1 class="font-extrabold text-sm sm:text-lg uppercase tracking-wide truncate">
-            APAFA · I.E. Nuestra Sra. de las Mercedes
+          <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
+            APAFA · I.E. Nuestra Señora de las Mercedes
           </h1>
-          <p class="text-xs text-yellow-200 font-medium truncate">
-            Huanta · Nivel Primaria (1° a 6°, secciones A–D)
+          <p class="text-xs text-yellow-200 truncate">
+            Consulta por DNI · Asistencia, Cuotas y Transparencia de Caja (Huanta)
           </p>
         </div>
       </div>
@@ -31,71 +31,256 @@
         href="./login.html"
         class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition shrink-0"
       >
-        Acceso Junta / Admin
+        Acceso Directiva / Junta
       </a>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
-    <section class="mercedes-card p-6 sm:p-8 border-2 border-yellow-400 text-center space-y-4">
-      <img
-        src="./assets/logo-mercedes.png"
-        alt="Escudo institucional"
-        class="w-20 h-24 object-contain mx-auto bg-white rounded-2xl p-1.5 border-2 border-yellow-300 shadow"
-        onerror="this.style.display='none'"
-      />
-      <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-[#b80000] text-xs font-extrabold uppercase">
-        Portal de Transparencia · Primaria
-      </span>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 uppercase">
-        Control de Padrón, Asistencia QR y Fiscalización
-      </h2>
-      <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
-        Plataforma institucional de la Asociación de Padres de Familia para el registro de asistencia
-        en asambleas y faenas, emisión de carnets QR, control de caja y vigilancia estatutaria.
-      </p>
+  <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- Buscador por DNI -->
+    <section class="mercedes-card p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <h2 class="font-extrabold text-[#b80000] text-lg">Consulta del Padre de Familia</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Ingresa tu DNI de 8 dígitos para revisar tu asistencia, tardanzas y estado de cuota.
+        </p>
+      </div>
 
-      <div class="pt-2 flex flex-wrap justify-center gap-3">
-        <a
-          href="./login.html"
+      <form id="formConsulta" class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="inputDni"
+          type="text"
+          inputmode="numeric"
+          maxlength="8"
+          required
+          placeholder="Ej. 70110101"
+          class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-base font-bold tracking-wider bg-white"
+        />
+        <button
+          type="submit"
           style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-          class="px-6 py-3 rounded-xl text-sm font-extrabold shadow cursor-pointer"
+          class="rounded-xl px-6 py-3 font-extrabold text-sm shadow cursor-pointer"
         >
-          Iniciar sesión (Junta / Admin)
-        </a>
+          Consultar DNI
+        </button>
+      </form>
+
+      <p id="mensajeEstado" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+    </section>
+
+    <!-- Resumen personal (oculto hasta consultar un DNI válido) -->
+    <section id="secPersonal" class="hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="mercedes-card p-4">
+          <p class="text-xs font-bold text-slate-500 uppercase">Apoderado</p>
+          <p id="resNombre" class="text-sm font-extrabold text-slate-900 mt-1">—</p>
+          <p id="resDni" class="text-xs font-semibold text-[#b80000] mt-0.5">DNI: —</p>
+        </div>
+
+        <div class="mercedes-card p-4">
+          <p class="text-xs font-bold text-slate-500 uppercase">Estudiantes (Primaria)</p>
+          <p id="resAulas" class="text-sm font-extrabold text-slate-900 mt-1">—</p>
+        </div>
+
+        <div class="mercedes-card p-4">
+          <p class="text-xs font-bold text-slate-500 uppercase">Asistencia / Tardanzas</p>
+          <p id="resAsistResumen" class="text-sm font-extrabold text-slate-900 mt-1">—</p>
+        </div>
+
+        <div class="mercedes-card p-4">
+          <p class="text-xs font-bold text-slate-500 uppercase">Cuota y Saldo</p>
+          <p id="resCuotaEstado" class="text-sm font-extrabold text-[#b80000] mt-1">—</p>
+          <p id="resCuotaDetalle" class="text-xs text-slate-600 mt-0.5">—</p>
+        </div>
+      </div>
+
+      <div class="mercedes-card p-4 sm:p-5 space-y-3">
+        <h3 class="font-extrabold text-[#b80000] text-base">Historial de Asistencia y Tardanzas</h3>
+        <div class="overflow-x-auto rounded-xl border border-red-100">
+          <table class="w-full text-sm text-left border-collapse min-w-[540px]">
+            <thead>
+              <tr class="bg-red-50 text-[#a80000] border-b border-red-200">
+                <th class="py-2.5 px-3">Reunión</th>
+                <th class="py-2.5 px-3">Fecha</th>
+                <th class="py-2.5 px-3">Entrada</th>
+                <th class="py-2.5 px-3">Salida</th>
+                <th class="py-2.5 px-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaAsistenciasPadre" class="divide-y divide-red-100 bg-white"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="mercedes-card p-5 space-y-1.5">
-        <div class="text-xs font-extrabold text-[#b80000] uppercase">Padrón y Carnets</div>
-        <p class="text-xs text-slate-600">
-          Padres y estudiantes de Primaria con código QR individual, por grado/sección o lote completo.
-        </p>
+    <!-- Transparencia de Caja General (Ingreso, Egreso, Saldo) -->
+    <section class="mercedes-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-extrabold text-[#b80000] text-lg">Transparencia de Caja APAFA</h2>
+          <p class="text-xs text-slate-600">Resumen general de ingresos, egresos y saldo disponible.</p>
+        </div>
       </div>
-      <div class="mercedes-card p-5 space-y-1.5">
-        <div class="text-xs font-extrabold text-[#b80000] uppercase">Asistencia en Reuniones</div>
-        <p class="text-xs text-slate-600">
-          Escaneo desde celular solo en reuniones habilitadas, con actas en PDF y auditoría de operador.
-        </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+          <p class="text-xs font-bold text-emerald-800 uppercase">Ingresos totales</p>
+          <p id="cajaIngresos" class="text-xl font-black text-emerald-900 mt-1">S/ 0.00</p>
+        </div>
+        <div class="rounded-2xl bg-red-50 border border-red-200 p-4">
+          <p class="text-xs font-bold text-red-800 uppercase">Egresos totales</p>
+          <p id="cajaEgresos" class="text-xl font-black text-red-900 mt-1">S/ 0.00</p>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-yellow-400 p-4">
+          <p class="text-xs font-bold text-amber-900 uppercase">Saldo en caja</p>
+          <p id="cajaSaldo" class="text-xl font-black text-slate-900 mt-1">S/ 0.00</p>
+        </div>
       </div>
-      <div class="mercedes-card p-5 space-y-1.5">
-        <div class="text-xs font-extrabold text-[#b80000] uppercase">Caja y Cuotas</div>
-        <p class="text-xs text-slate-600">
-          Registro de cuotas ordinarias, multas de S/ 50 por inasistencia y egresos con comprobante.
-        </p>
-      </div>
-      <div class="mercedes-card p-5 space-y-1.5">
-        <div class="text-xs font-extrabold text-[#b80000] uppercase">Fiscalización</div>
-        <p class="text-xs text-slate-600">
-          Seguimiento de vigilancia sobre asistencias, responsables de escaneo y saldo disponible.
-        </p>
+
+      <div class="overflow-x-auto rounded-xl border border-red-100">
+        <table class="w-full text-sm text-left border-collapse min-w-[520px]">
+          <thead>
+            <tr class="bg-red-50 text-[#a80000] border-b border-red-200">
+              <th class="py-2.5 px-3">Fecha</th>
+              <th class="py-2.5 px-3">Concepto</th>
+              <th class="py-2.5 px-3">Tipo</th>
+              <th class="py-2.5 px-3 text-right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tablaCaja" class="divide-y divide-red-100 bg-white"></tbody>
+        </table>
       </div>
     </section>
   </main>
 
-  <footer class="text-center text-xs text-white/90 py-4 px-4 bg-black/25">
-    I.E. Nuestra Señora de las Mercedes · Huanta — APAFA Nivel Primaria
-  </footer>
+  <script type="module">
+    import { supabase } from './js/config.js';
+
+    const formConsulta = document.getElementById('formConsulta');
+    const inputDni = document.getElementById('inputDni');
+    const mensajeEstado = document.getElementById('mensajeEstado');
+    const secPersonal = document.getElementById('secPersonal');
+
+    const formatoSoles = (n) =>
+      `S/ ${Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    const formatoHora = (iso) => {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    };
+
+    function pintarCaja(caja) {
+      const c = caja || {};
+      document.getElementById('cajaIngresos').textContent = formatoSoles(c.ingresos);
+      document.getElementById('cajaEgresos').textContent = formatoSoles(c.egresos);
+      document.getElementById('cajaSaldo').textContent = formatoSoles(c.saldo);
+
+      const movs = Array.isArray(c.movimientos) ? c.movimientos : [];
+      const tbody = document.getElementById('tablaCaja');
+      if (!movs.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-4 px-3 text-center text-slate-500">
+              Sin movimientos de caja registrados aún.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = movs.map((m) => {
+        const esIngreso = m.tipo === 'ingreso';
+        return `
+          <tr>
+            <td class="py-2 px-3">${m.fecha || '—'}</td>
+            <td class="py-2 px-3 font-medium">${m.concepto || '—'}</td>
+            <td class="py-2 px-3 font-bold ${esIngreso ? 'text-emerald-700' : 'text-red-700'}">
+              ${esIngreso ? 'Ingreso' : 'Egreso'}
+            </td>
+            <td class="py-2 px-3 text-right font-semibold">${formatoSoles(m.monto)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function consultar(dniLimpio = '') {
+      mensajeEstado.textContent = 'Consultando...';
+      const { data, error } = await supabase.rpc('consulta_apafa_publica', { p_dni: dniLimpio });
+
+      if (error) {
+        mensajeEstado.textContent = 'No se pudo consultar: ' + error.message;
+        return;
+      }
+
+      pintarCaja(data?.caja);
+
+      if (!dniLimpio) {
+        mensajeEstado.textContent = '';
+        return;
+      }
+
+      if (!data?.ok) {
+        secPersonal.classList.add('hidden');
+        mensajeEstado.textContent = data?.error || 'Sin resultados.';
+        return;
+      }
+
+      mensajeEstado.textContent = '';
+      secPersonal.classList.remove('hidden');
+
+      document.getElementById('resNombre').textContent = data.padre?.apellidos_nombres || '—';
+      document.getElementById('resDni').textContent = `DNI: ${data.padre?.dni || dniLimpio}`;
+
+      const hijos = Array.isArray(data.estudiantes) ? data.estudiantes : [];
+      document.getElementById('resAulas').textContent = hijos.length
+        ? hijos.map((h) => `${h.nombre_completo} (${h.grado_seccion})`).join(' · ')
+        : 'Sin estudiante vinculado';
+
+      const asist = Array.isArray(data.asistencias) ? data.asistencias : [];
+      const presentes = asist.filter((a) => String(a.estado).toLowerCase() === 'presente').length;
+      const tardanzas = asist.filter((a) => String(a.estado).toLowerCase() === 'tardanza').length;
+      document.getElementById('resAsistResumen').textContent =
+        `${presentes} presente(s) · ${tardanzas} tardanza(s)`;
+
+      const cuotas = data.cuotas || {};
+      document.getElementById('resCuotaEstado').textContent = cuotas.estado || 'Sin registro';
+      document.getElementById('resCuotaDetalle').textContent =
+        `Pagado: ${formatoSoles(cuotas.pagado)} · Multas: ${formatoSoles(cuotas.multas)} · Saldo: ${formatoSoles(cuotas.saldo)}`;
+
+      const tbodyAsist = document.getElementById('tablaAsistenciasPadre');
+      if (!asist.length) {
+        tbodyAsist.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-4 px-3 text-center text-slate-500">
+              No hay asistencias registradas para este DNI.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbodyAsist.innerHTML = asist.map((a) => `
+          <tr>
+            <td class="py-2 px-3 font-medium">${a.evento || '—'}</td>
+            <td class="py-2 px-3">${a.fecha || '—'}</td>
+            <td class="py-2 px-3">${formatoHora(a.hora_entrada)}</td>
+            <td class="py-2 px-3">${formatoHora(a.hora_salida)}</td>
+            <td class="py-2 px-3 font-bold text-[#b80000]">${a.estado || '—'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    formConsulta.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dni = inputDni.value.replace(/\D/g, '').slice(0, 8);
+      if (dni.length !== 8) {
+        mensajeEstado.textContent = 'Ingresa un DNI válido de 8 dígitos.';
+        return;
+      }
+      await consultar(dni);
+    });
+
+    // Carga inicial de la caja pública
+    await consultar('');
+  </script>
 </body>
 </html>
