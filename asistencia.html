@@ -179,7 +179,7 @@
             </button>
           </form>
 
-          <div id="mensajeScan" class="text-xs font-bold text-slate-700 min-h-[20px]"></div>
+          <div id="mensajeScan" class="text-xs font-bold text-slate-700 break-words min-h-[20px]"></div>
         </div>
 
         <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-red-100">
@@ -258,6 +258,11 @@
     function formatearHora(iso) {
       if (!iso) return '—';
       return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function capitalizarEstado(estado) {
+      if (!estado) return '—';
+      return String(estado).charAt(0).toUpperCase() + String(estado).slice(1).toLowerCase();
     }
 
     async function cargarEventos(seleccionarId = null) {
@@ -357,7 +362,7 @@
           <td class="py-2 px-3">${a.padre?.dni || a.dni_carnet || '—'}</td>
           <td class="py-2 px-3">${formatearHora(a.hora_entrada)}</td>
           <td class="py-2 px-3">${formatearHora(a.hora_salida)}</td>
-          <td class="py-2 px-3 font-bold text-[#c80000]">${a.estado || '—'}</td>
+          <td class="py-2 px-3 font-bold text-[#c80000]">${capitalizarEstado(a.estado)}</td>
           <td class="py-2 px-3 text-xs text-slate-600">${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})</td>
         </tr>
       `).join('');
@@ -470,7 +475,7 @@
 
         const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}`;
         const tol = eventoActual.hora_tolerancia ? normalizarHora(eventoActual.hora_tolerancia) : '23:59:59';
-        const estado = horaActual > tol ? 'Tardanza' : 'Presente';
+        const estado = horaActual > tol ? 'tardanza' : 'presente';
 
         const { error: errIns } = await supabase
           .from('apafa_asistencias')
@@ -493,7 +498,7 @@
         }
 
         mensajeScan.className = 'text-xs font-bold text-emerald-700';
-        mensajeScan.textContent = `Entrada registrada: ${padre.apellidos_nombres} (${estado}).`;
+        mensajeScan.textContent = `Entrada registrada: ${padre.apellidos_nombres} (${capitalizarEstado(estado)}).`;
         await cargarAsistencias();
         return;
       }
@@ -604,7 +609,7 @@
           a.padre?.dni || a.dni_carnet || '—',
           formatearHora(a.hora_entrada),
           formatearHora(a.hora_salida),
-          a.estado || '—',
+          capitalizarEstado(a.estado),
           `${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})`,
           ''
         ])
