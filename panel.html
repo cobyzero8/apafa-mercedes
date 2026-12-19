@@ -98,7 +98,7 @@
         <div>
           <h2 class="font-extrabold text-[#b80000] text-base">Usuarios de la Junta (Solo Admin / Fiscalizador)</h2>
           <p class="text-xs text-slate-600">
-            Agrega o actualiza a los 6 cargos en <code>apafa_usuarios</code>. Todos pueden escanear QR en reuniones habilitadas.
+            Agrega, modifica, activa o elimina miembros en <code>apafa_usuarios</code>. Todos pueden escanear QR en reuniones habilitadas.
           </p>
         </div>
         <span class="px-3 py-1 rounded-full bg-yellow-100 text-[#9e0000] text-xs font-bold border border-yellow-300">
@@ -151,20 +151,84 @@
       </form>
 
       <div class="overflow-x-auto rounded-xl border border-red-100">
-        <table class="w-full text-sm text-left border-collapse min-w-[540px]">
+        <table class="w-full text-sm text-left border-collapse min-w-[660px]">
           <thead>
             <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
               <th class="py-2.5 px-3">Nombre</th>
               <th class="py-2.5 px-3">Usuario</th>
               <th class="py-2.5 px-3">Rol / Permiso</th>
               <th class="py-2.5 px-3">Estado</th>
-              <th class="py-2.5 px-3">Acción</th>
+              <th class="py-2.5 px-3">Acciones</th>
             </tr>
           </thead>
           <tbody id="tablaUsuariosApafa" class="divide-y divide-red-100 bg-white"></tbody>
         </table>
       </div>
     </section>
+
+    <!-- Modal Modificar Usuario -->
+    <div id="modalEditarUsuario" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl p-6 max-w-md w-full border-2 border-yellow-400 shadow-2xl space-y-4">
+        <h3 class="font-extrabold text-[#b80000] text-base">Modificar Usuario de la Junta</h3>
+        <form id="formEditarUsuario" class="space-y-3">
+          <input type="hidden" id="editUserId" />
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre completo</label>
+            <input id="editNombre" type="text" required
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Usuario</label>
+            <input id="editUsuario" type="text" required
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nuevo PIN (dejar vacío para mantener)</label>
+            <input id="editPin" type="text" placeholder="Ej: 2026"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rol / Permiso</label>
+              <select id="editRol" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white">
+                <option value="directiva">directiva</option>
+                <option value="tesorero">tesorero</option>
+                <option value="fiscalizador">fiscalizador</option>
+                <option value="admin">admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Estado</label>
+              <select id="editActivo" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white">
+                <option value="true">Activo</option>
+                <option value="false">Inactivo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button
+              type="button"
+              id="cancelarEditarUsuario"
+              class="w-1/2 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+              class="w-1/2 py-2 rounded-xl text-sm font-bold cursor-pointer"
+            >
+              Guardar cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 
   <script type="module">
@@ -181,6 +245,8 @@
     infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
+    let usuariosCache = [];
+
     async function cargarUsuariosApafa() {
       const { data, error } = await supabase
         .from('apafa_usuarios')
@@ -192,7 +258,9 @@
         return;
       }
 
-      if (!data || data.length === 0) {
+      usuariosCache = data || [];
+
+      if (usuariosCache.length === 0) {
         tablaUsuariosApafa.innerHTML = `
           <tr>
             <td colspan="5" class="py-5 px-3 text-center text-slate-500">
@@ -203,7 +271,7 @@
         return;
       }
 
-      tablaUsuariosApafa.innerHTML = data.map((u) => `
+      tablaUsuariosApafa.innerHTML = usuariosCache.map((u) => `
         <tr class="hover:bg-red-50/60 transition">
           <td class="py-2.5 px-3 font-medium">${u.nombre}</td>
           <td class="py-2.5 px-3">${u.usuario}</td>
@@ -214,17 +282,38 @@
             </span>
           </td>
           <td class="py-2.5 px-3">
-            <button
-              type="button"
-              data-id="${u.id}"
-              data-activo="${!u.activo}"
-              class="btnToggleUsuario px-2.5 py-1 rounded-lg bg-yellow-100 text-[#9e0000] border border-yellow-300 hover:bg-yellow-200 text-xs font-bold cursor-pointer"
-            >
-              ${u.activo ? 'Desactivar' : 'Activar'}
-            </button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                data-id="${u.id}"
+                class="btnEditarUsuario px-2.5 py-1 rounded-lg bg-yellow-100 text-[#9e0000] border border-yellow-300 hover:bg-yellow-200 text-xs font-bold cursor-pointer"
+              >
+                Modificar
+              </button>
+              <button
+                type="button"
+                data-id="${u.id}"
+                data-activo="${!u.activo}"
+                class="btnToggleUsuario px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 text-xs font-bold cursor-pointer"
+              >
+                ${u.activo ? 'Desactivar' : 'Activar'}
+              </button>
+              <button
+                type="button"
+                data-id="${u.id}"
+                data-nombre="${u.nombre}"
+                class="btnEliminarUsuario px-2.5 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-bold cursor-pointer"
+              >
+                Eliminar
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
+
+      tablaUsuariosApafa.querySelectorAll('.btnEditarUsuario').forEach((btn) => {
+        btn.addEventListener('click', () => abrirModalEditar(btn.dataset.id));
+      });
 
       tablaUsuariosApafa.querySelectorAll('.btnToggleUsuario').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -241,6 +330,76 @@
           await cargarUsuariosApafa();
         });
       });
+
+      tablaUsuariosApafa.querySelectorAll('.btnEliminarUsuario').forEach((btn) => {
+        btn.addEventListener('click', () => eliminarUsuario(btn.dataset.id, btn.dataset.nombre));
+      });
+    }
+
+    function abrirModalEditar(id) {
+      const u = usuariosCache.find((item) => String(item.id) === String(id));
+      if (!u) return;
+
+      document.getElementById('editUserId').value = u.id;
+      document.getElementById('editNombre').value = u.nombre;
+      document.getElementById('editUsuario').value = u.usuario;
+      document.getElementById('editPin').value = '';
+      document.getElementById('editRol').value = u.rol;
+      document.getElementById('editActivo').value = String(Boolean(u.activo));
+
+      const modal = document.getElementById('modalEditarUsuario');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('cancelarEditarUsuario').addEventListener('click', () => {
+      const modal = document.getElementById('modalEditarUsuario');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('formEditarUsuario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editUserId').value;
+      const nombre = document.getElementById('editNombre').value.trim();
+      const usuarioLogin = document.getElementById('editUsuario').value.trim().toLowerCase();
+      const pin = document.getElementById('editPin').value.trim();
+      const rol = document.getElementById('editRol').value;
+      const activo = document.getElementById('editActivo').value === 'true';
+
+      const payload = { nombre, usuario: usuarioLogin, rol, activo };
+      if (pin) payload.pin = pin;
+
+      const { error } = await supabase
+        .from('apafa_usuarios')
+        .update(payload)
+        .eq('id', id);
+
+      if (error) {
+        alert('Error al modificar usuario: ' + error.message);
+        return;
+      }
+
+      const modal = document.getElementById('modalEditarUsuario');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      await cargarUsuariosApafa();
+      alert('Usuario actualizado.');
+    });
+
+    async function eliminarUsuario(id, nombre) {
+      if (!confirm(`¿Eliminar a "${nombre}" de apafa_usuarios?`)) return;
+
+      const { error } = await supabase
+        .from('apafa_usuarios')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        alert('Error al eliminar usuario: ' + error.message);
+        return;
+      }
+      await cargarUsuariosApafa();
     }
 
     document.getElementById('formUsuarioApafa')?.addEventListener('submit', async (e) => {
