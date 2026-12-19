@@ -11,32 +11,33 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body class="mercedes-bg min-h-screen text-slate-800">
-  <header class="mercedes-header text-white px-5 py-3.5">
+  <header class="mercedes-header text-white px-4 py-3.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <img
           src="./assets/logo-mercedes.png"
           alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
-          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow shrink-0"
           onerror="this.style.display='none'"
         />
-        <div>
-          <h1 class="font-extrabold text-base sm:text-lg tracking-wide uppercase">
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg tracking-wide uppercase truncate">
             Padrón de Padres y QR · Primaria
           </h1>
-          <p id="infoUsuario" class="text-xs text-yellow-200 font-medium">Cargando sesión...</p>
+          <p id="infoUsuario" class="text-xs text-yellow-200 font-medium truncate">Cargando sesión...</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <a
           href="panel.html"
-          class="bg-black/20 hover:bg-black/35 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60 transition"
+          class="bg-black/25 hover:bg-black/40 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60 transition"
         >
           Volver al panel
         </a>
         <button
           id="btnSalir"
+          type="button"
           class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow transition"
         >
           Cerrar sesión
@@ -45,32 +46,36 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-5 space-y-6">
-    <!-- Registro de padre/madre/apoderado + 1 o varios hijos -->
-    <section id="seccionRegistro" class="mercedes-card p-5 hidden">
+  <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-5">
+    <section id="seccionRegistro" class="mercedes-card p-4 sm:p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 class="font-extrabold text-[#b80000] text-base">Registrar Padre / Madre / Apoderado e Hijos (Primaria)</h2>
-        <button type="button" id="btnAgregarHijo"
-          class="px-3 py-1.5 rounded-xl bg-yellow-100 text-[#9e0000] border border-yellow-400 text-xs font-bold hover:bg-yellow-200 transition">
+        <h2 class="font-extrabold text-[#b80000] text-sm sm:text-base">
+          Registrar Padre / Madre / Apoderado e Hijos (Primaria)
+        </h2>
+        <button
+          type="button"
+          id="btnAgregarHijo"
+          class="px-3 py-1.5 rounded-xl bg-yellow-100 text-[#9e0000] border border-yellow-400 text-xs font-bold hover:bg-yellow-200 transition"
+        >
           + Agregar otro hijo
         </button>
       </div>
 
-      <form id="formPadron" class="space-y-4">
+      <form id="formPadron" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input id="dni" type="text" maxlength="8" required placeholder="DNI (8 dígitos)"
-            class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
           <input id="apellidosNombres" type="text" required placeholder="Apellidos y Nombres del padre/madre/apoderado"
-            class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
           <input id="telefono" type="text" placeholder="Teléfono (opcional)"
-            class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
         </div>
 
         <div id="listaHijos" class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 hijo-row">
             <input type="text" required placeholder="Nombre completo del estudiante"
-              class="hijo-nombre sm:col-span-6 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
-            <select class="hijo-grado sm:col-span-3 rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+              class="hijo-nombre sm:col-span-6 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+            <select class="hijo-grado sm:col-span-3 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm">
               <option value="1">1° Grado</option>
               <option value="2">2° Grado</option>
               <option value="3">3° Grado</option>
@@ -79,32 +84,36 @@
               <option value="6">6° Grado</option>
             </select>
             <div class="sm:col-span-3 flex gap-2">
-              <select class="hijo-seccion rounded-xl border border-slate-300 px-2.5 py-2 text-sm w-full">
+              <select class="hijo-seccion rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm w-full">
                 <option value="A">Sec. A</option>
                 <option value="B">Sec. B</option>
                 <option value="C">Sec. C</option>
                 <option value="D">Sec. D</option>
               </select>
-              <button type="button" class="btnQuitarHijo px-2.5 rounded-xl bg-red-50 text-[#b80000] border border-red-200 text-xs font-bold hidden">
+              <button type="button" class="btnQuitarHijo px-3 rounded-xl bg-red-50 text-[#b80000] border border-red-200 text-xs font-bold hidden">
                 ✕
               </button>
             </div>
           </div>
         </div>
 
-        <button type="submit" id="btnGuardarPadron" class="mercedes-btn-rojo w-full rounded-xl py-2.5 text-sm font-bold">
+        <button
+          type="submit"
+          id="btnGuardarPadron"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+          class="w-full rounded-xl py-2.5 text-sm font-bold shadow cursor-pointer"
+        >
           Guardar en padrón Primaria y generar QR
         </button>
       </form>
     </section>
 
-    <!-- Filtros exclusivos de Primaria + exportación PDF -->
-    <section class="mercedes-card p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
+    <section class="mercedes-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 w-full lg:w-auto">
           <select id="modoAgrupacion" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
             <option value="grado" selected>Total por grados (1° a 6°)</option>
-            <option value="seccion">Por secciones (A, B, C...)</option>
+            <option value="seccion">Por secciones (A, B, C, D)</option>
           </select>
 
           <select id="filtroGrado" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
@@ -129,13 +138,18 @@
             class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
-        <button id="btnPdfPrimaria" type="button" class="mercedes-btn-rojo px-4 py-2 rounded-xl text-sm font-bold">
+        <button
+          id="btnPdfPrimaria"
+          type="button"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+          class="px-4 py-2.5 rounded-xl text-sm font-bold shadow cursor-pointer shrink-0"
+        >
           PDF Primaria para Firmar
         </button>
       </div>
 
       <div class="overflow-x-auto rounded-xl border border-red-100">
-        <table class="w-full text-sm text-left border-collapse">
+        <table class="w-full text-sm text-left border-collapse min-w-[540px]">
           <thead>
             <tr class="border-b-2 border-[#ff0000]/25 text-[#a80000] bg-red-50">
               <th class="py-2.5 px-3">Grado / Sec.</th>
@@ -150,13 +164,17 @@
       </div>
     </section>
 
-    <!-- Modal / Tarjeta QR -->
     <div id="modalQr" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
       <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center border-2 border-yellow-400 shadow-2xl space-y-3">
         <h3 id="qrTitulo" class="font-extrabold text-[#b80000] text-sm"></h3>
         <p id="qrSubtitulo" class="text-xs text-slate-600"></p>
         <div id="qrCanvas" class="flex justify-center py-2"></div>
-        <button id="cerrarQr" type="button" class="mercedes-btn-rojo w-full py-2 rounded-xl text-sm font-bold">
+        <button
+          id="cerrarQr"
+          type="button"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+          class="w-full py-2 rounded-xl text-sm font-bold cursor-pointer"
+        >
           Cerrar
         </button>
       </div>
@@ -166,7 +184,7 @@
   <script type="module">
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
-    import { generarPDFPadronPorGrado } from './js/exportar-padron-pdf.js';
+    import { generarPDFPadronPrimaria } from './js/exportar-pdf.js';
 
     const infoUsuario = document.getElementById('infoUsuario');
     let usuario = null;
@@ -174,11 +192,11 @@
     try {
       usuario = await verificarAcceso();
     } catch (err) {
-      infoUsuario.textContent = 'Error verificando sesión: ' + (err?.message || err);
+      infoUsuario.textContent = 'Error de sesión: ' + (err?.message || err);
     }
 
     if (!usuario) {
-      infoUsuario.textContent = 'Sin sesión activa. Redirigiendo a login...';
+      infoUsuario.textContent = 'Sin sesión activa.';
     } else {
       infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
       document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
@@ -202,8 +220,7 @@
     function actualizarBotonesQuitar() {
       const rows = listaHijos.querySelectorAll('.hijo-row');
       rows.forEach((row) => {
-        const btn = row.querySelector('.btnQuitarHijo');
-        btn.classList.toggle('hidden', rows.length === 1);
+        row.querySelector('.btnQuitarHijo').classList.toggle('hidden', rows.length === 1);
       });
     }
 
@@ -337,15 +354,11 @@
     buscarTexto.addEventListener('input', renderTabla);
 
     document.getElementById('btnPdfPrimaria').addEventListener('click', () => {
-      const modo = modoAgrupacion.value;
-      const grado = filtroGrado.value;
-      const seccion = filtroSeccion.value;
-
-      generarPDFPadronPorGrado(filasCache, {
-        modo,
-        grado,
-        seccion,
-        titulo: modo === 'seccion'
+      generarPDFPadronPrimaria(filasCache, {
+        modo: modoAgrupacion.value,
+        grado: filtroGrado.value,
+        seccion: filtroSeccion.value,
+        titulo: modoAgrupacion.value === 'seccion'
           ? 'PADRÓN PARA FIRMA POR SECCIONES - PRIMARIA'
           : 'PADRÓN PARA FIRMA TOTAL POR GRADOS - PRIMARIA'
       });
@@ -362,16 +375,11 @@
         const telefono = document.getElementById('telefono').value.trim() || null;
         const codigo_qr = `MERCEDES-${dni}`;
 
-        const hijos = [...listaHijos.querySelectorAll('.hijo-row')].map((row) => {
-          const nombre_completo = row.querySelector('.hijo-nombre').value.trim().toUpperCase();
-          const grado = row.querySelector('.hijo-grado').value;
-          const seccion = row.querySelector('.hijo-seccion').value;
-          return {
-            nombre_completo,
-            nivel: 'Primaria',
-            grado_seccion: `${grado}° ${seccion}`
-          };
-        });
+        const hijos = [...listaHijos.querySelectorAll('.hijo-row')].map((row) => ({
+          nombre_completo: row.querySelector('.hijo-nombre').value.trim().toUpperCase(),
+          nivel: 'Primaria',
+          grado_seccion: `${row.querySelector('.hijo-grado').value}° ${row.querySelector('.hijo-seccion').value}`
+        }));
 
         const { data: padre, error: errPadre } = await supabase
           .from('apafa_padres')
@@ -384,10 +392,9 @@
 
         if (errPadre) throw new Error('Error al guardar padre: ' + errPadre.message);
 
-        const filasHijos = hijos.map((h) => ({ ...h, padre_id: padre.id }));
         const { error: errEst } = await supabase
           .from('apafa_estudiantes')
-          .insert(filasHijos);
+          .insert(hijos.map((h) => ({ ...h, padre_id: padre.id })));
 
         if (errEst) throw new Error('Error al guardar estudiante(s): ' + errEst.message);
 
