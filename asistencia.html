@@ -166,6 +166,8 @@
             <input
               id="inputCodigoManual"
               type="text"
+              inputmode="numeric"
+              autocomplete="off"
               placeholder="DNI (8 dígitos) o MERCEDES-DNI"
               class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
@@ -234,6 +236,7 @@
     let asistencias = [];
     let html5Qr = null;
     let escaneando = false;
+    let procesandoScan = false;
     let ultimoCodigo = '';
     let ultimoTiempo = 0;
 
@@ -436,7 +439,7 @@
       }
 
       const ahoraMs = Date.now();
-      if (limpio === ultimoCodigo && ahoraMs - ultimoTiempo < 2500) return;
+      if (limpio === ultimoCodigo && ahoraMs - ultimoTiempo < 1800) return;
       ultimoCodigo = limpio;
       ultimoTiempo = ahoraMs;
 
@@ -495,7 +498,6 @@
         return;
       }
 
-      // Tramo: Salida
       if (!existente) {
         mensajeScan.className = 'text-xs font-bold text-amber-700';
         mensajeScan.textContent = `${padre.apellidos_nombres} aún no tiene Entrada registrada.`;
@@ -534,21 +536,49 @@
       const input = document.getElementById('inputCodigoManual');
       await registrarCodigo(input.value);
       input.value = '';
+      input.focus();
     });
 
     document.getElementById('btnIniciarCamara').addEventListener('click', async () => {
       if (escaneando) return;
       if (!html5Qr) html5Qr = new Html5Qrcode('lectorQr');
+
+      const config = {
+        fps: 15,
+        aspectRatio: 1,
+        qrbox: (w, h) => {
+          const s = Math.max(200, Math.min(280, Math.floor(Math.min(w, h) * 0.78)));
+          return { width: s, height: s };
+        },
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+      };
+
       try {
         await html5Qr.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 200, height: 200 } },
-          (decodedText) => registrarCodigo(decodedText),
+          {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          config,
+          async (decodedText) => {
+            if (procesandoScan) return;
+            procesandoScan = true;
+            try {
+              if (navigator.vibrate) navigator.vibrate(70);
+              await registrarCodigo(decodedText);
+            } finally {
+              setTimeout(() => { procesandoScan = false; }, 1200);
+            }
+          },
           () => {}
         );
         escaneando = true;
+        mensajeScan.className = 'text-xs font-bold text-slate-700';
+        mensajeScan.textContent = 'Listo: acerca el QR (registro continuo sin pausas).';
       } catch (err) {
-        alert('No se pudo activar la cámara: ' + err.message);
+        alert('No se pudo activar la cámara: ' + (err?.message || err));
       }
     });
 
