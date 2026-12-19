@@ -4,8 +4,10 @@ export function generarPDFListaActa(evento, asistencias) {
 
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
+  doc.setTextColor(255, 0, 0);
   doc.text('APAFA - I.E. NUESTRA SRA. DE LAS MERCEDES', 105, 16, { align: 'center' });
 
+  doc.setTextColor(0, 0, 0);
   doc.setFontSize(11);
   doc.text(`LISTA DE ASISTENCIA PARA ACTA: ${evento.titulo.toUpperCase()}`, 105, 23, { align: 'center' });
 
@@ -32,7 +34,7 @@ export function generarPDFListaActa(evento, asistencias) {
     body: filas,
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 3, valign: 'middle' },
-    headStyles: { fillColor: [153, 27, 27], textColor: 255, halign: 'center' },
+    headStyles: { fillColor: [255, 0, 0], textColor: [255, 255, 255], halign: 'center' },
     columnStyles: {
       0: { cellWidth: 10, halign: 'center' },
       1: { cellWidth: 62 },
