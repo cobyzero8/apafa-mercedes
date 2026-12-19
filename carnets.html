@@ -198,23 +198,34 @@
 
     let registros = [];
 
+    function parsearGradoSeccion(valor = '') {
+      const limpio = String(valor).trim().toUpperCase();
+      const matchGrado = limpio.match(/([1-6])/);
+      const matchSeccion = limpio.match(/([A-D])\s*$/);
+      return {
+        grado: matchGrado ? matchGrado[1] : '',
+        seccion: matchSeccion ? matchSeccion[1] : ''
+      };
+    }
+
     async function cargarDatos() {
       const { data, error } = await supabase
         .from('apafa_estudiantes')
         .select(`
-          id, apellidos_nombres, grado, seccion,
+          id, nombre_completo, nivel, grado_seccion, padre_id,
           padre:apafa_padres ( id, dni, apellidos_nombres, codigo_qr )
         `)
-        .order('grado', { ascending: true })
-        .order('seccion', { ascending: true })
-        .order('apellidos_nombres', { ascending: true });
+        .order('grado_seccion', { ascending: true })
+        .order('nombre_completo', { ascending: true });
 
       if (error) {
         alert('Error al cargar estudiantes para carnets: ' + error.message);
         return;
       }
 
-      registros = data || [];
+      registros = (data || []).filter((est) =>
+        !est.nivel || String(est.nivel).toLowerCase().includes('primaria')
+      );
       renderCarnets();
     }
 
@@ -225,10 +236,11 @@
       const q = buscarCarnet.value.trim().toLowerCase();
 
       const filtrados = registros.filter((est) => {
-        if (grado && String(est.grado) !== grado) return false;
-        if (seccion && String(est.seccion || '').toUpperCase() !== seccion) return false;
+        const parsed = parsearGradoSeccion(est.grado_seccion);
+        if (grado && parsed.grado !== grado) return false;
+        if (seccion && parsed.seccion !== seccion) return false;
         if (q) {
-          const txt = `${est.apellidos_nombres || ''} ${est.padre?.apellidos_nombres || ''} ${est.padre?.dni || ''}`.toLowerCase();
+          const txt = `${est.nombre_completo || ''} ${est.grado_seccion || ''} ${est.padre?.apellidos_nombres || ''} ${est.padre?.dni || ''}`.toLowerCase();
           if (!txt.includes(q)) return false;
         }
         return true;
@@ -250,7 +262,7 @@
         const dni = est.padre?.dni || '00000000';
         const codigoQr = est.padre?.codigo_qr || `MERCEDES-${dni}`;
         const padreNombre = est.padre?.apellidos_nombres || 'No registrado';
-        const gradoSec = `${est.grado || '—'}.° "${est.seccion || '—'}"`;
+        const gradoSec = est.grado_seccion || '—';
 
         if (vista === 'frente_dorso' || vista === 'solo_frente') {
           const frente = document.createElement('article');
@@ -281,7 +293,7 @@
             <div class="fotocheck-body-frente">
               <div class="w-full">
                 <div class="text-[12px] font-black text-slate-900 uppercase leading-tight truncate">
-                  ${est.apellidos_nombres}
+                  ${est.nombre_completo}
                 </div>
                 <div class="text-[10px] font-extrabold text-[#c80000] uppercase">
                   Grado y Sección: ${gradoSec}
