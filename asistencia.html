@@ -242,17 +242,43 @@
 
     document.getElementById('evFecha').value = new Date().toISOString().slice(0, 10);
 
-    function sumarMinutosHora(horaStr = '08:00', minutos = 15) {
-      const [h = '8', m = '0'] = String(horaStr).split(':');
-      const total = (Number(h) * 60 + Number(m) + minutos) % (24 * 60);
-      const hh = String(Math.floor(total / 60)).padStart(2, '0');
-      const mm = String(total % 60).padStart(2, '0');
+    function horaATextoMinutos(horaStr) {
+      if (!horaStr) return null;
+      const partes = String(horaStr).split(':');
+      const h = Number(partes[0]);
+      const m = Number(partes[1]);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function minutosAHoraTexto(totalMin) {
+      const norm = ((totalMin % (24 * 60)) + (24 * 60)) % (24 * 60);
+      const hh = String(Math.floor(norm / 60)).padStart(2, '0');
+      const mm = String(norm % 60).padStart(2, '0');
       return `${hh}:${mm}:00`;
     }
 
-    function normalizarHora(horaStr = '08:00:00') {
-      const partes = String(horaStr).split(':');
-      return `${(partes[0] || '00').padStart(2, '0')}:${(partes[1] || '00').padStart(2, '0')}:${(partes[2] || '00').padStart(2, '0')}`;
+    function sumarMinutosHora(horaStr = '08:00', minutos = 15) {
+      const base = horaATextoMinutos(horaStr);
+      if (base === null) return '08:15:00';
+      return minutosAHoraTexto(base + minutos);
+    }
+
+    function obtenerHoraBaseEvento(ev) {
+      return ev?.hora || ev?.hora_inicio || ev?.hora_evento || null;
+    }
+
+    function obtenerToleranciaEvento(ev) {
+      const base = obtenerHoraBaseEvento(ev);
+      const minBase = horaATextoMinutos(base);
+      if (minBase !== null) {
+        return minutosAHoraTexto(minBase + 15);
+      }
+      if (ev?.hora_tolerancia) {
+        const minTol = horaATextoMinutos(ev.hora_tolerancia);
+        if (minTol !== null) return minutosAHoraTexto(minTol);
+      }
+      return null;
     }
 
     function formatearHora(iso) {
@@ -281,7 +307,9 @@
 
       selectEvento.innerHTML = `<option value="">Selecciona una reunión...</option>` +
         eventos.map((ev) => {
-          const hTxt = String(ev.hora || ev.hora_inicio || ev.hora_tolerancia || '').slice(0, 5);
+          const base = obtenerHoraBaseEvento(ev);
+          const tol = obtenerToleranciaEvento(ev);
+          const hTxt = (base || tol || '').slice(0, 5);
           return `
             <option value="${ev.id}">
               ${ev.titulo} — ${ev.fecha}${hTxt ? ' ' + hTxt : ''} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
@@ -306,10 +334,14 @@
         btnToggleHabilitada.textContent = 'Habilitar reunión';
         return;
       }
-      const tol = eventoActual.hora_tolerancia ? String(eventoActual.hora_tolerancia).slice(0, 5) : '—';
+      const base = obtenerHoraBaseEvento(eventoActual);
+      const tol = obtenerToleranciaEvento(eventoActual);
+      const inicioTxt = base ? String(base).slice(0, 5) : '—';
+      const tolTxt = tol ? String(tol).slice(0, 5) : '—';
+
       estadoEvento.innerHTML = eventoActual.habilitada
-        ? `Estado: <span class="text-emerald-700 font-extrabold">HABILITADA</span> · Tolerancia: ${tol} · Auditoría activa: ${etiquetaAuditoria}`
-        : `Estado: <span class="text-red-700 font-extrabold">CERRADA (no se puede escanear)</span> · Tolerancia: ${tol}`;
+        ? `Estado: <span class="text-emerald-700 font-extrabold">HABILITADA</span> · Inicio: ${inicioTxt} · Tolerancia (+15m): ${tolTxt} · Auditoría activa: ${etiquetaAuditoria}`
+        : `Estado: <span class="text-red-700 font-extrabold">CERRADA (no se puede escanear)</span> · Inicio: ${inicioTxt} · Tolerancia (+15m): ${tolTxt}`;
 
       btnToggleHabilitada.textContent = eventoActual.habilitada ? 'Cerrar reunión' : 'Habilitar reunión';
     }
@@ -473,9 +505,10 @@
           return;
         }
 
-        const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}`;
-        const tol = eventoActual.hora_tolerancia ? normalizarHora(eventoActual.hora_tolerancia) : '23:59:59';
-        const estado = horaActual > tol ? 'tardanza' : 'presente';
+        const minActual = ahora.getHours() * 60 + ahora.getMinutes();
+        const tolStr = obtenerToleranciaEvento(eventoActual);
+        const minTol = horaATextoMinutos(tolStr);
+        const estado = (minTol !== null && minActual > minTol) ? 'tardanza' : 'presente';
 
         const { error: errIns } = await supabase
           .from('apafa_asistencias')
