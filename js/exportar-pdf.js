@@ -7,7 +7,7 @@ export function generarPDFPadronPorGrado(registros, opciones = {}) {
 
   const ordenGrados = [
     '1°', '1ro', '1er', '1° A', '1° B', '1° C',
-    '2°', '2do', '2° A', '2° B', '2° C',
+    '2°', '2do', '2° A', '2° B', '2° C', '2° D',
     '3°', '3er', '3° A', '3° B', '3° C',
     '4°', '4to', '4° A', '4° B', '4° C',
     '5°', '5to', '5° A', '5° B', '5° C',
