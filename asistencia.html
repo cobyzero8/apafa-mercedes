@@ -1004,14 +1004,14 @@
       while (idx < filtrados.length) {
         if (pageNum > 1) doc.addPage('a4', 'portrait');
 
-        let topY = 12;
-        let rows = 5;
+        let topY = 10;
+        let rows = 7;
 
         if (pageNum === 1) {
           doc.setFontSize(12.5);
           doc.setFont(undefined, 'bold');
           doc.setTextColor(15);
-          doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', pageW / 2, topY + 4, { align: 'center' });
+          doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', pageW / 2, 13, { align: 'center' });
 
           doc.setFontSize(9.5);
           doc.setFont(undefined, 'normal');
@@ -1019,16 +1019,16 @@
           doc.text(
             `Padrón de Firmas · ${eventoActual.titulo} (${eventoActual.fecha}) · ${gradoLabel} · ${secLabel}`,
             pageW / 2,
-            topY + 10,
+            18.5,
             { align: 'center' }
           );
 
-          topY = 28;
-          rows = 4;
+          topY = 23;
+          rows = 6;
         }
 
-        const usableH = pageH - topY - 12;
-        const rowH = (usableH - gapY * (rows - 1)) / rows;
+        const usableH = pageH - topY - 10;
+        const rowH = Math.min(36, (usableH - gapY * (rows - 1)) / rows);
 
         for (let r = 0; r < rows && idx < filtrados.length; r++) {
           for (let c = 0; c < cols && idx < filtrados.length; c++) {
@@ -1036,27 +1036,27 @@
             const x = marginX + c * (colW + gapX);
             const y = topY + r * (rowH + gapY);
 
-            const lineaY = y + rowH - 15;
+            const lineaY = y + Math.min(21, rowH - 13);
             doc.setDrawColor(90);
             doc.setLineWidth(0.35);
             doc.line(x + 2, lineaY, x + colW - 2, lineaY);
 
-            doc.setFontSize(7);
+            doc.setFontSize(6.8);
             doc.setTextColor(110);
             doc.setFont(undefined, 'normal');
-            doc.text('Firma', x + colW / 2, lineaY + 3.2, { align: 'center' });
+            doc.text('Firma', x + colW / 2, lineaY + 3, { align: 'center' });
 
             const nombre = a.padre?.apellidos_nombres || '—';
             const dni = a.padre?.dni || a.dni_carnet || '—';
 
             doc.setTextColor(20);
-            doc.setFontSize(7.8);
+            doc.setFontSize(7.6);
             doc.setFont(undefined, 'bold');
-            doc.text(nombre.slice(0, 34), x + 2, lineaY + 8.2);
+            doc.text(nombre.slice(0, 34), x + 2, lineaY + 7.6);
 
             doc.setFont(undefined, 'normal');
-            doc.setFontSize(7.2);
-            doc.text(`DNI: ${dni}`, x + 2, lineaY + 12.2);
+            doc.setFontSize(7);
+            doc.text(`DNI: ${dni}`, x + 2, lineaY + 11.4);
           }
         }
 
