@@ -1,1 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiscalización y Auditoría - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <style>
+    @media print {
+      body.mercedes-bg { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="mercedes-bg min-h-screen text-slate-800">
+  <header class="mercedes-header text-white px-4 py-3.5 no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="./assets/logo-mercedes.png"
+          alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
+            Fiscalización y Auditoría · Primaria
+          </h1>
+          <p id="infoUsuario" class="text-xs text-yellow-200 truncate">Cargando sesión...</p>
+        </div>
+      </div>
 
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="./panel.html"
+          class="bg-black/25 hover:bg-black/40 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60 transition"
+        >
+          Volver al panel
+        </a>
+        <button
+          id="btnSalir"
+          type="button"
+          class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow transition cursor-pointer"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-5">
+    <!-- KPIs de Vigilancia -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="mercedes-card p-4 border-l-4 border-[#ff0000]">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Padres en Padrón</div>
+        <div id="kpiPadres" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+      </div>
+      <div class="mercedes-card p-4 border-l-4 border-yellow-400">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Reuniones (Abiertas)</div>
+        <div id="kpiReuniones" class="text-2xl font-extrabold text-[#9e0000] mt-1">0 (0)</div>
+      </div>
+      <div class="mercedes-card p-4 border-l-4 border-emerald-500">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Saldo en Caja</div>
+        <div id="kpiSaldoCaja" class="text-2xl font-extrabold text-emerald-700 mt-1">S/ 0.00</div>
+      </div>
+      <div class="mercedes-card p-4 border-l-4 border-slate-700">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Multas Calc. (S/ 50)</div>
+        <div id="kpiMultas" class="text-2xl font-extrabold text-slate-900 mt-1">S/ 0.00</div>
+      </div>
+    </section>
+
+    <!-- Pestañas y filtros -->
+    <section class="mercedes-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex gap-2">
+          <button
+            id="tabAsistencias"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#ff0000] text-white border border-yellow-300 cursor-pointer"
+          >
+            Auditoría de Escaneos
+          </button>
+          <button
+            id="tabCaja"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-red-50 text-[#9e0000] border border-red-200 cursor-pointer"
+          >
+            Auditoría de Caja
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input
+            id="buscarAuditoria"
+            type="text"
+            placeholder="Buscar DNI, operador o concepto..."
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          />
+          <button
+            id="btnImprimir"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-sm cursor-pointer"
+          >
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabla 1: Asistencias y Operador -->
+      <div id="panelAsistencias" class="overflow-x-auto rounded-xl border border-red-100">
+        <table class="w-full text-sm text-left border-collapse min-w-[760px]">
+          <thead>
+            <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
+              <th class="py-2.5 px-3">Reunión</th>
+              <th class="py-2.5 px-3">Padre / Apoderado</th>
+              <th class="py-2.5 px-3">DNI / QR</th>
+              <th class="py-2.5 px-3">Estado</th>
+              <th class="py-2.5 px-3">Hora</th>
+              <th class="py-2.5 px-3">Escaneado por</th>
+            </tr>
+          </thead>
+          <tbody id="tablaAuditoriaAsistencias" class="divide-y divide-red-100 bg-white"></tbody>
+        </table>
+      </div>
+
+      <!-- Tabla 2: Caja -->
+      <div id="panelCaja" class="overflow-x-auto rounded-xl border border-red-100 hidden">
+        <table class="w-full text-sm text-left border-collapse min-w-[720px]">
+          <thead>
+            <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
+              <th class="py-2.5 px-3">Fecha</th>
+              <th class="py-2.5 px-3">Tipo</th>
+              <th class="py-2.5 px-3">Concepto</th>
+              <th class="py-2.5 px-3">Recibo</th>
+              <th class="py-2.5 px-3 text-right">Monto</th>
+              <th class="py-2.5 px-3">Registrado por</th>
+            </tr>
+          </thead>
+          <tbody id="tablaAuditoriaCaja" class="divide-y divide-red-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from './js/config.js';
+    import { verificarAcceso, cerrarSesion } from './js/auth.js';
+
+    const usuario = await verificarAcceso();
+    if (!usuario) throw new Error('Sin sesión');
+
+    document.getElementById('infoUsuario').textContent =
+      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    const fmtSoles = (n) => `S/ ${Number(n || 0).toFixed(2)}`;
+
+    let asistenciasAud = [];
+    let cajaAud = [];
+    let vistaActiva = 'asistencias';
+
+    const tabAsistencias = document.getElementById('tabAsistencias');
+    const tabCaja = document.getElementById('tabCaja');
+    const panelAsistencias = document.getElementById('panelAsistencias');
+    const panelCaja = document.getElementById('panelCaja');
+    const buscarAuditoria = document.getElementById('buscarAuditoria');
+
+    function cambiarVista(vista) {
+      vistaActiva = vista;
+      const esAsis = vista === 'asistencias';
+      panelAsistencias.classList.toggle('hidden', !esAsis);
+      panelCaja.classList.toggle('hidden', esAsis);
+
+      tabAsistencias.className = esAsis
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#ff0000] text-white border border-yellow-300 cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-red-50 text-[#9e0000] border border-red-200 cursor-pointer';
+
+      tabCaja.className = !esAsis
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#ff0000] text-white border border-yellow-300 cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-red-50 text-[#9e0000] border border-red-200 cursor-pointer';
+
+      renderTablas();
+    }
+
+    tabAsistencias.addEventListener('click', () => cambiarVista('asistencias'));
+    tabCaja.addEventListener('click', () => cambiarVista('caja'));
+    buscarAuditoria.addEventListener('input', renderTablas);
+    document.getElementById('btnImprimir').addEventListener('click', () => window.print());
+
+    async function cargarAuditoria() {
+      const [resPadres, resEventos, resAsis, resCaja] = await Promise.all([
+        supabase.from('apafa_padres').select('id', { count: 'exact', head: true }),
+        supabase.from('apafa_eventos').select('id, titulo, fecha, habilitada'),
+        supabase
+          .from('apafa_asistencias')
+          .select(`
+            id, estado, hora_entrada, dni_carnet, codigo_qr,
+            escaneado_por_usuario, escaneado_por_nombre, escaneado_por_rol,
+            evento:apafa_eventos ( titulo, fecha ),
+            padre:apafa_padres ( dni, apellidos_nombres )
+          `)
+          .order('hora_entrada', { ascending: false })
+          .limit(300),
+        supabase
+          .from('apafa_movimientos_caja')
+          .select('*')
+          .order('fecha', { ascending: false })
+          .limit(300)
+      ]);
+
+      const eventos = resEventos.data || [];
+      const abiertas = eventos.filter((e) => e.habilitada).length;
+      asistenciasAud = resAsis.data || [];
+      cajaAud = resCaja.data || [];
+
+      let ing = 0;
+      let egr = 0;
+      for (const m of cajaAud) {
+        if (m.tipo === 'ingreso') ing += Number(m.monto || 0);
+        else egr += Number(m.monto || 0);
+      }
+
+      const faltas = asistenciasAud.filter((a) =>
+        ['falta', 'ausente'].includes(String(a.estado || '').toLowerCase())
+      ).length;
+
+      document.getElementById('kpiPadres').textContent = resPadres.count ?? 0;
+      document.getElementById('kpiReuniones').textContent = `${eventos.length} (${abiertas})`;
+      document.getElementById('kpiSaldoCaja').textContent = fmtSoles(ing - egr);
+      document.getElementById('kpiMultas').textContent = fmtSoles(faltas * 50);
+
+      renderTablas();
+    }
+
+    function renderTablas() {
+      const q = buscarAuditoria.value.trim().toLowerCase();
+
+      if (vistaActiva === 'asistencias') {
+        const filas = asistenciasAud.filter((r) => {
+          if (!q) return true;
+          const txt = [
+            r.evento?.titulo,
+            r.padre?.apellidos_nombres,
+            r.dni_carnet || r.padre?.dni,
+            r.codigo_qr,
+            r.escaneado_por_nombre,
+            r.escaneado_por_usuario,
+            r.escaneado_por_rol
+          ].join(' ').toLowerCase();
+          return txt.includes(q);
+        });
+
+        const tbody = document.getElementById('tablaAuditoriaAsistencias');
+        tbody.innerHTML = filas.length
+          ? filas.map((r) => {
+              const hora = r.hora_entrada
+                ? new Date(r.hora_entrada).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })
+                : '—';
+              const operador = r.escaneado_por_nombre
+                ? `${r.escaneado_por_nombre} (${r.escaneado_por_rol || 'cargo'})`
+                : (r.escaneado_por_usuario || '—');
+              return `
+                <tr class="hover:bg-red-50/50">
+                  <td class="py-2 px-3">${r.evento?.titulo || '—'}</td>
+                  <td class="py-2 px-3 font-medium">${r.padre?.apellidos_nombres || '—'}</td>
+                  <td class="py-2 px-3 text-xs">${r.dni_carnet || r.padre?.dni || '—'} · ${r.codigo_qr || ''}</td>
+                  <td class="py-2 px-3 font-bold text-[#b80000] uppercase">${r.estado || '—'}</td>
+                  <td class="py-2 px-3 whitespace-nowrap text-xs">${hora}</td>
+                  <td class="py-2 px-3 text-xs text-slate-700">${operador}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="6" class="py-5 px-3 text-center text-slate-500">Sin registros de auditoría.</td></tr>`;
+      } else {
+        const filas = cajaAud.filter((m) => {
+          if (!q) return true;
+          const txt = [m.concepto, m.nro_recibo, m.tipo, m.registrado_por_nombre, m.registrado_por_rol]
+            .join(' ').toLowerCase();
+          return txt.includes(q);
+        });
+
+        const tbody = document.getElementById('tablaAuditoriaCaja');
+        tbody.innerHTML = filas.length
+          ? filas.map((m) => {
+              const esIng = m.tipo === 'ingreso';
+              const resp = m.registrado_por_nombre
+                ? `${m.registrado_por_nombre} (${m.registrado_por_rol || 'cargo'})`
+                : '—';
+              return `
+                <tr class="hover:bg-red-50/50">
+                  <td class="py-2 px-3 whitespace-nowrap">${m.fecha || '—'}</td>
+                  <td class="py-2 px-3 uppercase text-xs font-bold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">${m.tipo}</td>
+                  <td class="py-2 px-3 font-medium">${m.concepto || '—'}</td>
+                  <td class="py-2 px-3">${m.nro_recibo || '—'}</td>
+                  <td class="py-2 px-3 text-right font-extrabold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">${fmtSoles(m.monto)}</td>
+                  <td class="py-2 px-3 text-xs text-slate-700">${resp}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="6" class="py-5 px-3 text-center text-slate-500">Sin movimientos en caja.</td></tr>`;
+      }
+    }
+
+    await cargarAuditoria();
+  </script>
+</body>
+</html>
