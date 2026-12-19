@@ -5,35 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel - APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
 </head>
-<body class="bg-red-50/40 min-h-screen text-slate-800">
-  <header class="bg-red-900 text-white px-5 py-3.5 border-b-4 border-amber-400 shadow">
+<body class="mercedes-bg min-h-screen text-slate-800">
+  <header class="mercedes-header text-white px-5 py-3.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img
           src="./assets/logo-mercedes.png"
           alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
-          class="w-11 h-13 object-contain bg-white/95 rounded-md p-0.5 border border-amber-300"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow"
           onerror="this.style.display='none'"
         />
         <div>
-          <h1 class="font-bold text-base sm:text-lg tracking-wide uppercase">
+          <h1 class="font-extrabold text-base sm:text-lg tracking-wide uppercase">
             APAFA - I.E. Nuestra Sra. de las Mercedes
           </h1>
-          <p id="infoUsuario" class="text-xs text-amber-200">Cargando sesión...</p>
+          <p id="infoUsuario" class="text-xs text-yellow-200 font-medium">Cargando sesión...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <a
           href="index.html"
-          class="bg-red-800 hover:bg-red-700 text-amber-100 text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-amber-400/50 transition"
+          class="bg-black/20 hover:bg-black/35 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60 transition"
         >
           Portal público
         </a>
         <button
           id="btnSalir"
-          class="bg-amber-500 hover:bg-amber-400 text-red-950 font-semibold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg transition"
+          class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow transition"
         >
           Cerrar sesión
         </button>
@@ -43,48 +44,53 @@
 
   <main class="max-w-5xl mx-auto p-5 space-y-6">
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <a
-        href="padron.html"
-        class="bg-white p-4 rounded-xl shadow-sm border border-red-100 hover:border-red-700 hover:shadow transition group"
-      >
-        <h2 class="font-bold text-red-900 group-hover:text-red-700">Padrón y QR</h2>
+      <a href="padron.html" class="mercedes-card delay-1 p-5 group block">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-100 text-[#d40000]">01</span>
+          <span class="text-[#ff0000] font-bold transition-transform group-hover:translate-x-1">→</span>
+        </div>
+        <h2 class="font-extrabold text-[#b80000] group-hover:text-[#ff0000] text-base">Padrón y QR</h2>
         <p class="text-xs text-slate-600 mt-1">Padres, hijos y carnets QR</p>
       </a>
 
-      <a
-        href="asistencia.html"
-        class="bg-white p-4 rounded-xl shadow-sm border border-red-100 hover:border-red-700 hover:shadow transition group"
-      >
-        <h2 class="font-bold text-red-900 group-hover:text-red-700">Asistencia y Acta PDF</h2>
+      <a href="asistencia.html" class="mercedes-card delay-2 p-5 group block">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-100 text-[#d40000]">02</span>
+          <span class="text-[#ff0000] font-bold transition-transform group-hover:translate-x-1">→</span>
+        </div>
+        <h2 class="font-extrabold text-[#b80000] group-hover:text-[#ff0000] text-base">Asistencia y Acta PDF</h2>
         <p class="text-xs text-slate-600 mt-1">Escáner QR y lista para firmar</p>
       </a>
 
-      <a
-        href="finanzas.html"
-        class="bg-white p-4 rounded-xl shadow-sm border border-red-100 hover:border-red-700 hover:shadow transition group"
-      >
-        <h2 class="font-bold text-red-900 group-hover:text-red-700">Caja y Cuotas</h2>
+      <a href="finanzas.html" class="mercedes-card delay-3 p-5 group block">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-100 text-[#d40000]">03</span>
+          <span class="text-[#ff0000] font-bold transition-transform group-hover:translate-x-1">→</span>
+        </div>
+        <h2 class="font-extrabold text-[#b80000] group-hover:text-[#ff0000] text-base">Caja y Cuotas</h2>
         <p class="text-xs text-slate-600 mt-1">Ingresos, multas y egresos</p>
       </a>
 
-      <a
-        href="fiscalizacion.html"
-        class="bg-white p-4 rounded-xl shadow-sm border border-red-100 hover:border-red-700 hover:shadow transition group"
-      >
-        <h2 class="font-bold text-red-900 group-hover:text-red-700">Fiscalización</h2>
+      <a href="fiscalizacion.html" class="mercedes-card delay-4 p-5 group block">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-100 text-[#d40000]">04</span>
+          <span class="text-[#ff0000] font-bold transition-transform group-hover:translate-x-1">→</span>
+        </div>
+        <h2 class="font-extrabold text-[#b80000] group-hover:text-[#ff0000] text-base">Fiscalización</h2>
         <p class="text-xs text-slate-600 mt-1">Auditoría y exportables</p>
       </a>
     </section>
 
-    <section id="seccionAdmin" class="bg-white p-5 rounded-xl shadow-sm border-2 border-amber-400/70 hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <section id="seccionAdmin" class="mercedes-card mercedes-panel-admin p-6 border-2 border-yellow-400 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="font-bold text-red-900 text-base">Gestión de roles de la Junta (Solo Admin)</h2>
+          <h2 class="font-extrabold text-[#b80000] text-base">Gestión de roles de la Junta (Solo Admin)</h2>
           <p class="text-xs text-slate-600">
             Primero crea el usuario en Supabase Auth; luego asigna, cambia o desactiva aquí su rol en APAFA.
           </p>
         </div>
-        <span class="text-xs font-semibold bg-amber-100 text-red-900 px-2.5 py-1 rounded-full border border-amber-300">
+        <span class="inline-flex items-center gap-2 text-xs font-bold bg-yellow-100 text-[#9e0000] px-3 py-1 rounded-full border border-yellow-400">
+          <span class="mercedes-dot"></span>
           Huanta · Control de accesos
         </span>
       </div>
@@ -95,11 +101,11 @@
           type="text"
           required
           placeholder="UUID del usuario (Auth / perfiles)"
-          class="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+          class="md:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
         />
         <select
           id="rolSelect"
-          class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+          class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
         >
           <option value="directiva">directiva</option>
           <option value="tesorero">tesorero</option>
@@ -108,30 +114,30 @@
         </select>
         <select
           id="estadoSelect"
-          class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+          class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
         >
           <option value="true">Activo</option>
           <option value="false">Inactivo</option>
         </select>
         <button
           type="submit"
-          class="bg-red-800 hover:bg-red-700 text-amber-100 rounded-lg text-sm font-semibold py-2 border border-amber-400/60 transition"
+          class="mercedes-btn-rojo rounded-xl text-sm font-bold py-2.5 px-4"
         >
           Guardar rol
         </button>
       </form>
 
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto rounded-xl border border-red-100">
         <table class="w-full text-sm text-left border-collapse">
           <thead>
-            <tr class="border-b-2 border-red-900/20 text-red-900 bg-red-50/70">
-              <th class="py-2.5 px-3">Correo</th>
-              <th class="py-2.5 px-3">Nombre</th>
-              <th class="py-2.5 px-3">Rol APAFA</th>
-              <th class="py-2.5 px-3">Estado</th>
+            <tr class="border-b-2 border-[#ff0000]/25 text-[#a80000] bg-red-50">
+              <th class="py-3 px-4">Correo</th>
+              <th class="py-3 px-4">Nombre</th>
+              <th class="py-3 px-4">Rol APAFA</th>
+              <th class="py-3 px-4">Estado</th>
             </tr>
           </thead>
-          <tbody id="tablaRoles" class="divide-y divide-slate-200"></tbody>
+          <tbody id="tablaRoles" class="divide-y divide-red-100/80 bg-white"></tbody>
         </table>
       </div>
     </section>
@@ -175,15 +181,15 @@
       tbody.innerHTML = (roles || []).map((r) => {
         const p = mapaPerfiles.get(r.user_id);
         const badge = r.activo
-          ? '<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-800 font-medium">Activo</span>'
-          : '<span class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-600 font-medium">Inactivo</span>';
+          ? '<span class="px-2.5 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-800 font-semibold">Activo</span>'
+          : '<span class="px-2.5 py-0.5 text-xs rounded-full bg-slate-200 text-slate-600 font-semibold">Inactivo</span>';
 
         return `
-          <tr class="hover:bg-red-50/40">
-            <td class="py-2.5 px-3">${p?.email || r.user_id}</td>
-            <td class="py-2.5 px-3">${p?.nombre || '-'}</td>
-            <td class="py-2.5 px-3 font-semibold text-red-900">${r.rol}</td>
-            <td class="py-2.5 px-3">${badge}</td>
+          <tr class="hover:bg-red-50/60 transition">
+            <td class="py-3 px-4">${p?.email || r.user_id}</td>
+            <td class="py-3 px-4">${p?.nombre || '-'}</td>
+            <td class="py-3 px-4 font-bold text-[#c80000]">${r.rol}</td>
+            <td class="py-3 px-4">${badge}</td>
           </tr>
         `;
       }).join('');
