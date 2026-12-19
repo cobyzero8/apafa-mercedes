@@ -1,1 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padrón y QR - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body class="mercedes-bg min-h-screen text-slate-800">
+  <header class="mercedes-header text-white px-5 py-3.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img
+          src="./assets/logo-mercedes.png"
+          alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-wide uppercase">
+            Padrón de Padres y QR
+          </h1>
+          <p id="infoUsuario" class="text-xs text-yellow-200 font-medium">Cargando sesión...</p>
+        </div>
+      </div>
 
+      <div class="flex items-center gap-2">
+        <a
+          href="panel.html"
+          class="bg-black/20 hover:bg-black/35 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60 transition"
+        >
+          Volver al panel
+        </a>
+        <button
+          id="btnSalir"
+          class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow transition"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-5 space-y-6">
+    <!-- Registro rápido de padre + estudiante -->
+    <section id="seccionRegistro" class="mercedes-card p-5 hidden">
+      <h2 class="font-extrabold text-[#b80000] text-base mb-3">Registrar Padre / Apoderado y Estudiante</h2>
+      <form id="formPadron" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <input id="dni" type="text" maxlength="8" required placeholder="DNI (8 dígitos)"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+        <input id="apellidosNombres" type="text" required placeholder="Apellidos y Nombres del padre"
+          class="lg:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+        <input id="telefono" type="text" placeholder="Teléfono (opcional)"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+        <input id="estudiante" type="text" required placeholder="Nombre del estudiante"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+        <div class="flex gap-2">
+          <select id="nivel" class="rounded-xl border border-slate-300 px-2 py-2 text-sm w-1/2">
+            <option value="Primaria">Primaria</option>
+            <option value="Inicial">Inicial</option>
+            <option value="Secundaria">Secundaria</option>
+          </select>
+          <input id="gradoSeccion" type="text" required placeholder="Ej: 1° A"
+            class="rounded-xl border border-slate-300 px-2.5 py-2 text-sm w-1/2" />
+        </div>
+        <button type="submit" class="mercedes-btn-rojo lg:col-span-6 rounded-xl py-2.5 text-sm font-bold">
+          Guardar en padrón y generar QR
+        </button>
+      </form>
+    </section>
+
+    <!-- Filtros + Exportación PDF por grado -->
+    <section class="mercedes-card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filtroNivel" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+            <option value="Primaria" selected>Primaria (por grado)</option>
+            <option value="Inicial">Inicial</option>
+            <option value="Secundaria">Secundaria</option>
+            <option value="Todos">Todos los niveles</option>
+          </select>
+          <select id="filtroGrado" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <option value="">Todos los grados</option>
+          </select>
+          <input id="buscarTexto" type="text" placeholder="Buscar DNI o apellido..."
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+
+        <button id="btnPdfGrados" type="button" class="mercedes-btn-rojo px-4 py-2 rounded-xl text-sm font-bold">
+          PDF Padrón para Firmar (por grado)
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-red-100">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b-2 border-[#ff0000]/25 text-[#a80000] bg-red-50">
+              <th class="py-2.5 px-3">Grado</th>
+              <th class="py-2.5 px-3">DNI</th>
+              <th class="py-2.5 px-3">Apellidos y Nombres</th>
+              <th class="py-2.5 px-3">Estudiante</th>
+              <th class="py-2.5 px-3">QR</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPadron" class="divide-y divide-red-100/80 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Modal / Tarjeta QR -->
+    <div id="modalQr" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center border-2 border-yellow-400 shadow-2xl space-y-3">
+        <h3 id="qrTitulo" class="font-extrabold text-[#b80000] text-sm"></h3>
+        <p id="qrSubtitulo" class="text-xs text-slate-600"></p>
+        <div id="qrCanvas" class="flex justify-center py-2"></div>
+        <button id="cerrarQr" type="button" class="mercedes-btn-rojo w-full py-2 rounded-xl text-sm font-bold">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { supabase } from './js/config.js';
+    import { verificarAcceso, cerrarSesion } from './js/auth.js';
+    import { generarPDFPadronPorGrado } from './js/exportar-padron-pdf.js';
+
+    const usuario = await verificarAcceso();
+    if (!usuario) throw new Error('Sin sesión');
+
+    document.getElementById('infoUsuario').textContent =
+      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    const puedeEditar = ['admin', 'directiva'].includes(usuario.rol);
+    if (puedeEditar) {
+      document.getElementById('seccionRegistro').classList.remove('hidden');
+    }
+
+    let filasCache = [];
+
+    const filtroNivel = document.getElementById('filtroNivel');
+    const filtroGrado = document.getElementById('filtroGrado');
+    const buscarTexto = document.getElementById('buscarTexto');
+    const tablaPadron = document.getElementById('tablaPadron');
+
+    async function cargarPadron() {
+      const { data, error } = await supabase
+        .from('apafa_estudiantes')
+        .select(`
+          id,
+          nivel,
+          grado_seccion,
+          nombre_completo,
+          apafa_padres (
+            id,
+            dni,
+            apellidos_nombres,
+            codigo_qr
+          )
+        `);
+
+      if (error) {
+        alert('Error al cargar padrón: ' + error.message);
+        return;
+      }
+
+      filasCache = (data || []).map((est) => ({
+        estudiante_id: est.id,
+        nivel: est.nivel,
+        grado_seccion: est.grado_seccion,
+        estudiante: est.nombre_completo,
+        padre_id: est.apafa_padres?.id,
+        dni: est.apafa_padres?.dni || '',
+        apellidos_nombres: est.apafa_padres?.apellidos_nombres || '',
+        codigo_qr: est.apafa_padres?.codigo_qr || ''
+      }));
+
+      actualizarComboGrados();
+      renderTabla();
+    }
+
+    function actualizarComboGrados() {
+      const nivelSel = filtroNivel.value;
+      const grados = [...new Set(
+        filasCache
+          .filter((r) => nivelSel === 'Todos' || r.nivel === nivelSel)
+          .map((r) => r.grado_seccion)
+      )].sort((a, b) => a.localeCompare(b, 'es'));
+
+      const actual = filtroGrado.value;
+      filtroGrado.innerHTML = '<option value="">Todos los grados</option>' +
+        grados.map((g) => `<option value="${g}">${g}</option>`).join('');
+      if (grados.includes(actual)) filtroGrado.value = actual;
+    }
+
+    function obtenerFiltrados() {
+      const nivelSel = filtroNivel.value;
+      const gradoSel = filtroGrado.value;
+      const q = buscarTexto.value.trim().toLowerCase();
+
+      return filasCache.filter((r) => {
+        if (nivelSel !== 'Todos' && r.nivel !== nivelSel) return false;
+        if (gradoSel && r.grado_seccion !== gradoSel) return false;
+        if (q) {
+          const matchDni = r.dni.toLowerCase().includes(q);
+          const matchNom = r.apellidos_nombres.toLowerCase().includes(q);
+          const matchEst = r.estudiante.toLowerCase().includes(q);
+          if (!matchDni && !matchNom && !matchEst) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTabla() {
+      const rows = obtenerFiltrados();
+      tablaPadron.innerHTML = rows.map((r) => `
+        <tr class="hover:bg-red-50/60 transition">
+          <td class="py-2.5 px-3 font-bold text-[#c80000]">${r.grado_seccion}</td>
+          <td class="py-2.5 px-3">${r.dni}</td>
+          <td class="py-2.5 px-3 font-medium">${r.apellidos_nombres}</td>
+          <td class="py-2.5 px-3">${r.estudiante}</td>
+          <td class="py-2.5 px-3">
+            <button type="button" data-qr="${r.codigo_qr}" data-nom="${r.apellidos_nombres}" data-dni="${r.dni}"
+              class="btnVerQr px-2.5 py-1 rounded-lg bg-red-100 text-[#b80000] hover:bg-red-200 text-xs font-bold">
+              Ver QR
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.btnVerQr').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('qrTitulo').textContent = btn.dataset.nom;
+          document.getElementById('qrSubtitulo').textContent = `DNI: ${btn.dataset.dni} · ${btn.dataset.qr}`;
+          const cont = document.getElementById('qrCanvas');
+          cont.innerHTML = '';
+          new QRCode(cont, { text: btn.dataset.qr, width: 170, height: 170 });
+          const modal = document.getElementById('modalQr');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      });
+    }
+
+    document.getElementById('cerrarQr').addEventListener('click', () => {
+      const modal = document.getElementById('modalQr');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    filtroNivel.addEventListener('change', () => {
+      actualizarComboGrados();
+      renderTabla();
+    });
+    filtroGrado.addEventListener('change', renderTabla);
+    buscarTexto.addEventListener('input', renderTabla);
+
+    document.getElementById('btnPdfGrados').addEventListener('click', () => {
+      const nivelSel = filtroNivel.value;
+      const base = nivelSel === 'Todos'
+        ? filasCache
+        : filasCache.filter((r) => r.nivel === nivelSel);
+
+      const gradoSel = filtroGrado.value;
+      const lista = gradoSel ? base.filter((r) => r.grado_seccion === gradoSel) : base;
+
+      generarPDFPadronPorGrado(lista, {
+        nivel: nivelSel,
+        titulo: gradoSel
+          ? `PADRÓN PARA FIRMA - ${gradoSel}`
+          : `PADRÓN PARA FIRMA POR GRADO (${nivelSel})`
+      });
+    });
+
+    document.getElementById('formPadron')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dni = document.getElementById('dni').value.trim();
+      const apellidos_nombres = document.getElementById('apellidosNombres').value.trim().toUpperCase();
+      const telefono = document.getElementById('telefono').value.trim() || null;
+      const estudiante = document.getElementById('estudiante').value.trim().toUpperCase();
+      const nivel = document.getElementById('nivel').value;
+      const grado_seccion = document.getElementById('gradoSeccion').value.trim().toUpperCase();
+      const codigo_qr = `MERCEDES-${dni}`;
+
+      const { data: padre, error: errPadre } = await supabase
+        .from('apafa_padres')
+        .upsert(
+          { dni, apellidos_nombres, telefono, codigo_qr, activo: true },
+          { onConflict: 'dni' }
+        )
+        .select('id')
+        .single();
+
+      if (errPadre) {
+        alert('Error al guardar padre: ' + errPadre.message);
+        return;
+      }
+
+      const { error: errEst } = await supabase
+        .from('apafa_estudiantes')
+        .insert({
+          padre_id: padre.id,
+          nombre_completo: estudiante,
+          nivel,
+          grado_seccion
+        });
+
+      if (errEst) {
+        alert('Error al guardar estudiante: ' + errEst.message);
+        return;
+      }
+
+      e.target.reset();
+      await cargarPadron();
+    });
+
+    cargarPadron();
+  </script>
+</body>
+</html>
