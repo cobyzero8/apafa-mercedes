@@ -19,7 +19,6 @@ export async function verificarAcceso(rolesPermitidos = []) {
     return null;
   }
 
-  // 1) Rol específico para APAFA (sin alterar tu tabla perfiles)
   const { data: rolData, error: rolError } = await supabase
     .from('apafa_roles_usuario')
     .select('rol')
@@ -33,7 +32,6 @@ export async function verificarAcceso(rolesPermitidos = []) {
     return null;
   }
 
-  // 2) Nombre desde tu tabla perfiles existente (si existe RLS que lo permita)
   const { data: perfilData } = await supabase
     .from('perfiles')
     .select('nombre')
