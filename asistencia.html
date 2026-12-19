@@ -181,12 +181,13 @@
         </div>
 
         <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-red-100">
-          <table class="w-full text-sm text-left border-collapse min-w-[540px]">
+          <table class="w-full text-sm text-left border-collapse min-w-[580px]">
             <thead>
               <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
                 <th class="py-2.5 px-3">Padre / Apoderado</th>
                 <th class="py-2.5 px-3">DNI</th>
-                <th class="py-2.5 px-3">Hora</th>
+                <th class="py-2.5 px-3">Entrada</th>
+                <th class="py-2.5 px-3">Salida</th>
                 <th class="py-2.5 px-3">Estado</th>
                 <th class="py-2.5 px-3">Escaneado por</th>
               </tr>
@@ -206,6 +207,7 @@
     if (!usuario) throw new Error('Sin sesión');
 
     const nombreOperador = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Operador';
+    const userOperador = usuario.usuario || usuario.email || 'operador';
     const rolOperador = usuario.rol || 'operador';
     const etiquetaAuditoria = `${nombreOperador} (${rolOperador})`;
 
@@ -248,6 +250,11 @@
     function normalizarHora(horaStr = '08:00:00') {
       const partes = String(horaStr).split(':');
       return `${(partes[0] || '00').padStart(2, '0')}:${(partes[1] || '00').padStart(2, '0')}:${(partes[2] || '00').padStart(2, '0')}`;
+    }
+
+    function formatearHora(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
     }
 
     async function cargarEventos(seleccionarId = null) {
@@ -304,7 +311,7 @@
         asistencias = [];
         tablaAsistencias.innerHTML = `
           <tr>
-            <td colspan="5" class="py-5 px-3 text-center text-slate-500">
+            <td colspan="6" class="py-5 px-3 text-center text-slate-500">
               Selecciona una reunión para ver la asistencia.
             </td>
           </tr>
@@ -315,13 +322,16 @@
       const { data, error } = await supabase
         .from('apafa_asistencias')
         .select(`
-          id, tramo, estado, hora_registro, escaneado_por,
+          id, padre_id, hora_entrada, hora_salida, estado,
+          dni_carnet, codigo_qr,
+          escaneado_por_usuario, escaneado_por_nombre, escaneado_por_rol,
           padre:apafa_padres ( dni, apellidos_nombres )
         `)
         .eq('evento_id', eventoActual.id)
-        .order('hora_registro', { ascending: false });
+        .order('hora_entrada', { ascending: false });
 
       if (error) {
+        mensajeScan.className = 'text-xs font-bold text-red-700';
         mensajeScan.textContent = 'Error al cargar asistencias: ' + error.message;
         return;
       }
@@ -330,7 +340,7 @@
       if (!asistencias.length) {
         tablaAsistencias.innerHTML = `
           <tr>
-            <td colspan="5" class="py-5 px-3 text-center text-slate-500">
+            <td colspan="6" class="py-5 px-3 text-center text-slate-500">
               Aún no hay registros en esta reunión.
             </td>
           </tr>
@@ -341,10 +351,11 @@
       tablaAsistencias.innerHTML = asistencias.map((a) => `
         <tr class="hover:bg-red-50/60">
           <td class="py-2 px-3 font-medium">${a.padre?.apellidos_nombres || '—'}</td>
-          <td class="py-2 px-3">${a.padre?.dni || '—'}</td>
-          <td class="py-2 px-3">${a.hora_registro ? new Date(a.hora_registro).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
-          <td class="py-2 px-3 font-bold text-[#c80000]">${a.tramo || ''} · ${a.estado || ''}</td>
-          <td class="py-2 px-3 text-xs text-slate-600">${a.escaneado_por || '—'}</td>
+          <td class="py-2 px-3">${a.padre?.dni || a.dni_carnet || '—'}</td>
+          <td class="py-2 px-3">${formatearHora(a.hora_entrada)}</td>
+          <td class="py-2 px-3">${formatearHora(a.hora_salida)}</td>
+          <td class="py-2 px-3 font-bold text-[#c80000]">${a.estado || '—'}</td>
+          <td class="py-2 px-3 text-xs text-slate-600">${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})</td>
         </tr>
       `).join('');
     }
@@ -444,37 +455,77 @@
       }
 
       const tramo = selectTramo.value;
-      const yaMarcado = asistencias.some((a) => a.padre?.dni === padre.dni && a.tramo === tramo);
-      if (yaMarcado) {
-        mensajeScan.className = 'text-xs font-bold text-amber-700';
-        mensajeScan.textContent = `${padre.apellidos_nombres} ya tiene ${tramo} registrada.`;
+      const existente = asistencias.find((a) => String(a.padre_id) === String(padre.id));
+      const ahora = new Date();
+
+      if (tramo === 'Entrada') {
+        if (existente && existente.hora_entrada) {
+          mensajeScan.className = 'text-xs font-bold text-amber-700';
+          mensajeScan.textContent = `${padre.apellidos_nombres} ya tiene Entrada registrada.`;
+          return;
+        }
+
+        const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}`;
+        const tol = eventoActual.hora_tolerancia ? normalizarHora(eventoActual.hora_tolerancia) : '23:59:59';
+        const estado = horaActual > tol ? 'Tardanza' : 'Presente';
+
+        const { error: errIns } = await supabase
+          .from('apafa_asistencias')
+          .insert({
+            evento_id: eventoActual.id,
+            padre_id: padre.id,
+            hora_entrada: ahora.toISOString(),
+            estado,
+            dni_carnet: padre.dni,
+            codigo_qr: padre.codigo_qr || `MERCEDES-${padre.dni}`,
+            escaneado_por_usuario: userOperador,
+            escaneado_por_nombre: nombreOperador,
+            escaneado_por_rol: rolOperador
+          });
+
+        if (errIns) {
+          mensajeScan.className = 'text-xs font-bold text-red-700';
+          mensajeScan.textContent = 'Error al registrar entrada: ' + errIns.message;
+          return;
+        }
+
+        mensajeScan.className = 'text-xs font-bold text-emerald-700';
+        mensajeScan.textContent = `Entrada registrada: ${padre.apellidos_nombres} (${estado}).`;
+        await cargarAsistencias();
         return;
       }
 
-      const ahora = new Date();
-      const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}`;
-      const tol = eventoActual.hora_tolerancia ? normalizarHora(eventoActual.hora_tolerancia) : '23:59:59';
-      const estado = tramo === 'Entrada' && horaActual > tol ? 'Tardanza' : 'Presente';
+      // Tramo: Salida
+      if (!existente) {
+        mensajeScan.className = 'text-xs font-bold text-amber-700';
+        mensajeScan.textContent = `${padre.apellidos_nombres} aún no tiene Entrada registrada.`;
+        return;
+      }
 
-      const { error: errIns } = await supabase
+      if (existente.hora_salida) {
+        mensajeScan.className = 'text-xs font-bold text-amber-700';
+        mensajeScan.textContent = `${padre.apellidos_nombres} ya tiene Salida registrada.`;
+        return;
+      }
+
+      const { error: errUpd } = await supabase
         .from('apafa_asistencias')
-        .insert({
-          evento_id: eventoActual.id,
-          padre_id: padre.id,
-          tramo,
-          estado,
-          hora_registro: ahora.toISOString(),
-          escaneado_por: etiquetaAuditoria
-        });
+        .update({
+          hora_salida: ahora.toISOString(),
+          escaneado_por_usuario: userOperador,
+          escaneado_por_nombre: nombreOperador,
+          escaneado_por_rol: rolOperador
+        })
+        .eq('id', existente.id);
 
-      if (errIns) {
+      if (errUpd) {
         mensajeScan.className = 'text-xs font-bold text-red-700';
-        mensajeScan.textContent = 'Error al registrar: ' + errIns.message;
+        mensajeScan.textContent = 'Error al registrar salida: ' + errUpd.message;
         return;
       }
 
       mensajeScan.className = 'text-xs font-bold text-emerald-700';
-      mensajeScan.textContent = `Registrado: ${padre.apellidos_nombres} (${tramo} · ${estado}).`;
+      mensajeScan.textContent = `Salida registrada: ${padre.apellidos_nombres}.`;
       await cargarAsistencias();
     }
 
@@ -521,12 +572,14 @@
 
       doc.autoTable({
         startY: 29,
-        head: [['Padre / Apoderado', 'DNI', 'Tramo / Estado', 'Escaneado por', 'Firma']],
+        head: [['Padre / Apoderado', 'DNI', 'Entrada', 'Salida', 'Estado', 'Escaneado por', 'Firma']],
         body: asistencias.map((a) => [
           a.padre?.apellidos_nombres || '—',
-          a.padre?.dni || '—',
-          `${a.tramo || ''} · ${a.estado || ''}`,
-          a.escaneado_por || '—',
+          a.padre?.dni || a.dni_carnet || '—',
+          formatearHora(a.hora_entrada),
+          formatearHora(a.hora_salida),
+          a.estado || '—',
+          `${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})`,
           ''
         ])
       });
