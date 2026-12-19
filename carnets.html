@@ -34,7 +34,7 @@
     }
 
     .carnet-cara {
-      padding: 8px 10px 8px 10px;
+      padding: 8px 10px;
       border-top: 8px solid #b80000;
     }
 
@@ -180,7 +180,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Grado</label>
           <select id="filtroGrado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="TODOS">Todos</option>
+            <option value="TODOS" selected>Todos</option>
             <option value="1">1.° Grado</option>
             <option value="2">2.° Grado</option>
             <option value="3">3.° Grado</option>
@@ -193,7 +193,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Sección</label>
           <select id="filtroSeccion" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="TODAS">Todas</option>
+            <option value="TODAS" selected>Todas</option>
             <option value="A">Sección A</option>
             <option value="B">Sección B</option>
             <option value="C">Sección C</option>
@@ -249,11 +249,13 @@
 
     let registrosTodos = [];
 
-    function extraerGradoSeccion(raw) {
+    function extraerGradoSeccion(est) {
+      const raw = typeof est === 'string' ? est : est?.grado_seccion;
       const s = String(raw || '').trim().toUpperCase();
-      const g = (s.match(/[1-6]/) || [''])[0];
-      const sec = (s.replace(/^\s*[1-6]?\s*[°º.-]?\s*/, '').match(/[A-D]/) || [''])[0];
-      return { grado: g, seccion: sec, texto: raw || '—' };
+      const grado = (s.match(/[1-6]/) || [''])[0];
+      const sinGrado = s.replace(/^\s*(PRIMARIA|INICIAL|SECUNDARIA)?\s*[1-6]?\s*[°º.-]?\s*/, '');
+      const seccion = (sinGrado.match(/[A-D]/) || s.match(/[A-D]/) || [''])[0];
+      return { grado, seccion, texto: raw || '—' };
     }
 
     function codigoSeguridad(dni) {
@@ -365,7 +367,7 @@
 
       const filtrados = obtenerFiltrados();
       contadorRegistros.textContent =
-        `Mostrando ${filtrados.length} carnet(s) · Modo: ${modo === 'caras' ? 'Solo Caras (frente)' : modo === 'sellos' ? 'Solo Sellos (espejado por fila)' : 'Cara + Reverso'}`;
+        `Mostrando ${filtrados.length} carnet(s) (de ${registrosTodos.length} en BD) · Modo: ${modo === 'caras' ? 'Solo Caras (frente)' : modo === 'sellos' ? 'Solo Sellos (espejado por fila)' : 'Cara + Reverso'}`;
 
       contenedorCarnets.innerHTML = '';
 
@@ -437,43 +439,58 @@
     }
 
     async function cargarCarnets() {
+      contadorRegistros.textContent = 'Cargando registros...';
+
       const { data: estudiantes, error: errEst } = await supabase
         .from('apafa_estudiantes')
-        .select('padre_id, nombre_completo, nivel, grado_seccion')
-        .order('grado_seccion', { ascending: true });
+        .select('id, padre_id, nombre_completo, nivel, grado_seccion');
 
-      if (errorEst) {
-        contadorRegistros.textContent = 'Error al cargar estudiantes: ' + errorEst.message;
+      if (errEst) {
+        contadorRegistros.textContent = 'Error al cargar estudiantes: ' + errEst.message;
+        console.error('apafa_estudiantes:', errEst);
         return;
       }
 
-      const padreIds = [...new Set((estudiantes || []).map((e) => e.padre_id).filter(Boolean))];
-      let padresMap = new Map();
+      const listaEst = estudiantes || [];
+      if (!listaEst.length) {
+        registrosTodos = [];
+        renderizar();
+        contadorRegistros.textContent = '0 estudiantes devueltos por Supabase.';
+        return;
+      }
+
+      const padreIds = [...new Set(listaEst.map((e) => e.padre_id).filter(Boolean))];
+      const padresMap = new Map();
 
       if (padreIds.length) {
-        const { data: padres } = await supabase
+        const { data: padres, error: errPadres } = await supabase
           .from('apafa_padres')
           .select('id, dni, apellidos_nombres, codigo_qr')
           .in('id', padreIds);
 
+        if (errPadres) {
+          console.warn('apafa_padres:', errPadres.message);
+        }
         (padres || []).forEach((p) => padresMap.set(String(p.id), p));
       }
 
-      registrosTodos = (estudiantes || []).map((est, idx) => {
-        const padre = padresMap.get(String(est.padre_id)) || {};
-        const parsed = extraerGradoSeccion(est.grado_seccion);
-        const dni = padre.dni || '00000000';
-        return {
-          qrId: `qr-carnet-${idx}-${dni}`,
-          estudiante: est.nombre_completo || '—',
-          grado_seccion: est.grado_seccion || '—',
-          grado: parsed.grado,
-          seccion: parsed.seccion,
-          padre: padre.apellidos_nombres || '—',
-          dni,
-          codigo_qr: padre.codigo_qr || `MERCEDES-${dni}`
-        };
-      });
+      registrosTodos = listaEst
+        .map((est, idx) => {
+          const padre = padresMap.get(String(est.padre_id)) || {};
+          const parsed = extraerGradoSeccion(est);
+          const dni = padre.dni || '00000000';
+          return {
+            qrId: `qr-carnet-${idx}-${dni}`,
+            estudiante: est.nombre_completo || '—',
+            grado_seccion: est.grado_seccion || '—',
+            grado: parsed.grado,
+            seccion: parsed.seccion,
+            padre: padre.apellidos_nombres || '—',
+            dni,
+            codigo_qr: padre.codigo_qr || `MERCEDES-${dni}`
+          };
+        })
+        .sort((a, b) => a.grado_seccion.localeCompare(b.grado_seccion, 'es'));
 
       renderizar();
     }
