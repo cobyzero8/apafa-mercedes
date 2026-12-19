@@ -264,37 +264,26 @@
     import { generarPDFPadronPrimaria } from './js/exportar-pdf.js';
 
     const infoUsuario = document.getElementById('infoUsuario');
-    let usuario = null;
-    let puedeEditar = false;
-
-    try {
-      usuario = await verificarAcceso();
-    } catch (err) {
-      infoUsuario.textContent = 'Error de sesión: ' + (err?.message || err);
-    }
-
-    if (!usuario) {
-      infoUsuario.textContent = 'Sin sesión activa.';
-    } else {
-      infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
-      document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
-
-      puedeEditar = ['admin', 'directiva'].includes(usuario.rol);
-      if (puedeEditar) {
-        document.getElementById('seccionRegistro').classList.remove('hidden');
-      }
-
-      await cargarPadron();
-    }
-
-    let filasCache = [];
-
     const modoAgrupacion = document.getElementById('modoAgrupacion');
     const filtroGrado = document.getElementById('filtroGrado');
     const filtroSeccion = document.getElementById('filtroSeccion');
     const buscarTexto = document.getElementById('buscarTexto');
     const tablaPadron = document.getElementById('tablaPadron');
     const listaHijos = document.getElementById('listaHijos');
+
+    let usuario = null;
+    let puedeEditar = false;
+    let filasCache = [];
+
+    const extraerNumeroGrado = (texto) => {
+      const m = String(texto || '').match(/[1-6]/);
+      return m ? m[0] : '';
+    };
+
+    const extraerSeccion = (texto) => {
+      const m = String(texto || '').match(/\b([A-Za-z])\b/);
+      return m ? m[1].toUpperCase() : '';
+    };
 
     function actualizarBotonesQuitar() {
       const rows = listaHijos.querySelectorAll('.hijo-row');
@@ -314,16 +303,6 @@
       listaHijos.appendChild(clon);
       actualizarBotonesQuitar();
     });
-
-    const extraerNumeroGrado = (texto) => {
-      const m = String(texto || '').match(/[1-6]/);
-      return m ? m[0] : '';
-    };
-
-    const extraerSeccion = (texto) => {
-      const m = String(texto || '').match(/\b([A-Za-z])\b/);
-      return m ? m[1].toUpperCase() : '';
-    };
 
     async function cargarPadron() {
       const { data, error } = await supabase
@@ -519,8 +498,7 @@
     });
 
     async function eliminarRegistro(estudianteId, nombreEstudiante) {
-      const confirmar = confirm(`¿Eliminar a "${nombreEstudiante}" del padrón de Primaria?`);
-      if (!confirmar) return;
+      if (!confirm(`¿Eliminar a "${nombreEstudiante}" del padrón de Primaria?`)) return;
 
       const { error } = await supabase
         .from('apafa_estudiantes')
@@ -604,6 +582,26 @@
         btnGuardar.disabled = false;
       }
     });
+
+    try {
+      usuario = await verificarAcceso();
+    } catch (err) {
+      infoUsuario.textContent = 'Error de sesión: ' + (err?.message || err);
+    }
+
+    if (!usuario) {
+      infoUsuario.textContent = 'Sin sesión activa.';
+    } else {
+      infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+      document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+      puedeEditar = ['admin', 'directiva'].includes(usuario.rol);
+      if (puedeEditar) {
+        document.getElementById('seccionRegistro').classList.remove('hidden');
+      }
+
+      await cargarPadron();
+    }
   </script>
 </body>
 </html>
