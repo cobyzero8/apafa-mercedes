@@ -45,8 +45,8 @@
 
   <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-6">
     <!-- Módulos APAFA (Primaria) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <a href="./padron.html" class="mercedes-card p-5 block group">
+    <section id="gridModulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <a id="cardPadron" href="./padron.html" class="mercedes-card p-5 block group">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">01</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
@@ -55,7 +55,7 @@
         <p class="text-xs text-slate-600 mt-1">Padres, hijos de Primaria y PDF de firmas</p>
       </a>
 
-      <a href="./asistencia.html" class="mercedes-card p-5 block group">
+      <a id="cardAsistencia" href="./asistencia.html" class="mercedes-card p-5 block group">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">02</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
@@ -64,7 +64,7 @@
         <p class="text-xs text-slate-600 mt-1">Escáner QR en celular y lista para firmar</p>
       </a>
 
-      <a href="./carnets.html" class="mercedes-card p-5 block group border-2 border-yellow-400/80">
+      <a id="cardCarnets" href="./carnets.html" class="mercedes-card p-5 block group border-2 border-yellow-400/80">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-yellow-100 text-[#9e0000]">03</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
@@ -73,16 +73,16 @@
         <p class="text-xs text-slate-600 mt-1">Imprimir individual, por sección o todos</p>
       </a>
 
-      <a href="./finanzas.html" class="mercedes-card p-5 block group">
+      <a id="cardFinanzas" href="./finanzas.html" class="mercedes-card p-5 block group">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">04</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
         </div>
         <h2 class="font-extrabold text-slate-900 text-base">Caja y Cuotas</h2>
-        <p class="text-xs text-slate-600 mt-1">Ingresos, multas y egresos con recibo</p>
+        <p id="descFinanzas" class="text-xs text-slate-600 mt-1">Ingresos, multas y egresos con recibo</p>
       </a>
 
-      <a href="./fiscalizacion.html" class="mercedes-card p-5 block group">
+      <a id="cardFiscalizacion" href="./fiscalizacion.html" class="mercedes-card p-5 block group">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">05</span>
           <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
@@ -242,8 +242,27 @@
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
 
-    infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+    const nombreMostrar = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Usuario';
+    const identificador = usuario.email || usuario.usuario || 'Junta';
+    infoUsuario.textContent = `${nombreMostrar} (${identificador}) — Rol: ${usuario.rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    // Visibilidad de módulos según el rol
+    const esAdmin = usuario.rol === 'admin';
+    const esDirectiva = usuario.rol === 'directiva';
+    const esTesorero = usuario.rol === 'tesorero';
+    const esFiscalizador = usuario.rol === 'fiscalizador';
+
+    document.getElementById('cardPadron')?.classList.toggle('hidden', !(esAdmin || esDirectiva || esFiscalizador));
+    document.getElementById('cardCarnets')?.classList.toggle('hidden', !(esAdmin || esDirectiva));
+    document.getElementById('cardAsistencia')?.classList.remove('hidden'); // Todos escanean en reuniones habilitadas
+    document.getElementById('cardFinanzas')?.classList.remove('hidden'); // Solo admin/tesorero editan dentro
+    document.getElementById('cardFiscalizacion')?.classList.toggle('hidden', !(esAdmin || esDirectiva || esTesorero || esFiscalizador));
+
+    if (!esAdmin && !esTesorero) {
+      const descFinanzas = document.getElementById('descFinanzas');
+      if (descFinanzas) descFinanzas.textContent = 'Consulta de ingresos, multas y egresos (solo lectura)';
+    }
 
     let usuariosCache = [];
 
@@ -432,7 +451,7 @@
       }
     });
 
-    if (usuario.rol === 'admin') {
+    if (esAdmin) {
       secUsuariosApafa.classList.remove('hidden');
       await cargarUsuariosApafa();
     }
