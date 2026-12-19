@@ -11,6 +11,25 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body class="mercedes-bg min-h-screen text-slate-800">
+  <!-- Toast flotante de confirmación / aviso (no bloquea el escaneo) -->
+  <div
+    id="toastScan"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md pointer-events-none opacity-0 -translate-y-3 transition-all duration-200"
+    role="status"
+    aria-live="polite"
+  >
+    <div
+      id="toastInner"
+      class="rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-slate-900 text-white border-yellow-400"
+    >
+      <span id="toastIcon" class="text-lg font-black shrink-0">✓</span>
+      <div class="min-w-0">
+        <p id="toastTitulo" class="text-xs font-extrabold uppercase tracking-wide">Registrado</p>
+        <p id="toastTexto" class="text-sm font-semibold leading-snug break-words"></p>
+      </div>
+    </div>
+  </div>
+
   <header class="mercedes-header text-white px-4 py-3.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -231,6 +250,87 @@
     const mensajeScan = document.getElementById('mensajeScan');
     const selectTramo = document.getElementById('selectTramo');
 
+    const toastScan = document.getElementById('toastScan');
+    const toastInner = document.getElementById('toastInner');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastTitulo = document.getElementById('toastTitulo');
+    const toastTexto = document.getElementById('toastTexto');
+    let toastTimer = null;
+
+    let audioCtx = null;
+    function reproducirSonido(tipo = 'ok') {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (tipo === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(980, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (tipo === 'warn') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+      } catch (_) {}
+    }
+
+    function mostrarAviso(tipo, titulo, texto) {
+      mensajeScan.textContent = texto;
+      if (tipo === 'ok') {
+        mensajeScan.className = 'text-xs font-bold text-emerald-700 break-words min-h-[20px]';
+        toastInner.className = 'rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-emerald-700 text-white border-emerald-200';
+        toastIcon.textContent = '✓';
+        if (navigator.vibrate) navigator.vibrate(70);
+        reproducirSonido('ok');
+      } else if (tipo === 'warn') {
+        mensajeScan.className = 'text-xs font-bold text-amber-700 break-words min-h-[20px]';
+        toastInner.className = 'rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-amber-500 text-slate-950 border-amber-200';
+        toastIcon.textContent = '!';
+        if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
+        reproducirSonido('warn');
+      } else {
+        mensajeScan.className = 'text-xs font-bold text-red-700 break-words min-h-[20px]';
+        toastInner.className = 'rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center gap-3 bg-red-700 text-white border-yellow-300';
+        toastIcon.textContent = '✕';
+        if (navigator.vibrate) navigator.vibrate(180);
+        reproducirSonido('err');
+      }
+
+      toastTitulo.textContent = titulo;
+      toastTexto.textContent = texto;
+      toastScan.classList.remove('opacity-0', '-translate-y-3');
+      toastScan.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastScan.classList.remove('opacity-100', 'translate-y-0');
+        toastScan.classList.add('opacity-0', '-translate-y-3');
+      }, 2200);
+    }
+
     let eventos = [];
     let eventoActual = null;
     let asistencias = [];
@@ -371,8 +471,7 @@
         .order('hora_entrada', { ascending: false });
 
       if (error) {
-        mensajeScan.className = 'text-xs font-bold text-red-700';
-        mensajeScan.textContent = 'Error al cargar asistencias: ' + error.message;
+        mostrarAviso('err', 'Error de carga', 'Error al cargar asistencias: ' + error.message);
         return;
       }
 
@@ -464,14 +563,12 @@
       if (!limpio) return;
 
       if (!eventoActual) {
-        mensajeScan.className = 'text-xs font-bold text-red-700';
-        mensajeScan.textContent = 'Selecciona primero una reunión.';
+        mostrarAviso('err', 'Sin reunión', 'Selecciona primero una reunión.');
         return;
       }
 
       if (!eventoActual.habilitada) {
-        mensajeScan.className = 'text-xs font-bold text-red-700';
-        mensajeScan.textContent = 'Reunión cerrada: habilítala antes de escanear.';
+        mostrarAviso('err', 'Reunión cerrada', 'Habilítala antes de escanear.');
         return;
       }
 
@@ -489,8 +586,7 @@
         .maybeSingle();
 
       if (errPadre || !padre) {
-        mensajeScan.className = 'text-xs font-bold text-red-700';
-        mensajeScan.textContent = `No se encontró apoderado para "${limpio}".`;
+        mostrarAviso('err', 'No encontrado', `No se encontró apoderado para "${limpio}".`);
         return;
       }
 
@@ -500,8 +596,7 @@
 
       if (tramo === 'Entrada') {
         if (existente && existente.hora_entrada) {
-          mensajeScan.className = 'text-xs font-bold text-amber-700';
-          mensajeScan.textContent = `${padre.apellidos_nombres} ya tiene Entrada registrada.`;
+          mostrarAviso('warn', 'Duplicado', `${padre.apellidos_nombres} ya tiene Entrada registrada.`);
           return;
         }
 
@@ -525,26 +620,22 @@
           });
 
         if (errIns) {
-          mensajeScan.className = 'text-xs font-bold text-red-700';
-          mensajeScan.textContent = 'Error al registrar entrada: ' + errIns.message;
+          mostrarAviso('err', 'Error al guardar', 'Error al registrar entrada: ' + errIns.message);
           return;
         }
 
-        mensajeScan.className = 'text-xs font-bold text-emerald-700';
-        mensajeScan.textContent = `Entrada registrada: ${padre.apellidos_nombres} (${capitalizarEstado(estado)}).`;
+        mostrarAviso('ok', 'Entrada registrada', `${padre.apellidos_nombres} (${capitalizarEstado(estado)}).`);
         await cargarAsistencias();
         return;
       }
 
       if (!existente) {
-        mensajeScan.className = 'text-xs font-bold text-amber-700';
-        mensajeScan.textContent = `${padre.apellidos_nombres} aún no tiene Entrada registrada.`;
+        mostrarAviso('warn', 'Sin entrada', `${padre.apellidos_nombres} aún no tiene Entrada registrada.`);
         return;
       }
 
       if (existente.hora_salida) {
-        mensajeScan.className = 'text-xs font-bold text-amber-700';
-        mensajeScan.textContent = `${padre.apellidos_nombres} ya tiene Salida registrada.`;
+        mostrarAviso('warn', 'Duplicado', `${padre.apellidos_nombres} ya tiene Salida registrada.`);
         return;
       }
 
@@ -559,13 +650,11 @@
         .eq('id', existente.id);
 
       if (errUpd) {
-        mensajeScan.className = 'text-xs font-bold text-red-700';
-        mensajeScan.textContent = 'Error al registrar salida: ' + errUpd.message;
+        mostrarAviso('err', 'Error al guardar', 'Error al registrar salida: ' + errUpd.message);
         return;
       }
 
-      mensajeScan.className = 'text-xs font-bold text-emerald-700';
-      mensajeScan.textContent = `Salida registrada: ${padre.apellidos_nombres}.`;
+      mostrarAviso('ok', 'Salida registrada', `${padre.apellidos_nombres} — continúa escaneando.`);
       await cargarAsistencias();
     }
 
@@ -600,7 +689,6 @@
             if (procesandoScan) return;
             procesandoScan = true;
             try {
-              if (navigator.vibrate) navigator.vibrate(70);
               await registrarCodigo(decodedText);
             } finally {
               setTimeout(() => { procesandoScan = false; }, 1200);
@@ -609,8 +697,7 @@
           () => {}
         );
         escaneando = true;
-        mensajeScan.className = 'text-xs font-bold text-slate-700';
-        mensajeScan.textContent = 'Listo: acerca el QR (registro continuo sin pausas).';
+        mostrarAviso('ok', 'Cámara activa', 'Acerca el QR; el registro es continuo.');
       } catch (err) {
         alert('No se pudo activar la cámara: ' + (err?.message || err));
       }
