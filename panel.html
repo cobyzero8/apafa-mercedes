@@ -96,9 +96,9 @@
     <section id="secUsuariosApafa" class="mercedes-card p-5 border-2 border-yellow-400 hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-extrabold text-[#b80000] text-base">Usuarios de la Junta (Solo Admin)</h2>
+          <h2 class="font-extrabold text-[#b80000] text-base">Usuarios de la Junta (Solo Admin / Fiscalizador)</h2>
           <p class="text-xs text-slate-600">
-            Agrega o actualiza miembros en Supabase (<code>apafa_usuarios</code>). Todos pueden escanear QR en reuniones.
+            Agrega o actualiza a los 6 cargos en <code>apafa_usuarios</code>. Todos pueden escanear QR en reuniones habilitadas.
           </p>
         </div>
         <span class="px-3 py-1 rounded-full bg-yellow-100 text-[#9e0000] text-xs font-bold border border-yellow-300">
@@ -119,7 +119,7 @@
           type="text"
           required
           placeholder="Usuario (ej. tesorera)"
-          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
         />
         <input
           id="uPin"
@@ -129,13 +129,16 @@
           class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
         />
         <select
-          id="uRol"
-          class="sm:col-span-2 rounded-xl border-2 border-[#ff0000] px-3 py-2.5 text-sm font-semibold bg-white"
+          id="uCargo"
+          class="sm:col-span-3 rounded-xl border-2 border-[#ff0000] px-3 py-2.5 text-sm font-semibold bg-white"
         >
-          <option value="directiva">directiva (Secretaria)</option>
-          <option value="tesorero">tesorero (Caja)</option>
-          <option value="fiscalizador">fiscalizador (Vigilancia)</option>
-          <option value="admin">admin</option>
+          <option value="directiva">Presidente (directiva)</option>
+          <option value="directiva">Vicepresidente (directiva)</option>
+          <option value="directiva">Secretaria (directiva)</option>
+          <option value="tesorero">Tesorera (tesorero / Caja)</option>
+          <option value="fiscalizador">Vocal 1 (fiscalizador)</option>
+          <option value="fiscalizador">Vocal 2 (fiscalizador)</option>
+          <option value="admin">Fiscalizador / Admin (admin)</option>
         </select>
         <button
           type="submit"
@@ -153,7 +156,7 @@
             <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
               <th class="py-2.5 px-3">Nombre</th>
               <th class="py-2.5 px-3">Usuario</th>
-              <th class="py-2.5 px-3">Rol</th>
+              <th class="py-2.5 px-3">Rol / Permiso</th>
               <th class="py-2.5 px-3">Estado</th>
               <th class="py-2.5 px-3">Acción</th>
             </tr>
@@ -250,7 +253,7 @@
           nombre: document.getElementById('uNombre').value.trim(),
           usuario: document.getElementById('uUsuario').value.trim().toLowerCase(),
           pin: document.getElementById('uPin').value.trim(),
-          rol: document.getElementById('uRol').value,
+          rol: document.getElementById('uCargo').value,
           activo: true
         };
 
