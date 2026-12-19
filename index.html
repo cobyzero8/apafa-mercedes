@@ -169,6 +169,33 @@
       return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
     };
 
+    function enmascararApoderado(apellidosNombres) {
+      const limpio = String(apellidosNombres || '').trim();
+      if (!limpio) return '—';
+
+      if (limpio.includes(',')) {
+        const [apellidosRaw, nombresRaw] = limpio.split(',');
+        const apellidoPaterno = (apellidosRaw || '').trim().split(/\s+/)[0] || '';
+        const prefijo = apellidoPaterno.slice(0, 3) || 'APO';
+        const nombres = (nombresRaw || '').trim();
+        return nombres ? `${prefijo}*******, ${nombres}` : `${prefijo}*******`;
+      }
+
+      const partes = limpio.split(/\s+/);
+      const apellidoPaterno = partes[0] || '';
+      const prefijo = apellidoPaterno.slice(0, 3) || 'APO';
+      const resto = partes.slice(1).join(' ');
+      return resto ? `${prefijo}******* ${resto}` : `${prefijo}*******`;
+    }
+
+    function enmascararEstudiante(nombreCompleto) {
+      const limpio = String(nombreCompleto || '').trim();
+      if (!limpio) return 'Est*******';
+      const apellido = limpio.includes(',') ? limpio.split(',')[0].trim() : limpio.split(/\s+/)[0];
+      const prefijo = apellido.slice(0, 3) || 'Est';
+      return `${prefijo}*******`;
+    }
+
     function pintarCaja(caja) {
       const c = caja || {};
       document.getElementById('cajaIngresos').textContent = formatoSoles(c.ingresos);
@@ -228,12 +255,18 @@
       mensajeEstado.textContent = '';
       secPersonal.classList.remove('hidden');
 
-      document.getElementById('resNombre').textContent = data.padre?.apellidos_nombres || '—';
+      document.getElementById('resNombre').textContent =
+        enmascararApoderado(data.padre?.apellidos_nombres);
       document.getElementById('resDni').textContent = `DNI: ${data.padre?.dni || dniLimpio}`;
 
       const hijos = Array.isArray(data.estudiantes) ? data.estudiantes : [];
       document.getElementById('resAulas').textContent = hijos.length
-        ? hijos.map((h) => `${h.nombre_completo} (${h.grado_seccion})`).join(' · ')
+        ? hijos
+            .map((h) => {
+              const etiqueta = h.nombre_enmascarado || enmascararEstudiante(h.nombre_completo);
+              return h.grado_seccion ? `${etiqueta} (${h.grado_seccion})` : etiqueta;
+            })
+            .join(' · ')
         : 'Sin estudiante vinculado';
 
       const asist = Array.isArray(data.asistencias) ? data.asistencias : [];
