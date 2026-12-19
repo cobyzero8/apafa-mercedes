@@ -19,28 +19,44 @@ export async function verificarAcceso(rolesPermitidos = []) {
     return null;
   }
 
-  const { data: perfil, error } = await supabase
-    .from('perfiles')
-    .select('nombre_completo, rol')
-    .eq('id', session.user.id)
+  // 1) Rol específico para APAFA (sin alterar tu tabla perfiles)
+  const { data: rolData, error: rolError } = await supabase
+    .from('apafa_roles_usuario')
+    .select('rol')
+    .eq('user_id', session.user.id)
+    .eq('activo', true)
     .single();
 
-  if (error || !perfil) {
+  if (rolError || !rolData) {
+    alert('Tu cuenta no tiene un rol activo asignado en APAFA.');
     await cerrarSesion();
     return null;
   }
 
-  if (rolesPermitidos.length > 0 && !rolesPermitidos.includes(perfil.rol)) {
+  // 2) Nombre desde tu tabla perfiles existente (si existe RLS que lo permita)
+  const { data: perfilData } = await supabase
+    .from('perfiles')
+    .select('nombre')
+    .eq('id', session.user.id)
+    .maybeSingle();
+
+  const usuario = {
+    id: session.user.id,
+    email: session.user.email,
+    nombre_completo: perfilData?.nombre || session.user.email,
+    rol: rolData.rol
+  };
+
+  if (rolesPermitidos.length > 0 && !rolesPermitidos.includes(usuario.rol)) {
     alert('No tienes permisos para acceder a este módulo.');
     window.location.href = 'panel.html';
     return null;
   }
 
   iniciarTemporizadorInactividad();
-  return perfil;
+  return usuario;
 }
 
-// Cierre automático por inactividad (20 minutos)
 let timerInactividad;
 function iniciarTemporizadorInactividad() {
   const reset = () => {
