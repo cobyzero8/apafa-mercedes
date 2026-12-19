@@ -1,53 +1,56 @@
 import { supabase } from './config.js';
 
-export async function iniciarSesion(email, password) {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return data;
+export async function verificarAcceso() {
+  // 1. Si entró como miembro de la Junta (Usuario + PIN)
+  const rawOperador = sessionStorage.getItem('apafa_operador');
+  if (rawOperador) {
+    try {
+      const op = JSON.parse(rawOperador);
+      if (op?.usuario && op?.rol) {
+        return {
+          id: op.id,
+          nombre_completo: op.nombre || op.usuario,
+          email: `${op.usuario}@apafa.local`,
+          rol: op.rol,
+          tipo_sesion: 'operador'
+        };
+      }
+    } catch {
+      sessionStorage.removeItem('apafa_operador');
+    }
+  }
+
+  // 2. Si entró como Admin (Supabase Auth)
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) {
+    window.location.href = './login.html';
+    return null;
+  }
+
+  const user = session.user;
+  const { data: rolData } = await supabase
+    .from('apafa_roles_usuario')
+    .select('rol, activo')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  const { data: perfil } = await supabase
+    .from('perfiles')
+    .select('nombre')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  return {
+    id: user.id,
+    nombre_completo: perfil?.nombre || user.email,
+    email: user.email,
+    rol: rolData?.activo ? rolData.rol : 'admin',
+    tipo_sesion: 'auth'
+  };
 }
 
 export async function cerrarSesion() {
+  sessionStorage.removeItem('apafa_operador');
   await supabase.auth.signOut();
-  window.location.replace('./login.html');
-}
-
-export async function verificarAcceso(rolesPermitidos = []) {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) {
-    window.location.replace('./login.html');
-    return null;
-  }
-
-  const { data: rolData, error: rolError } = await supabase
-    .from('apafa_roles_usuario')
-    .select('rol')
-    .eq('user_id', session.user.id)
-    .eq('activo', true)
-    .maybeSingle();
-
-  if (rolError || !rolData) {
-    await supabase.auth.signOut();
-    window.location.replace('./login.html');
-    return null;
-  }
-
-  const { data: perfilData } = await supabase
-    .from('perfiles')
-    .select('nombre')
-    .eq('id', session.user.id)
-    .maybeSingle();
-
-  const usuario = {
-    id: session.user.id,
-    email: session.user.email,
-    nombre_completo: perfilData?.nombre || session.user.email,
-    rol: rolData.rol
-  };
-
-  if (rolesPermitidos.length > 0 && !rolesPermitidos.includes(usuario.rol)) {
-    window.location.replace('./panel.html');
-    return null;
-  }
-
-  return usuario;
+  window.location.href = './login.html';
 }
