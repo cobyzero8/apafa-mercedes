@@ -46,35 +46,53 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-5 space-y-6">
-    <!-- Registro rápido de padre + estudiante de Primaria -->
+    <!-- Registro de padre/madre/apoderado + 1 o varios hijos -->
     <section id="seccionRegistro" class="mercedes-card p-5 hidden">
-      <h2 class="font-extrabold text-[#b80000] text-base mb-3">Registrar Padre / Apoderado (Nivel Primaria)</h2>
-      <form id="formPadron" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <input id="dni" type="text" maxlength="8" required placeholder="DNI (8 dígitos)"
-          class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
-        <input id="apellidosNombres" type="text" required placeholder="Apellidos y Nombres del padre"
-          class="lg:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
-        <input id="telefono" type="text" placeholder="Teléfono (opcional)"
-          class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
-        <input id="estudiante" type="text" required placeholder="Nombre del estudiante"
-          class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
-        <div class="flex gap-2">
-          <select id="gradoNum" class="rounded-xl border border-slate-300 px-2 py-2 text-sm w-1/2">
-            <option value="1">1° Grado</option>
-            <option value="2">2° Grado</option>
-            <option value="3">3° Grado</option>
-            <option value="4">4° Grado</option>
-            <option value="5">5° Grado</option>
-            <option value="6">6° Grado</option>
-          </select>
-          <select id="seccionLetra" class="rounded-xl border border-slate-300 px-2 py-2 text-sm w-1/2">
-            <option value="A">Sec. A</option>
-            <option value="B">Sec. B</option>
-            <option value="C">Sec. C</option>
-            <option value="D">Sec. D</option>
-          </select>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="font-extrabold text-[#b80000] text-base">Registrar Padre / Madre / Apoderado e Hijos (Primaria)</h2>
+        <button type="button" id="btnAgregarHijo"
+          class="px-3 py-1.5 rounded-xl bg-yellow-100 text-[#9e0000] border border-yellow-400 text-xs font-bold hover:bg-yellow-200 transition">
+          + Agregar otro hijo
+        </button>
+      </div>
+
+      <form id="formPadron" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="dni" type="text" maxlength="8" required placeholder="DNI (8 dígitos)"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+          <input id="apellidosNombres" type="text" required placeholder="Apellidos y Nombres del padre/madre/apoderado"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+          <input id="telefono" type="text" placeholder="Teléfono (opcional)"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
         </div>
-        <button type="submit" class="mercedes-btn-rojo lg:col-span-6 rounded-xl py-2.5 text-sm font-bold">
+
+        <div id="listaHijos" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 hijo-row">
+            <input type="text" required placeholder="Nombre completo del estudiante"
+              class="hijo-nombre sm:col-span-6 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
+            <select class="hijo-grado sm:col-span-3 rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+              <option value="1">1° Grado</option>
+              <option value="2">2° Grado</option>
+              <option value="3">3° Grado</option>
+              <option value="4">4° Grado</option>
+              <option value="5">5° Grado</option>
+              <option value="6">6° Grado</option>
+            </select>
+            <div class="sm:col-span-3 flex gap-2">
+              <select class="hijo-seccion rounded-xl border border-slate-300 px-2.5 py-2 text-sm w-full">
+                <option value="A">Sec. A</option>
+                <option value="B">Sec. B</option>
+                <option value="C">Sec. C</option>
+                <option value="D">Sec. D</option>
+              </select>
+              <button type="button" class="btnQuitarHijo px-2.5 rounded-xl bg-red-50 text-[#b80000] border border-red-200 text-xs font-bold hidden">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btnGuardarPadron" class="mercedes-btn-rojo w-full rounded-xl py-2.5 text-sm font-bold">
           Guardar en padrón Primaria y generar QR
         </button>
       </form>
@@ -150,15 +168,26 @@
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
     import { generarPDFPadronPorGrado } from './js/exportar-padron-pdf.js';
 
-    const usuario = await verificarAcceso();
-    if (!usuario) throw new Error('Sin sesión');
+    const infoUsuario = document.getElementById('infoUsuario');
+    let usuario = null;
 
-    document.getElementById('infoUsuario').textContent =
-      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
-    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+    try {
+      usuario = await verificarAcceso();
+    } catch (err) {
+      infoUsuario.textContent = 'Error verificando sesión: ' + (err?.message || err);
+    }
 
-    if (['admin', 'directiva'].includes(usuario.rol)) {
-      document.getElementById('seccionRegistro').classList.remove('hidden');
+    if (!usuario) {
+      infoUsuario.textContent = 'Sin sesión activa. Redirigiendo a login...';
+    } else {
+      infoUsuario.textContent = `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+      document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+      if (['admin', 'directiva'].includes(usuario.rol)) {
+        document.getElementById('seccionRegistro').classList.remove('hidden');
+      }
+
+      await cargarPadron();
     }
 
     let filasCache = [];
@@ -168,6 +197,27 @@
     const filtroSeccion = document.getElementById('filtroSeccion');
     const buscarTexto = document.getElementById('buscarTexto');
     const tablaPadron = document.getElementById('tablaPadron');
+    const listaHijos = document.getElementById('listaHijos');
+
+    function actualizarBotonesQuitar() {
+      const rows = listaHijos.querySelectorAll('.hijo-row');
+      rows.forEach((row) => {
+        const btn = row.querySelector('.btnQuitarHijo');
+        btn.classList.toggle('hidden', rows.length === 1);
+      });
+    }
+
+    document.getElementById('btnAgregarHijo').addEventListener('click', () => {
+      const primera = listaHijos.querySelector('.hijo-row');
+      const clon = primera.cloneNode(true);
+      clon.querySelector('.hijo-nombre').value = '';
+      clon.querySelector('.btnQuitarHijo').addEventListener('click', () => {
+        clon.remove();
+        actualizarBotonesQuitar();
+      });
+      listaHijos.appendChild(clon);
+      actualizarBotonesQuitar();
+    });
 
     const extraerNumeroGrado = (texto) => {
       const m = String(texto || '').match(/[1-6]/);
@@ -303,48 +353,57 @@
 
     document.getElementById('formPadron')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const dni = document.getElementById('dni').value.trim();
-      const apellidos_nombres = document.getElementById('apellidosNombres').value.trim().toUpperCase();
-      const telefono = document.getElementById('telefono').value.trim() || null;
-      const estudiante = document.getElementById('estudiante').value.trim().toUpperCase();
-      const gradoNum = document.getElementById('gradoNum').value;
-      const seccionLetra = document.getElementById('seccionLetra').value;
-      const grado_seccion = `${gradoNum}° ${seccionLetra}`;
-      const codigo_qr = `MERCEDES-${dni}`;
+      const btnGuardar = document.getElementById('btnGuardarPadron');
+      btnGuardar.disabled = true;
 
-      const { data: padre, error: errPadre } = await supabase
-        .from('apafa_padres')
-        .upsert(
-          { dni, apellidos_nombres, telefono, codigo_qr, activo: true },
-          { onConflict: 'dni' }
-        )
-        .select('id')
-        .single();
+      try {
+        const dni = document.getElementById('dni').value.trim();
+        const apellidos_nombres = document.getElementById('apellidosNombres').value.trim().toUpperCase();
+        const telefono = document.getElementById('telefono').value.trim() || null;
+        const codigo_qr = `MERCEDES-${dni}`;
 
-      if (errPadre) {
-        alert('Error al guardar padre: ' + errPadre.message);
-        return;
-      }
-
-      const { error: errEst } = await supabase
-        .from('apafa_estudiantes')
-        .insert({
-          padre_id: padre.id,
-          nombre_completo: estudiante,
-          nivel: 'Primaria',
-          grado_seccion
+        const hijos = [...listaHijos.querySelectorAll('.hijo-row')].map((row) => {
+          const nombre_completo = row.querySelector('.hijo-nombre').value.trim().toUpperCase();
+          const grado = row.querySelector('.hijo-grado').value;
+          const seccion = row.querySelector('.hijo-seccion').value;
+          return {
+            nombre_completo,
+            nivel: 'Primaria',
+            grado_seccion: `${grado}° ${seccion}`
+          };
         });
 
-      if (errEst) {
-        alert('Error al guardar estudiante: ' + errEst.message);
-        return;
+        const { data: padre, error: errPadre } = await supabase
+          .from('apafa_padres')
+          .upsert(
+            { dni, apellidos_nombres, telefono, codigo_qr, activo: true },
+            { onConflict: 'dni' }
+          )
+          .select('id')
+          .single();
+
+        if (errPadre) throw new Error('Error al guardar padre: ' + errPadre.message);
+
+        const filasHijos = hijos.map((h) => ({ ...h, padre_id: padre.id }));
+        const { error: errEst } = await supabase
+          .from('apafa_estudiantes')
+          .insert(filasHijos);
+
+        if (errEst) throw new Error('Error al guardar estudiante(s): ' + errEst.message);
+
+        e.target.reset();
+        while (listaHijos.children.length > 1) {
+          listaHijos.lastElementChild.remove();
+        }
+        actualizarBotonesQuitar();
+        await cargarPadron();
+        alert('Registro guardado en el padrón de Primaria.');
+      } catch (err) {
+        alert(err.message || 'No se pudo guardar el registro.');
+      } finally {
+        btnGuardar.disabled = false;
       }
-
-      e.target.reset();
-      await cargarPadron();
     });
-
-    cargarPadron();
   </script>
 </body>
 </html>
