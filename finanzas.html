@@ -1,1 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caja y Cuotas - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <style>
+    @media print {
+      body.mercedes-bg { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="mercedes-bg min-h-screen text-slate-800">
+  <header class="mercedes-header text-white px-4 py-3.5 no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="./assets/logo-mercedes.png"
+          alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
+            Caja, Cuotas y Multas · Primaria
+          </h1>
+          <p id="infoUsuario" class="text-xs text-yellow-200 truncate">Cargando sesión...</p>
+        </div>
+      </div>
 
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="./panel.html"
+          class="bg-black/25 hover:bg-black/40 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60 transition"
+        >
+          Volver al panel
+        </a>
+        <button
+          id="btnSalir"
+          type="button"
+          class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow transition cursor-pointer"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-5">
+    <!-- Resumen de Caja -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="mercedes-card p-4 border-l-4 border-emerald-500">
+        <div class="text-xs font-bold text-slate-500 uppercase">Total Ingresos</div>
+        <div id="kpiIngresos" class="text-2xl font-extrabold text-emerald-700 mt-1">S/ 0.00</div>
+      </div>
+      <div class="mercedes-card p-4 border-l-4 border-red-600">
+        <div class="text-xs font-bold text-slate-500 uppercase">Total Egresos</div>
+        <div id="kpiEgresos" class="text-2xl font-extrabold text-[#b80000] mt-1">S/ 0.00</div>
+      </div>
+      <div class="mercedes-card p-4 border-l-4 border-yellow-400">
+        <div class="text-xs font-bold text-slate-500 uppercase">Saldo Disponible</div>
+        <div id="kpiSaldo" class="text-2xl font-extrabold text-slate-900 mt-1">S/ 0.00</div>
+      </div>
+    </section>
+
+    <!-- Formulario de registro (Solo Tesorera / Admin) -->
+    <section id="secFormCaja" class="mercedes-card p-4 sm:p-5 border-2 border-yellow-400 hidden no-print space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-extrabold text-[#b80000] text-sm sm:text-base">
+          Registrar Movimiento de Caja
+        </h2>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            id="btnPresetMulta"
+            class="px-3 py-1 rounded-lg bg-yellow-100 text-[#9e0000] border border-yellow-300 text-xs font-bold cursor-pointer hover:bg-yellow-200"
+          >
+            + Multa S/ 50
+          </button>
+        </div>
+      </div>
+
+      <form id="formMovimiento" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <select id="mTipo" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
+          <option value="ingreso">Ingreso</option>
+          <option value="egreso">Egreso</option>
+        </select>
+
+        <select id="mCategoria" class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+          <option value="cuota">Cuota Ordinaria</option>
+          <option value="multa">Multa Inasistencia</option>
+          <option value="actividad">Actividad / Otro Ingreso</option>
+          <option value="gasto">Gasto / Compra</option>
+        </select>
+
+        <input
+          id="mMonto"
+          type="number"
+          step="0.01"
+          min="0.10"
+          required
+          placeholder="Monto (S/)"
+          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
+        />
+
+        <input
+          id="mFecha"
+          type="date"
+          required
+          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
+        />
+
+        <input
+          id="mRecibo"
+          type="text"
+          placeholder="N° Recibo / Comp."
+          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
+        />
+
+        <input
+          id="mConcepto"
+          type="text"
+          required
+          placeholder="Concepto (ej: Cuota 2026 - Juan Pérez / Compra de plumones)"
+          class="sm:col-span-9 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
+        />
+
+        <button
+          type="submit"
+          id="btnGuardarMov"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+          class="sm:col-span-3 py-2.5 rounded-xl text-sm font-bold shadow cursor-pointer"
+        >
+          Guardar movimiento
+        </button>
+      </form>
+    </section>
+
+    <!-- Filtros e Historial -->
+    <section class="mercedes-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex flex-wrap gap-2">
+          <select id="filtroTipo" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="">Todos los movimientos</option>
+            <option value="ingreso">Solo Ingresos</option>
+            <option value="egreso">Solo Egresos</option>
+          </select>
+          <input
+            id="buscarMov"
+            type="text"
+            placeholder="Buscar concepto o recibo..."
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <button
+          id="btnImprimir"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-sm cursor-pointer"
+        >
+          Imprimir / PDF
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-red-100">
+        <table class="w-full text-sm text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
+              <th class="py-2.5 px-3">Fecha</th>
+              <th class="py-2.5 px-3">Tipo</th>
+              <th class="py-2.5 px-3">Concepto</th>
+              <th class="py-2.5 px-3">Recibo</th>
+              <th class="py-2.5 px-3 text-right">Monto</th>
+              <th class="py-2.5 px-3">Registrado por</th>
+              <th class="py-2.5 px-3 no-print col-accion">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tablaCaja" class="divide-y divide-red-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from './js/config.js';
+    import { verificarAcceso, cerrarSesion } from './js/auth.js';
+
+    const usuario = await verificarAcceso();
+    if (!usuario) throw new Error('Sin sesión');
+
+    document.getElementById('infoUsuario').textContent =
+      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    const puedeEditar = ['admin', 'tesorero'].includes(usuario.rol);
+    if (puedeEditar) {
+      document.getElementById('secFormCaja').classList.remove('hidden');
+    }
+
+    document.getElementById('mFecha').value = new Date().toISOString().split('T')[0];
+
+    document.getElementById('btnPresetMulta').addEventListener('click', () => {
+      document.getElementById('mTipo').value = 'ingreso';
+      document.getElementById('mCategoria').value = 'multa';
+      document.getElementById('mMonto').value = '50.00';
+      document.getElementById('mConcepto').value = 'Multa por inasistencia - ';
+      document.getElementById('mConcepto').focus();
+    });
+
+    const tablaCaja = document.getElementById('tablaCaja');
+    const filtroTipo = document.getElementById('filtroTipo');
+    const buscarMov = document.getElementById('buscarMov');
+    let movimientosCache = [];
+
+    const fmtSoles = (n) => `S/ ${Number(n || 0).toFixed(2)}`;
+
+    async function cargarMovimientos() {
+      const { data, error } = await supabase
+        .from('apafa_movimientos_caja')
+        .select('*')
+        .order('fecha', { ascending: false })
+        .order('creado_en', { ascending: false });
+
+      if (error) {
+        alert('Error al cargar movimientos de caja: ' + error.message);
+        return;
+      }
+
+      movimientosCache = data || [];
+      renderCaja();
+    }
+
+    function renderCaja() {
+      const fTipo = filtroTipo.value;
+      const q = buscarMov.value.trim().toLowerCase();
+
+      let totalIng = 0;
+      let totalEgr = 0;
+
+      const filtrados = movimientosCache.filter((m) => {
+        if (m.tipo === 'ingreso') totalIng += Number(m.monto || 0);
+        else totalEgr += Number(m.monto || 0);
+
+        if (fTipo && m.tipo !== fTipo) return false;
+        if (q) {
+          const texto = `${m.concepto || ''} ${m.nro_recibo || ''} ${m.categoria || ''}`.toLowerCase();
+          if (!texto.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('kpiIngresos').textContent = fmtSoles(totalIng);
+      document.getElementById('kpiEgresos').textContent = fmtSoles(totalEgr);
+      document.getElementById('kpiSaldo').textContent = fmtSoles(totalIng - totalEgr);
+
+      if (!filtrados.length) {
+        tablaCaja.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-5 px-3 text-center text-slate-500">
+              No hay movimientos registrados todavía.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tablaCaja.innerHTML = filtrados.map((m) => {
+        const esIng = m.tipo === 'ingreso';
+        const auditor = m.registrado_por_nombre
+          ? `${m.registrado_por_nombre} (${m.registrado_por_rol || 'cargo'})`
+          : '—';
+
+        return `
+          <tr class="hover:bg-red-50/50">
+            <td class="py-2.5 px-3 whitespace-nowrap">${m.fecha || '—'}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold uppercase ${esIng ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-[#b80000]'}">
+                ${m.tipo}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 font-medium">${m.concepto || '—'}</td>
+            <td class="py-2.5 px-3">${m.nro_recibo || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">
+              ${esIng ? '+' : '-'} ${fmtSoles(m.monto)}
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${auditor}</td>
+            <td class="py-2.5 px-3 no-print">
+              ${puedeEditar ? `
+                <button
+                  type="button"
+                  data-id="${m.id}"
+                  class="btnEliminarMov px-2.5 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-bold cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              ` : '<span class="text-xs text-slate-400">Solo lectura</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (puedeEditar) {
+        tablaCaja.querySelectorAll('.btnEliminarMov').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('¿Eliminar este movimiento de caja?')) return;
+            const { error } = await supabase
+              .from('apafa_movimientos_caja')
+              .delete()
+              .eq('id', btn.dataset.id);
+            if (error) return alert('Error al eliminar: ' + error.message);
+            await cargarMovimientos();
+          });
+        });
+      }
+    }
+
+    document.getElementById('formMovimiento')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnGuardarMov');
+      btn.disabled = true;
+
+      try {
+        const operador = JSON.parse(sessionStorage.getItem('apafa_operador') || 'null');
+        const payload = {
+          tipo: document.getElementById('mTipo').value,
+          categoria: document.getElementById('mCategoria').value,
+          monto: Number(document.getElementById('mMonto').value),
+          fecha: document.getElementById('mFecha').value,
+          nro_recibo: document.getElementById('mRecibo').value.trim() || null,
+          concepto: document.getElementById('mConcepto').value.trim(),
+          registrado_por_nombre: operador?.nombre || usuario.nombre_completo,
+          registrado_por_rol: operador?.rol || usuario.rol
+        };
+
+        const { error } = await supabase
+          .from('apafa_movimientos_caja')
+          .insert(payload);
+
+        if (error) throw new Error(error.message);
+
+        document.getElementById('mMonto').value = '';
+        document.getElementById('mRecibo').value = '';
+        document.getElementById('mConcepto').value = '';
+        await cargarMovimientos();
+      } catch (err) {
+        alert('Error al guardar movimiento: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    filtroTipo.addEventListener('change', renderCaja);
+    buscarMov.addEventListener('input', renderCaja);
+    document.getElementById('btnImprimir').addEventListener('click', () => window.print());
+
+    await cargarMovimientos();
+  </script>
+</body>
+</html>
