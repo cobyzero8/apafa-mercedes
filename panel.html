@@ -1,1 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel - APAFA Colegio Mercedes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+  <header class="bg-blue-950 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="font-bold text-lg">APAFA - Colegio Mercedes</h1>
+      <p id="infoUsuario" class="text-xs text-blue-200">Cargando...</p>
+    </div>
+    <button id="btnSalir" class="bg-red-600 hover:bg-red-500 text-white text-sm px-3.5 py-1.5 rounded-lg">
+      Cerrar sesión
+    </button>
+  </header>
 
+  <main class="max-w-5xl mx-auto p-5 space-y-6">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="padron.html" class="bg-white p-4 rounded-xl shadow-sm border hover:border-blue-600 transition">
+        <h2 class="font-semibold text-slate-800">Padrón y QR</h2>
+        <p class="text-xs text-slate-500 mt-1">Padres, hijos y carnets QR</p>
+      </a>
+      <a href="asistencia.html" class="bg-white p-4 rounded-xl shadow-sm border hover:border-blue-600 transition">
+        <h2 class="font-semibold text-slate-800">Asistencia y Acta PDF</h2>
+        <p class="text-xs text-slate-500 mt-1">Escáner QR y lista para firmar</p>
+      </a>
+      <a href="finanzas.html" class="bg-white p-4 rounded-xl shadow-sm border hover:border-blue-600 transition">
+        <h2 class="font-semibold text-slate-800">Caja y Cuotas</h2>
+        <p class="text-xs text-slate-500 mt-1">Ingresos, multas y egresos</p>
+      </a>
+      <a href="fiscalizacion.html" class="bg-white p-4 rounded-xl shadow-sm border hover:border-blue-600 transition">
+        <h2 class="font-semibold text-slate-800">Fiscalización</h2>
+        <p class="text-xs text-slate-500 mt-1">Auditoría y exportables</p>
+      </a>
+    </section>
+
+    <!-- Visible solo para el rol admin -->
+    <section id="seccionAdmin" class="bg-white p-5 rounded-xl shadow-sm border hidden">
+      <h2 class="font-bold text-slate-800 mb-1">Gestión de roles de la Junta (Solo Admin)</h2>
+      <p class="text-xs text-slate-500 mb-4">
+        Primero crea el usuario en Supabase Auth; luego asigna o cambia aquí su rol en APAFA.
+      </p>
+
+      <form id="formRol" class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+        <input id="userUuid" type="text" required placeholder="UUID del usuario (Auth / perfiles)"
+          class="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <select id="rolSelect" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <option value="directiva">directiva</option>
+          <option value="tesorero">tesorero</option>
+          <option value="fiscalizador">fiscalizador</option>
+          <option value="admin">admin</option>
+        </select>
+        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-sm font-medium py-2">
+          Guardar rol
+        </button>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b text-slate-500">
+              <th class="py-2 pr-3">Correo</th>
+              <th class="py-2 pr-3">Nombre</th>
+              <th class="py-2 pr-3">Rol APAFA</th>
+              <th class="py-2">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tablaRoles"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from './js/config.js';
+    import { verificarAcceso, cerrarSesion } from './js/auth.js';
+
+    const usuario = await verificarAcceso();
+    if (!usuario) throw new Error('Sin sesión');
+
+    document.getElementById('infoUsuario').textContent =
+      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+
+    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    if (usuario.rol === 'admin') {
+      document.getElementById('seccionAdmin').classList.remove('hidden');
+      cargarRoles();
+    }
+
+    async function cargarRoles() {
+      const { data: roles, error } = await supabase
+        .from('apafa_roles_usuario')
+        .select('user_id, rol, activo');
+
+      if (error) return;
+
+      const { data: perfiles } = await supabase
+        .from('perfiles')
+        .select('id, email, nombre');
+
+      const mapaPerfiles = new Map((perfiles || []).map(p => [p.id, p]));
+      const tbody = document.getElementById('tablaRoles');
+
+      tbody.innerHTML = (roles || []).map(r => {
+        const p = mapaPerfiles.get(r.user_id);
+        return `
+          <tr class="border-b">
+            <td class="py-2 pr-3">${p?.email || r.user_id}</td>
+            <td class="py-2 pr-3">${p?.nombre || '-'}</td>
+            <td class="py-2 pr-3 font-medium">${r.rol}</td>
+            <td class="py-2">${r.activo ? 'Activo' : 'Inactivo'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('formRol').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user_id = document.getElementById('userUuid').value.trim();
+      const rol = document.getElementById('rolSelect').value;
+
+      const { error } = await supabase
+        .from('apafa_roles_usuario')
+        .upsert({ user_id, rol, activo: true }, { onConflict: 'user_id' });
+
+      if (error) {
+        alert('Error al guardar rol: ' + error.message);
+        return;
+      }
+
+      e.target.reset();
+      cargarRoles();
+    });
+  </script>
+</body>
+</html>
