@@ -254,8 +254,7 @@
       const { data, error } = await supabase
         .from('apafa_eventos')
         .select('*')
-        .order('fecha', { ascending: false })
-        .order('hora', { ascending: false });
+        .order('fecha', { ascending: false });
 
       if (error) {
         alert('Error al cargar reuniones: ' + error.message);
@@ -266,11 +265,14 @@
       const idObjetivo = seleccionarId || eventoActual?.id || '';
 
       selectEvento.innerHTML = `<option value="">Selecciona una reunión...</option>` +
-        eventos.map((ev) => `
-          <option value="${ev.id}">
-            ${ev.titulo} — ${ev.fecha} ${String(ev.hora || '').slice(0, 5)} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
-          </option>
-        `).join('');
+        eventos.map((ev) => {
+          const hTxt = String(ev.hora || ev.hora_inicio || ev.hora_tolerancia || '').slice(0, 5);
+          return `
+            <option value="${ev.id}">
+              ${ev.titulo} — ${ev.fecha}${hTxt ? ' ' + hTxt : ''} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
+            </option>
+          `;
+        }).join('');
 
       if (idObjetivo && eventos.some((e) => String(e.id) === String(idObjetivo))) {
         selectEvento.value = String(idObjetivo);
@@ -361,7 +363,6 @@
         .insert({
           titulo,
           fecha,
-          hora: `${hora}:00`,
           tipo,
           hora_tolerancia: sumarMinutosHora(hora, 15),
           habilitada: false
