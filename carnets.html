@@ -239,8 +239,9 @@
         const parsed = parsearGradoSeccion(est.grado_seccion);
         if (grado && parsed.grado !== grado) return false;
         if (seccion && parsed.seccion !== seccion) return false;
+        const nombrePadre = est.padre?.apellidos_nombres || '';
         if (q) {
-          const txt = `${est.nombre_completo || ''} ${est.grado_seccion || ''} ${est.padre?.apellidos_nombres || ''} ${est.padre?.dni || ''}`.toLowerCase();
+          const txt = `${est.nombre_completo || ''} ${est.grado_seccion || ''} ${nombrePadre} ${est.padre?.dni || ''}`.toLowerCase();
           if (!txt.includes(q)) return false;
         }
         return true;
