@@ -97,9 +97,10 @@
           id="evTipo"
           class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
         >
-          <option value="Asamblea">Asamblea</option>
-          <option value="Faena">Faena</option>
-          <option value="Reunión">Reunión</option>
+          <option value="asamblea">Asamblea</option>
+          <option value="faena">Faena</option>
+          <option value="reunion_aula">Reunión de aula</option>
+          <option value="otro">Otro</option>
         </select>
         <button
           type="submit"
@@ -391,6 +392,16 @@
       return String(estado).charAt(0).toUpperCase() + String(estado).slice(1).toLowerCase();
     }
 
+    function etiquetaTipo(tipo) {
+      const mapa = {
+        asamblea: 'Asamblea',
+        faena: 'Faena',
+        reunion_aula: 'Reunión de aula',
+        otro: 'Otro'
+      };
+      return mapa[tipo] || tipo || 'Reunión';
+    }
+
     async function cargarEventos(seleccionarId = null) {
       const { data, error } = await supabase
         .from('apafa_eventos')
@@ -412,7 +423,7 @@
           const hTxt = (base || tol || '').slice(0, 5);
           return `
             <option value="${ev.id}">
-              ${ev.titulo} — ${ev.fecha}${hTxt ? ' ' + hTxt : ''} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
+              [${etiquetaTipo(ev.tipo)}] ${ev.titulo} — ${ev.fecha}${hTxt ? ' ' + hTxt : ''} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
             </option>
           `;
         }).join('');
