@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Padrón y QR - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <title>Padrón Primaria y QR - APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -22,7 +22,7 @@
         />
         <div>
           <h1 class="font-extrabold text-base sm:text-lg tracking-wide uppercase">
-            Padrón de Padres y QR
+            Padrón de Padres y QR · Primaria
           </h1>
           <p id="infoUsuario" class="text-xs text-yellow-200 font-medium">Cargando sesión...</p>
         </div>
@@ -46,9 +46,9 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-5 space-y-6">
-    <!-- Registro rápido de padre + estudiante -->
+    <!-- Registro rápido de padre + estudiante de Primaria -->
     <section id="seccionRegistro" class="mercedes-card p-5 hidden">
-      <h2 class="font-extrabold text-[#b80000] text-base mb-3">Registrar Padre / Apoderado y Estudiante</h2>
+      <h2 class="font-extrabold text-[#b80000] text-base mb-3">Registrar Padre / Apoderado (Nivel Primaria)</h2>
       <form id="formPadron" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <input id="dni" type="text" maxlength="8" required placeholder="DNI (8 dígitos)"
           class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
@@ -59,39 +59,60 @@
         <input id="estudiante" type="text" required placeholder="Nombre del estudiante"
           class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]" />
         <div class="flex gap-2">
-          <select id="nivel" class="rounded-xl border border-slate-300 px-2 py-2 text-sm w-1/2">
-            <option value="Primaria">Primaria</option>
-            <option value="Inicial">Inicial</option>
-            <option value="Secundaria">Secundaria</option>
+          <select id="gradoNum" class="rounded-xl border border-slate-300 px-2 py-2 text-sm w-1/2">
+            <option value="1">1° Grado</option>
+            <option value="2">2° Grado</option>
+            <option value="3">3° Grado</option>
+            <option value="4">4° Grado</option>
+            <option value="5">5° Grado</option>
+            <option value="6">6° Grado</option>
           </select>
-          <input id="gradoSeccion" type="text" required placeholder="Ej: 1° A"
-            class="rounded-xl border border-slate-300 px-2.5 py-2 text-sm w-1/2" />
+          <select id="seccionLetra" class="rounded-xl border border-slate-300 px-2 py-2 text-sm w-1/2">
+            <option value="A">Sec. A</option>
+            <option value="B">Sec. B</option>
+            <option value="C">Sec. C</option>
+            <option value="D">Sec. D</option>
+          </select>
         </div>
         <button type="submit" class="mercedes-btn-rojo lg:col-span-6 rounded-xl py-2.5 text-sm font-bold">
-          Guardar en padrón y generar QR
+          Guardar en padrón Primaria y generar QR
         </button>
       </form>
     </section>
 
-    <!-- Filtros + Exportación PDF por grado -->
+    <!-- Filtros exclusivos de Primaria + exportación PDF -->
     <section class="mercedes-card p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="filtroNivel" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
-            <option value="Primaria" selected>Primaria (por grado)</option>
-            <option value="Inicial">Inicial</option>
-            <option value="Secundaria">Secundaria</option>
-            <option value="Todos">Todos los niveles</option>
+          <select id="modoAgrupacion" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+            <option value="grado" selected>Total por grados (1° a 6°)</option>
+            <option value="seccion">Por secciones (A, B, C...)</option>
           </select>
+
           <select id="filtroGrado" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
             <option value="">Todos los grados</option>
+            <option value="1">1° Grado</option>
+            <option value="2">2° Grado</option>
+            <option value="3">3° Grado</option>
+            <option value="4">4° Grado</option>
+            <option value="5">5° Grado</option>
+            <option value="6">6° Grado</option>
           </select>
+
+          <select id="filtroSeccion" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <option value="">Todas las secciones</option>
+            <option value="A">Sección A</option>
+            <option value="B">Sección B</option>
+            <option value="C">Sección C</option>
+            <option value="D">Sección D</option>
+          </select>
+
           <input id="buscarTexto" type="text" placeholder="Buscar DNI o apellido..."
             class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
-        <button id="btnPdfGrados" type="button" class="mercedes-btn-rojo px-4 py-2 rounded-xl text-sm font-bold">
-          PDF Padrón para Firmar (por grado)
+        <button id="btnPdfPrimaria" type="button" class="mercedes-btn-rojo px-4 py-2 rounded-xl text-sm font-bold">
+          PDF Primaria para Firmar
         </button>
       </div>
 
@@ -99,7 +120,7 @@
         <table class="w-full text-sm text-left border-collapse">
           <thead>
             <tr class="border-b-2 border-[#ff0000]/25 text-[#a80000] bg-red-50">
-              <th class="py-2.5 px-3">Grado</th>
+              <th class="py-2.5 px-3">Grado / Sec.</th>
               <th class="py-2.5 px-3">DNI</th>
               <th class="py-2.5 px-3">Apellidos y Nombres</th>
               <th class="py-2.5 px-3">Estudiante</th>
@@ -136,17 +157,27 @@
       `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    const puedeEditar = ['admin', 'directiva'].includes(usuario.rol);
-    if (puedeEditar) {
+    if (['admin', 'directiva'].includes(usuario.rol)) {
       document.getElementById('seccionRegistro').classList.remove('hidden');
     }
 
     let filasCache = [];
 
-    const filtroNivel = document.getElementById('filtroNivel');
+    const modoAgrupacion = document.getElementById('modoAgrupacion');
     const filtroGrado = document.getElementById('filtroGrado');
+    const filtroSeccion = document.getElementById('filtroSeccion');
     const buscarTexto = document.getElementById('buscarTexto');
     const tablaPadron = document.getElementById('tablaPadron');
+
+    const extraerNumeroGrado = (texto) => {
+      const m = String(texto || '').match(/[1-6]/);
+      return m ? m[0] : '';
+    };
+
+    const extraerSeccion = (texto) => {
+      const m = String(texto || '').match(/\b([A-Za-z])\b/);
+      return m ? m[1].toUpperCase() : '';
+    };
 
     async function cargarPadron() {
       const { data, error } = await supabase
@@ -162,7 +193,8 @@
             apellidos_nombres,
             codigo_qr
           )
-        `);
+        `)
+        .eq('nivel', 'Primaria');
 
       if (error) {
         alert('Error al cargar padrón: ' + error.message);
@@ -171,8 +203,10 @@
 
       filasCache = (data || []).map((est) => ({
         estudiante_id: est.id,
-        nivel: est.nivel,
+        nivel: 'Primaria',
         grado_seccion: est.grado_seccion,
+        gradoNum: extraerNumeroGrado(est.grado_seccion),
+        seccion: extraerSeccion(est.grado_seccion),
         estudiante: est.nombre_completo,
         padre_id: est.apafa_padres?.id,
         dni: est.apafa_padres?.dni || '',
@@ -180,40 +214,34 @@
         codigo_qr: est.apafa_padres?.codigo_qr || ''
       }));
 
-      actualizarComboGrados();
       renderTabla();
     }
 
-    function actualizarComboGrados() {
-      const nivelSel = filtroNivel.value;
-      const grados = [...new Set(
-        filasCache
-          .filter((r) => nivelSel === 'Todos' || r.nivel === nivelSel)
-          .map((r) => r.grado_seccion)
-      )].sort((a, b) => a.localeCompare(b, 'es'));
-
-      const actual = filtroGrado.value;
-      filtroGrado.innerHTML = '<option value="">Todos los grados</option>' +
-        grados.map((g) => `<option value="${g}">${g}</option>`).join('');
-      if (grados.includes(actual)) filtroGrado.value = actual;
-    }
-
     function obtenerFiltrados() {
-      const nivelSel = filtroNivel.value;
-      const gradoSel = filtroGrado.value;
+      const gSel = filtroGrado.value;
+      const sSel = filtroSeccion.value;
       const q = buscarTexto.value.trim().toLowerCase();
 
-      return filasCache.filter((r) => {
-        if (nivelSel !== 'Todos' && r.nivel !== nivelSel) return false;
-        if (gradoSel && r.grado_seccion !== gradoSel) return false;
-        if (q) {
-          const matchDni = r.dni.toLowerCase().includes(q);
-          const matchNom = r.apellidos_nombres.toLowerCase().includes(q);
-          const matchEst = r.estudiante.toLowerCase().includes(q);
-          if (!matchDni && !matchNom && !matchEst) return false;
-        }
-        return true;
-      });
+      return filasCache
+        .filter((r) => {
+          if (gSel && r.gradoNum !== gSel) return false;
+          if (sSel && r.seccion !== sSel) return false;
+          if (q) {
+            const matchDni = r.dni.toLowerCase().includes(q);
+            const matchNom = r.apellidos_nombres.toLowerCase().includes(q);
+            const matchEst = r.estudiante.toLowerCase().includes(q);
+            if (!matchDni && !matchNom && !matchEst) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (modoAgrupacion.value === 'seccion') {
+            return a.grado_seccion.localeCompare(b.grado_seccion, 'es') ||
+              a.apellidos_nombres.localeCompare(b.apellidos_nombres, 'es');
+          }
+          return a.gradoNum.localeCompare(b.gradoNum, 'es') ||
+            a.apellidos_nombres.localeCompare(b.apellidos_nombres, 'es');
+        });
     }
 
     function renderTabla() {
@@ -253,27 +281,23 @@
       modal.classList.remove('flex');
     });
 
-    filtroNivel.addEventListener('change', () => {
-      actualizarComboGrados();
-      renderTabla();
-    });
+    modoAgrupacion.addEventListener('change', renderTabla);
     filtroGrado.addEventListener('change', renderTabla);
+    filtroSeccion.addEventListener('change', renderTabla);
     buscarTexto.addEventListener('input', renderTabla);
 
-    document.getElementById('btnPdfGrados').addEventListener('click', () => {
-      const nivelSel = filtroNivel.value;
-      const base = nivelSel === 'Todos'
-        ? filasCache
-        : filasCache.filter((r) => r.nivel === nivelSel);
+    document.getElementById('btnPdfPrimaria').addEventListener('click', () => {
+      const modo = modoAgrupacion.value;
+      const grado = filtroGrado.value;
+      const seccion = filtroSeccion.value;
 
-      const gradoSel = filtroGrado.value;
-      const lista = gradoSel ? base.filter((r) => r.grado_seccion === gradoSel) : base;
-
-      generarPDFPadronPorGrado(lista, {
-        nivel: nivelSel,
-        titulo: gradoSel
-          ? `PADRÓN PARA FIRMA - ${gradoSel}`
-          : `PADRÓN PARA FIRMA POR GRADO (${nivelSel})`
+      generarPDFPadronPorGrado(filasCache, {
+        modo,
+        grado,
+        seccion,
+        titulo: modo === 'seccion'
+          ? 'PADRÓN PARA FIRMA POR SECCIONES - PRIMARIA'
+          : 'PADRÓN PARA FIRMA TOTAL POR GRADOS - PRIMARIA'
       });
     });
 
@@ -283,8 +307,9 @@
       const apellidos_nombres = document.getElementById('apellidosNombres').value.trim().toUpperCase();
       const telefono = document.getElementById('telefono').value.trim() || null;
       const estudiante = document.getElementById('estudiante').value.trim().toUpperCase();
-      const nivel = document.getElementById('nivel').value;
-      const grado_seccion = document.getElementById('gradoSeccion').value.trim().toUpperCase();
+      const gradoNum = document.getElementById('gradoNum').value;
+      const seccionLetra = document.getElementById('seccionLetra').value;
+      const grado_seccion = `${gradoNum}° ${seccionLetra}`;
       const codigo_qr = `MERCEDES-${dni}`;
 
       const { data: padre, error: errPadre } = await supabase
@@ -306,7 +331,7 @@
         .insert({
           padre_id: padre.id,
           nombre_completo: estudiante,
-          nivel,
+          nivel: 'Primaria',
           grado_seccion
         });
 
