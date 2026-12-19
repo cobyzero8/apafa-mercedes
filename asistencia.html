@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asistencia y Acta PDF - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <title>Asistencia QR y Acta PDF - APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
@@ -46,149 +47,141 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-5">
-    <!-- Crear reunión / faena (admin / directiva) -->
-    <section id="secCrearEvento" class="mercedes-card p-4 sm:p-5 hidden">
-      <h2 class="font-extrabold text-[#b80000] text-sm sm:text-base mb-3">
-        Nueva Asamblea / Faena / Reunión
-      </h2>
+    <!-- Crear reunión -->
+    <section id="secCrearEvento" class="mercedes-card p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-extrabold text-[#b80000] text-base">Nueva Asamblea / Faena / Reunión</h2>
+        <span class="text-xs font-semibold text-slate-600">Tolerancia automática: +15 min</span>
+      </div>
       <form id="formEvento" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
         <input
           id="evTitulo"
           type="text"
           required
-          placeholder="Ej: Asamblea Ordinaria Primaria"
+          placeholder="Título (ej. Asamblea Ordinaria)"
           class="sm:col-span-5 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
         />
         <input
           id="evFecha"
           type="date"
           required
-          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
+          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
         />
         <input
           id="evHora"
           type="time"
-          value="08:00"
           required
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm"
+          value="08:00"
+          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
         />
         <select
           id="evTipo"
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm bg-white"
+          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
         >
-          <option value="asamblea">Asamblea</option>
-          <option value="faena">Faena</option>
-          <option value="reunion">Reunión</option>
+          <option value="Asamblea">Asamblea</option>
+          <option value="Faena">Faena</option>
+          <option value="Reunión">Reunión</option>
         </select>
         <button
           type="submit"
           style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-          class="sm:col-span-12 py-2.5 rounded-xl text-sm font-bold shadow cursor-pointer"
+          class="sm:col-span-12 rounded-xl py-2.5 font-extrabold text-sm shadow cursor-pointer"
         >
           Crear reunión
         </button>
       </form>
     </section>
 
-    <!-- Control de reunión + Escáner QR celular -->
+    <!-- Control y escáner -->
     <section class="mercedes-card p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
-        <div class="flex flex-col sm:flex-row gap-2.5 flex-1 items-stretch sm:items-center">
-          <select
-            id="selectEvento"
-            class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold flex-1 bg-white"
-          >
-            <option value="">Selecciona una reunión...</option>
-          </select>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <select
+          id="selectEvento"
+          class="lg:col-span-5 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"
+        >
+          <option value="">Selecciona una reunión...</option>
+        </select>
 
-          <span
-            id="badgeEstadoReunion"
-            class="px-3 py-2 rounded-xl text-xs font-extrabold border text-center bg-slate-100 text-slate-600 border-slate-300 shrink-0"
-          >
-            Sin seleccionar
-          </span>
+        <button
+          id="btnLimpiarEvento"
+          type="button"
+          class="lg:col-span-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 px-3 text-sm font-bold text-slate-700 cursor-pointer"
+        >
+          Sin seleccionar
+        </button>
 
-          <button
-            id="btnToggleReunion"
-            type="button"
-            class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border border-yellow-400 bg-yellow-400 text-[#7a0000] hover:bg-yellow-300 cursor-pointer shrink-0"
-          >
-            Habilitar reunión
-          </button>
-        </div>
+        <button
+          id="btnToggleHabilitada"
+          type="button"
+          class="lg:col-span-2 rounded-xl py-2.5 px-3 text-sm font-extrabold bg-yellow-400 text-[#7a0000] border border-yellow-500 cursor-pointer"
+        >
+          Habilitar reunión
+        </button>
 
-        <div class="flex gap-2 shrink-0">
-          <select
-            id="modoMarcacion"
-            class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-white"
-          >
-            <option value="entrada">Entrada</option>
-            <option value="salida">Salida</option>
-          </select>
-          <button
-            id="btnPdfActa"
-            type="button"
-            style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-            class="px-4 py-2.5 rounded-xl text-sm font-bold shadow cursor-pointer"
-          >
-            PDF Acta
-          </button>
-        </div>
+        <select
+          id="selectTramo"
+          class="lg:col-span-1 rounded-xl border border-slate-300 px-2 py-2.5 text-sm font-bold bg-white"
+        >
+          <option value="Entrada">Entrada</option>
+          <option value="Salida">Salida</option>
+        </select>
+
+        <button
+          id="btnPdfActa"
+          type="button"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
+          class="lg:col-span-2 rounded-xl py-2.5 px-3 text-sm font-extrabold cursor-pointer"
+        >
+          PDF Acta
+        </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Columna Cámara + Manual -->
-        <div class="lg:col-span-5 space-y-2.5">
-          <div
-            id="lectorQr"
-            class="w-full min-h-[270px] rounded-xl overflow-hidden bg-slate-900 border-2 border-yellow-400"
-          ></div>
+      <p id="estadoEvento" class="text-xs font-bold text-slate-600">
+        Ninguna reunión seleccionada.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 space-y-3">
+          <div id="lectorQr" class="w-full min-h-[240px] rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-900"></div>
 
           <div class="flex gap-2">
             <button
-              id="btnIniciarCam"
+              id="btnIniciarCamara"
               type="button"
               style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-              class="flex-1 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
+              class="flex-1 rounded-xl py-2.5 text-sm font-extrabold cursor-pointer"
             >
               Activar cámara
             </button>
             <button
-              id="btnDetenerCam"
+              id="btnDetenerCamara"
               type="button"
-              class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white hover:bg-slate-50 cursor-pointer"
+              class="px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 cursor-pointer"
             >
               Detener
             </button>
           </div>
 
-          <form id="formDniManual" class="flex gap-2">
+          <form id="formManual" class="flex gap-2">
             <input
-              id="dniManual"
+              id="inputCodigoManual"
               type="text"
-              maxlength="24"
               placeholder="DNI (8 dígitos) o MERCEDES-DNI"
               class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
             <button
               type="submit"
-              class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-bold text-sm cursor-pointer"
+              class="rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-extrabold px-4 py-2 text-sm cursor-pointer"
             >
               Marcar
             </button>
           </form>
 
-          <p
-            id="estadoEscaneo"
-            class="text-xs font-bold text-slate-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5"
-          >
-            Selecciona una reunión habilitada y activa la cámara.
-          </p>
+          <div id="mensajeScan" class="text-xs font-bold text-slate-700 min-h-[20px]"></div>
         </div>
 
-        <!-- Columna Tabla de Asistencia con Auditoría -->
         <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-red-100">
-          <table class="w-full text-sm text-left border-collapse min-w-[640px]">
+          <table class="w-full text-sm text-left border-collapse min-w-[540px]">
             <thead>
               <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
                 <th class="py-2.5 px-3">Padre / Apoderado</th>
@@ -198,7 +191,7 @@
                 <th class="py-2.5 px-3">Escaneado por</th>
               </tr>
             </thead>
-            <tbody id="tablaAsistencia" class="divide-y divide-red-100 bg-white"></tbody>
+            <tbody id="tablaAsistencias" class="divide-y divide-red-100 bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -208,263 +201,339 @@
   <script type="module">
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
-    import { EscanerQrMovil, extraerDniDeQr } from './js/qr-scanner.js';
-    import { generarPDFListaActa } from './js/exportar-pdf.js';
 
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
 
+    const nombreOperador = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Operador';
+    const rolOperador = usuario.rol || 'operador';
+    const etiquetaAuditoria = `${nombreOperador} (${rolOperador})`;
+
     document.getElementById('infoUsuario').textContent =
-      `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
+      `${nombreOperador} (${usuario.email || usuario.usuario || 'Junta'}) — Rol: ${rolOperador}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    const puedeGestionarReunion = ['admin', 'directiva'].includes(usuario.rol);
-    if (puedeGestionarReunion) {
-      document.getElementById('secCrearEvento').classList.remove('hidden');
-      document.getElementById('btnToggleReunion').classList.remove('hidden');
+    const puedeGestionarEventos = ['admin', 'directiva'].includes(rolOperador);
+    if (!puedeGestionarEventos) {
+      document.getElementById('secCrearEvento').classList.add('hidden');
+      document.getElementById('btnToggleHabilitada').disabled = true;
+      document.getElementById('btnToggleHabilitada').classList.add('opacity-60', 'cursor-not-allowed');
     }
 
     const selectEvento = document.getElementById('selectEvento');
-    const badgeEstadoReunion = document.getElementById('badgeEstadoReunion');
-    const btnToggleReunion = document.getElementById('btnToggleReunion');
-    const tablaAsistencia = document.getElementById('tablaAsistencia');
-    const estadoEscaneo = document.getElementById('estadoEscaneo');
+    const estadoEvento = document.getElementById('estadoEvento');
+    const btnToggleHabilitada = document.getElementById('btnToggleHabilitada');
+    const tablaAsistencias = document.getElementById('tablaAsistencias');
+    const mensajeScan = document.getElementById('mensajeScan');
+    const selectTramo = document.getElementById('selectTramo');
 
-    let eventosCache = [];
-    let asistenciasCache = [];
+    let eventos = [];
+    let eventoActual = null;
+    let asistencias = [];
+    let html5Qr = null;
+    let escaneando = false;
+    let ultimoCodigo = '';
+    let ultimoTiempo = 0;
 
-    const escaner = new EscanerQrMovil(
-      'lectorQr',
-      (texto) => registrarPorCodigo(texto),
-      (err) => {
-        estadoEscaneo.textContent = 'Error de cámara: ' + (err?.message || err);
-      }
-    );
+    document.getElementById('evFecha').value = new Date().toISOString().slice(0, 10);
 
-    document.getElementById('btnIniciarCam').addEventListener('click', async () => {
-      try {
-        await escaner.iniciar();
-        estadoEscaneo.textContent = 'Cámara activa: apunta al QR del carnet.';
-      } catch (err) {
-        estadoEscaneo.textContent = 'No se pudo abrir la cámara (verifica HTTPS y permisos): ' + (err?.message || err);
-      }
-    });
-
-    document.getElementById('btnDetenerCam').addEventListener('click', async () => {
-      await escaner.detener();
-      estadoEscaneo.textContent = 'Cámara detenida.';
-    });
-
-    function actualizarBadgeReunion() {
-      const ev = eventosCache.find((e) => String(e.id) === String(selectEvento.value));
-      if (!ev) {
-        badgeEstadoReunion.textContent = 'Sin seleccionar';
-        badgeEstadoReunion.className = 'px-3 py-2 rounded-xl text-xs font-extrabold border text-center bg-slate-100 text-slate-600 border-slate-300 shrink-0';
-        btnToggleReunion.textContent = 'Habilitar reunión';
-        return;
-      }
-
-      if (ev.habilitada) {
-        badgeEstadoReunion.textContent = '● HABILITADA';
-        badgeEstadoReunion.className = 'px-3 py-2 rounded-xl text-xs font-extrabold border text-center bg-emerald-100 text-emerald-800 border-emerald-300 shrink-0';
-        btnToggleReunion.textContent = 'Cerrar reunión';
-      } else {
-        badgeEstadoReunion.textContent = '● CERRADA';
-        badgeEstadoReunion.className = 'px-3 py-2 rounded-xl text-xs font-extrabold border text-center bg-red-100 text-[#b80000] border-red-300 shrink-0';
-        btnToggleReunion.textContent = 'Habilitar reunión';
-      }
+    function sumarMinutosHora(horaStr = '08:00', minutos = 15) {
+      const [h = '8', m = '0'] = String(horaStr).split(':');
+      const total = (Number(h) * 60 + Number(m) + minutos) % (24 * 60);
+      const hh = String(Math.floor(total / 60)).padStart(2, '0');
+      const mm = String(total % 60).padStart(2, '0');
+      return `${hh}:${mm}:00`;
     }
 
-    btnToggleReunion.addEventListener('click', async () => {
-      const ev = eventosCache.find((e) => String(e.id) === String(selectEvento.value));
-      if (!ev) return alert('Selecciona una reunión primero.');
+    function normalizarHora(horaStr = '08:00:00') {
+      const partes = String(horaStr).split(':');
+      return `${(partes[0] || '00').padStart(2, '0')}:${(partes[1] || '00').padStart(2, '0')}:${(partes[2] || '00').padStart(2, '0')}`;
+    }
 
-      const nuevoEstado = !ev.habilitada;
-      const { error } = await supabase
-        .from('apafa_eventos')
-        .update({ habilitada: nuevoEstado })
-        .eq('id', ev.id);
-
-      if (error) return alert('Error al actualizar reunión: ' + error.message);
-
-      ev.habilitada = nuevoEstado;
-      actualizarBadgeReunion();
-      estadoEscaneo.textContent = nuevoEstado
-        ? `Reunión "${ev.titulo}" HABILITADA para escaneo QR.`
-        : `Reunión "${ev.titulo}" CERRADA.`;
-    });
-
-    async function cargarEventos() {
+    async function cargarEventos(seleccionarId = null) {
       const { data, error } = await supabase
         .from('apafa_eventos')
         .select('*')
-        .order('fecha', { ascending: false });
+        .order('fecha', { ascending: false })
+        .order('hora', { ascending: false });
 
-      if (error) return alert('Error al cargar reuniones: ' + error.message);
-      eventosCache = data || [];
+      if (error) {
+        alert('Error al cargar reuniones: ' + error.message);
+        return;
+      }
 
-      const prev = selectEvento.value;
-      selectEvento.innerHTML = '<option value="">Selecciona una reunión...</option>' +
-        eventosCache.map((ev) =>
-          `<option value="${ev.id}">${ev.fecha} · ${ev.titulo} (${ev.habilitada ? 'ABIERTA' : 'CERRADA'})</option>`
-        ).join('');
+      eventos = data || [];
+      const idObjetivo = seleccionarId || eventoActual?.id || '';
 
-      if (prev) selectEvento.value = prev;
-      actualizarBadgeReunion();
+      selectEvento.innerHTML = `<option value="">Selecciona una reunión...</option>` +
+        eventos.map((ev) => `
+          <option value="${ev.id}">
+            ${ev.titulo} — ${ev.fecha} ${String(ev.hora || '').slice(0, 5)} (${ev.habilitada ? 'Habilitada' : 'Cerrada'})
+          </option>
+        `).join('');
+
+      if (idObjetivo && eventos.some((e) => String(e.id) === String(idObjetivo))) {
+        selectEvento.value = String(idObjetivo);
+        eventoActual = eventos.find((e) => String(e.id) === String(idObjetivo));
+      } else {
+        eventoActual = null;
+      }
+
+      actualizarEstadoEvento();
+      await cargarAsistencias();
+    }
+
+    function actualizarEstadoEvento() {
+      if (!eventoActual) {
+        estadoEvento.textContent = 'Ninguna reunión seleccionada.';
+        btnToggleHabilitada.textContent = 'Habilitar reunión';
+        return;
+      }
+      const tol = eventoActual.hora_tolerancia ? String(eventoActual.hora_tolerancia).slice(0, 5) : '—';
+      estadoEvento.innerHTML = eventoActual.habilitada
+        ? `Estado: <span class="text-emerald-700 font-extrabold">HABILITADA</span> · Tolerancia: ${tol} · Auditoría activa: ${etiquetaAuditoria}`
+        : `Estado: <span class="text-red-700 font-extrabold">CERRADA (no se puede escanear)</span> · Tolerancia: ${tol}`;
+
+      btnToggleHabilitada.textContent = eventoActual.habilitada ? 'Cerrar reunión' : 'Habilitar reunión';
     }
 
     async function cargarAsistencias() {
-      const eventoId = selectEvento.value;
-      if (!eventoId) {
-        asistenciasCache = [];
-        tablaAsistencia.innerHTML = '';
+      if (!eventoActual) {
+        asistencias = [];
+        tablaAsistencias.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-5 px-3 text-center text-slate-500">
+              Selecciona una reunión para ver la asistencia.
+            </td>
+          </tr>
+        `;
         return;
       }
 
       const { data, error } = await supabase
         .from('apafa_asistencias')
         .select(`
-          id, estado, hora_entrada, hora_salida,
-          dni_carnet, codigo_qr,
-          escaneado_por_usuario, escaneado_por_nombre, escaneado_por_rol,
-          padres:apafa_padres ( id, dni, apellidos_nombres )
+          id, tramo, estado, hora_registro, escaneado_por,
+          padre:apafa_padres ( dni, apellidos_nombres )
         `)
-        .eq('evento_id', eventoId)
-        .order('hora_entrada', { ascending: false });
+        .eq('evento_id', eventoActual.id)
+        .order('hora_registro', { ascending: false });
 
-      if (error) return alert('Error al cargar asistencias: ' + error.message);
+      if (error) {
+        mensajeScan.textContent = 'Error al cargar asistencias: ' + error.message;
+        return;
+      }
 
-      asistenciasCache = (data || []).filter((r) => r.padres || r.dni_carnet);
-      tablaAsistencia.innerHTML = asistenciasCache.length
-        ? asistenciasCache.map((r) => {
-            const hora = r.hora_entrada
-              ? new Date(r.hora_entrada).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
-              : '--:--';
-            const auditor = r.escaneado_por_nombre
-              ? `${r.escaneado_por_nombre} (${r.escaneado_por_rol || 'cargo'})`
-              : (r.escaneado_por_usuario || '—');
-            return `
-              <tr class="hover:bg-red-50/50">
-                <td class="py-2 px-3 font-medium">${r.padres?.apellidos_nombres || '—'}</td>
-                <td class="py-2 px-3">${r.dni_carnet || r.padres?.dni || '—'}</td>
-                <td class="py-2 px-3">${hora}</td>
-                <td class="py-2 px-3 font-bold text-[#b80000] uppercase">${r.estado}</td>
-                <td class="py-2 px-3 text-xs text-slate-600">${auditor}</td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="5" class="py-5 px-3 text-center text-slate-500">Sin marcaciones en esta reunión.</td></tr>`;
+      asistencias = data || [];
+      if (!asistencias.length) {
+        tablaAsistencias.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-5 px-3 text-center text-slate-500">
+              Aún no hay registros en esta reunión.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tablaAsistencias.innerHTML = asistencias.map((a) => `
+        <tr class="hover:bg-red-50/60">
+          <td class="py-2 px-3 font-medium">${a.padre?.apellidos_nombres || '—'}</td>
+          <td class="py-2 px-3">${a.padre?.dni || '—'}</td>
+          <td class="py-2 px-3">${a.hora_registro ? new Date(a.hora_registro).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+          <td class="py-2 px-3 font-bold text-[#c80000]">${a.tramo || ''} · ${a.estado || ''}</td>
+          <td class="py-2 px-3 text-xs text-slate-600">${a.escaneado_por || '—'}</td>
+        </tr>
+      `).join('');
     }
 
-    async function registrarPorCodigo(textoQr) {
-      const eventoId = selectEvento.value;
-      if (!eventoId) {
-        estadoEscaneo.textContent = 'Primero selecciona una reunión.';
-        return;
-      }
-
-      const evento = eventosCache.find((e) => String(e.id) === String(eventoId));
-      if (!evento?.habilitada) {
-        estadoEscaneo.textContent = 'Esta reunión está CERRADA. Pide a Presidencia/Secretaría/Admin que la habilite.';
-        return;
-      }
-
-      const dni = extraerDniDeQr(textoQr);
-      if (!dni) {
-        estadoEscaneo.textContent = `QR no reconocido: ${textoQr}`;
-        return;
-      }
-
-      const { data: padre, error: errP } = await supabase
-        .from('apafa_padres')
-        .select('id, apellidos_nombres, dni, codigo_qr')
-        .eq('dni', dni)
-        .maybeSingle();
-
-      if (errP || !padre) {
-        estadoEscaneo.textContent = `DNI ${dni} no figura en el padrón de Primaria.`;
-        return;
-      }
-
-      const modo = document.getElementById('modoMarcacion').value;
-      const ahoraIso = new Date().toISOString();
-
-      let estado = 'presente';
-      if (modo === 'entrada' && evento.hora_inicio) {
-        const [h, m] = String(evento.hora_inicio).split(':').map(Number);
-        const limite = new Date();
-        limite.setHours(h, m + 15, 0, 0);
-        if (new Date() > limite) estado = 'tardanza';
-      }
-
-      const operador = JSON.parse(sessionStorage.getItem('apafa_operador') || 'null');
-
-      const payload = {
-        evento_id: eventoId,
-        padre_id: padre.id,
-        dni_carnet: padre.dni,
-        codigo_qr: padre.codigo_qr || `MERCEDES-${padre.dni}`,
-        escaneado_por_usuario: operador?.usuario || usuario.email,
-        escaneado_por_nombre: operador?.nombre || usuario.nombre_completo,
-        escaneado_por_rol: operador?.rol || usuario.rol,
-        ...(modo === 'salida'
-          ? { hora_salida: ahoraIso, estado: 'salida' }
-          : { hora_entrada: ahoraIso, estado })
-      };
-
-      const { error: errA } = await supabase
-        .from('apafa_asistencias')
-        .upsert(payload, { onConflict: 'evento_id,padre_id' });
-
-      if (errA) {
-        estadoEscaneo.textContent = 'Error al registrar asistencia: ' + errA.message;
-        return;
-      }
-
-      estadoEscaneo.textContent = `✓ ${padre.apellidos_nombres} (${dni}) — ${estado.toUpperCase()} · Por: ${payload.escaneado_por_nombre}`;
-      await cargarAsistencias();
-    }
-
-    document.getElementById('formDniManual').addEventListener('submit', async (e) => {
+    document.getElementById('formEvento').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const input = document.getElementById('dniManual');
-      await registrarPorCodigo(input.value.trim());
-      input.value = '';
-    });
+      if (!puedeGestionarEventos) return;
 
-    document.getElementById('formEvento')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { error } = await supabase.from('apafa_eventos').insert({
-        titulo: document.getElementById('evTitulo').value.trim(),
-        fecha: document.getElementById('evFecha').value,
-        hora_inicio: document.getElementById('evHora').value,
-        tipo: document.getElementById('evTipo').value,
-        habilitada: false
-      });
-      if (error) return alert('Error al crear reunión: ' + error.message);
-      e.target.reset();
-      await cargarEventos();
+      const titulo = document.getElementById('evTitulo').value.trim();
+      const fecha = document.getElementById('evFecha').value;
+      const hora = document.getElementById('evHora').value;
+      const tipo = document.getElementById('evTipo').value;
+
+      const { data, error } = await supabase
+        .from('apafa_eventos')
+        .insert({
+          titulo,
+          fecha,
+          hora: `${hora}:00`,
+          tipo,
+          hora_tolerancia: sumarMinutosHora(hora, 15),
+          habilitada: false
+        })
+        .select()
+        .single();
+
+      if (error) {
+        alert('Error al crear reunión: ' + error.message);
+        return;
+      }
+
+      document.getElementById('evTitulo').value = '';
+      await cargarEventos(data.id);
+      alert('Reunión creada (cerrada por defecto). Habilítala cuando inicie el escaneo.');
     });
 
     selectEvento.addEventListener('change', async () => {
-      actualizarBadgeReunion();
+      eventoActual = eventos.find((e) => String(e.id) === String(selectEvento.value)) || null;
+      actualizarEstadoEvento();
       await cargarAsistencias();
+    });
+
+    document.getElementById('btnLimpiarEvento').addEventListener('click', async () => {
+      selectEvento.value = '';
+      eventoActual = null;
+      actualizarEstadoEvento();
+      await cargarAsistencias();
+    });
+
+    btnToggleHabilitada.addEventListener('click', async () => {
+      if (!eventoActual || !puedeGestionarEventos) return;
+      const nuevoEstado = !eventoActual.habilitada;
+      const { error } = await supabase
+        .from('apafa_eventos')
+        .update({ habilitada: nuevoEstado })
+        .eq('id', eventoActual.id);
+
+      if (error) {
+        alert('No se pudo cambiar el estado de la reunión: ' + error.message);
+        return;
+      }
+      await cargarEventos(eventoActual.id);
+    });
+
+    async function registrarCodigo(rawCodigo) {
+      const limpio = String(rawCodigo || '').trim().toUpperCase();
+      if (!limpio) return;
+
+      if (!eventoActual) {
+        mensajeScan.className = 'text-xs font-bold text-red-700';
+        mensajeScan.textContent = 'Selecciona primero una reunión.';
+        return;
+      }
+
+      if (!eventoActual.habilitada) {
+        mensajeScan.className = 'text-xs font-bold text-red-700';
+        mensajeScan.textContent = 'Reunión cerrada: habilítala antes de escanear.';
+        return;
+      }
+
+      const ahoraMs = Date.now();
+      if (limpio === ultimoCodigo && ahoraMs - ultimoTiempo < 2500) return;
+      ultimoCodigo = limpio;
+      ultimoTiempo = ahoraMs;
+
+      const dni = limpio.startsWith('MERCEDES-') ? limpio.replace('MERCEDES-', '').trim() : limpio;
+
+      const { data: padre, error: errPadre } = await supabase
+        .from('apafa_padres')
+        .select('id, dni, apellidos_nombres, codigo_qr')
+        .or(`codigo_qr.eq.${limpio},dni.eq.${dni}`)
+        .maybeSingle();
+
+      if (errPadre || !padre) {
+        mensajeScan.className = 'text-xs font-bold text-red-700';
+        mensajeScan.textContent = `No se encontró apoderado para "${limpio}".`;
+        return;
+      }
+
+      const tramo = selectTramo.value;
+      const yaMarcado = asistencias.some((a) => a.padre?.dni === padre.dni && a.tramo === tramo);
+      if (yaMarcado) {
+        mensajeScan.className = 'text-xs font-bold text-amber-700';
+        mensajeScan.textContent = `${padre.apellidos_nombres} ya tiene ${tramo} registrada.`;
+        return;
+      }
+
+      const ahora = new Date();
+      const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}`;
+      const tol = eventoActual.hora_tolerancia ? normalizarHora(eventoActual.hora_tolerancia) : '23:59:59';
+      const estado = tramo === 'Entrada' && horaActual > tol ? 'Tardanza' : 'Presente';
+
+      const { error: errIns } = await supabase
+        .from('apafa_asistencias')
+        .insert({
+          evento_id: eventoActual.id,
+          padre_id: padre.id,
+          tramo,
+          estado,
+          hora_registro: ahora.toISOString(),
+          escaneado_por: etiquetaAuditoria
+        });
+
+      if (errIns) {
+        mensajeScan.className = 'text-xs font-bold text-red-700';
+        mensajeScan.textContent = 'Error al registrar: ' + errIns.message;
+        return;
+      }
+
+      mensajeScan.className = 'text-xs font-bold text-emerald-700';
+      mensajeScan.textContent = `Registrado: ${padre.apellidos_nombres} (${tramo} · ${estado}).`;
+      await cargarAsistencias();
+    }
+
+    document.getElementById('formManual').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('inputCodigoManual');
+      await registrarCodigo(input.value);
+      input.value = '';
+    });
+
+    document.getElementById('btnIniciarCamara').addEventListener('click', async () => {
+      if (escaneando) return;
+      if (!html5Qr) html5Qr = new Html5Qrcode('lectorQr');
+      try {
+        await html5Qr.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          (decodedText) => registrarCodigo(decodedText),
+          () => {}
+        );
+        escaneando = true;
+      } catch (err) {
+        alert('No se pudo activar la cámara: ' + err.message);
+      }
+    });
+
+    document.getElementById('btnDetenerCamara').addEventListener('click', async () => {
+      if (!html5Qr || !escaneando) return;
+      await html5Qr.stop();
+      escaneando = false;
     });
 
     document.getElementById('btnPdfActa').addEventListener('click', () => {
-      const evento = eventosCache.find((e) => String(e.id) === String(selectEvento.value));
-      if (!evento) return alert('Selecciona una reunión primero.');
-      generarPDFListaActa(evento, asistenciasCache);
+      if (!eventoActual) {
+        alert('Selecciona una reunión para generar el Acta PDF.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(13);
+      doc.text('APAFA - I.E. NUESTRA SEÑORA DE LAS MERCEDES (HUANTA)', 14, 16);
+      doc.setFontSize(10);
+      doc.text(`Acta de Asistencia: ${eventoActual.titulo} (${eventoActual.fecha})`, 14, 23);
+
+      doc.autoTable({
+        startY: 29,
+        head: [['Padre / Apoderado', 'DNI', 'Tramo / Estado', 'Escaneado por', 'Firma']],
+        body: asistencias.map((a) => [
+          a.padre?.apellidos_nombres || '—',
+          a.padre?.dni || '—',
+          `${a.tramo || ''} · ${a.estado || ''}`,
+          a.escaneado_por || '—',
+          ''
+        ])
+      });
+
+      doc.save(`acta-${eventoActual.fecha}.pdf`);
     });
 
-    window.addEventListener('beforeunload', () => { escaner.detener(); });
-
     await cargarEventos();
-    if (eventosCache[0]) {
-      selectEvento.value = eventosCache[0].id;
-      actualizarBadgeReunion();
-      await cargarAsistencias();
-    }
   </script>
 </body>
 </html>
