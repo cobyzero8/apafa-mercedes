@@ -864,6 +864,10 @@
       if (escaneando) return;
       if (!html5Qr) html5Qr = new Html5Qrcode('lectorQr');
 
+      const formatosQr = window.Html5QrcodeSupportedFormats
+        ? [window.Html5QrcodeSupportedFormats.QR_CODE]
+        : undefined;
+
       const config = {
         fps: 15,
         aspectRatio: 1,
@@ -871,7 +875,7 @@
           const s = Math.max(200, Math.min(280, Math.floor(Math.min(w, h) * 0.78)));
           return { width: s, height: s };
         },
-        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+        ...(formatosQr ? { formatsToSupport: formatosQr } : {}),
         experimentalFeatures: { useBarCodeDetectorIfSupported: true }
       };
 
