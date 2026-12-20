@@ -51,7 +51,7 @@
     .carnet-header {
       background: linear-gradient(90deg, #b80000 0%, #8e0000 100%);
       color: #ffffff;
-      padding: 1.5mm 2mm;
+      padding: 1.6mm 2.2mm;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -111,18 +111,18 @@
     .texto-vertical {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      font-size: 6.5px;
+      font-size: 7.5px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
       color: #b80000;
       position: absolute;
-      right: 0.8mm;
+      right: 0.9mm;
       top: 50%;
       transform: translateY(-50%);
       z-index: 2;
     }
     .qr-box {
-      padding: 1mm;
+      padding: 0.9mm;
       border: 1.6px solid #b80000;
       border-radius: 1.5mm;
       background: #ffffff;
@@ -131,8 +131,26 @@
     .qr-box img,
     .qr-box canvas {
       display: block;
-      width: 34mm !important;
-      height: 34mm !important;
+      width: 31mm !important;
+      height: 31mm !important;
+    }
+    .sellos-mini {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .sello-mini {
+      border: 0.8px solid #d4af37;
+      border-radius: 1mm;
+      background: #ffffff;
+      height: 5.4mm;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 4.8px;
+      font-weight: 700;
+      color: #7a0000;
+      padding-bottom: 0.4px;
     }
     @media print {
       * {
@@ -186,7 +204,7 @@
         <div>
           <h2 class="font-extrabold text-[#b80000] text-lg">Carnets Compactos 3×4 (12 por Hoja A4)</h2>
           <p class="text-xs text-slate-600">
-            Reverso oficial completo con viñetas originales, <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>), trama de seguridad y espejo por fila.
+            Encabezado y datos ampliados, grado/sección directo, lateral solo <strong>APAFA</strong>, reverso con viñetas grandes, control de sellos y <strong>PIN de votación</strong>.
           </p>
         </div>
         <button
@@ -245,6 +263,14 @@
       return `SEG-26-${base}${suf}`;
     }
 
+    function formatearGradoSeccion(raw) {
+      const txt = String(raw || '').trim();
+      if (!txt) return '—';
+      const g = (txt.match(/[1-6]/) || [''])[0];
+      const s = (txt.replace(/^\s*[1-6]?\s*[°º.-]?\s*/, '').match(/[A-Za-z]/) || [''])[0].toUpperCase();
+      return g && s ? `${g}° ${s}` : txt;
+    }
+
     function htmlTramaSeguridad(seg, dni) {
       const celdas = Array.from({ length: 18 }, (_, i) =>
         `<span>${i % 3 === 0 ? seg : i % 3 === 1 ? 'MERCEDES·HUANTA' : `APAFA·${dni}`}</span>`
@@ -270,7 +296,7 @@
         return {
           id: e.id,
           estudiante: e.nombre_completo || '—',
-          gradoSeccion: e.grado_seccion || '—',
+          gradoSeccion: formatearGradoSeccion(e.grado_seccion),
           apoderado: p.apellidos_nombres || '—',
           dni: p.dni || '',
           pinVoto: p.pin_voto || '----',
@@ -300,29 +326,29 @@
       return `
         <div class="carnet-card">
           ${htmlTramaSeguridad(r.seg, r.dni)}
-          <div class="texto-vertical">APAFA·2026</div>
+          <div class="texto-vertical">APAFA</div>
 
           <div class="carnet-header">
-            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-4 h-5 object-contain bg-white rounded-sm p-0.5 shrink-0" onerror="this.style.display='none'" />
+            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-4.5 h-5.5 object-contain bg-white rounded-sm p-0.5 shrink-0" onerror="this.style.display='none'" />
             <div class="text-center leading-none flex-1 min-w-0">
-              <div class="text-[6.2px] font-black uppercase truncate">I.E. "NUESTRA SRA. DE LAS MERCEDES"</div>
-              <div class="text-[5.5px] font-bold uppercase text-yellow-200 mt-0.5">PRIMARIA</div>
+              <div class="text-[7.2px] font-black uppercase truncate tracking-tight">I.E. "NUESTRA SRA. DE LAS MERCEDES"</div>
+              <div class="text-[6.2px] font-extrabold uppercase text-yellow-200 mt-0.5">PRIMARIA</div>
             </div>
-            <span class="badge-amarillo text-[6px] font-black px-1 py-0.5 rounded shrink-0">2026</span>
+            <span class="badge-amarillo text-[6.5px] font-black px-1.5 py-0.5 rounded shrink-0">2026</span>
           </div>
 
-          <div class="flex-1 flex flex-col items-center justify-center px-2.5 py-0.5 text-center relative z-10">
-            <div class="text-[7.8px] font-black uppercase text-slate-900 leading-tight truncate w-full">${r.estudiante}</div>
-            <div class="text-[6.2px] font-extrabold uppercase text-[#b80000] mb-0.5">GRADO Y SECCIÓN: ${r.gradoSeccion}</div>
+          <div class="flex-1 flex flex-col items-center justify-center px-3 py-0.5 text-center relative z-10">
+            <div class="text-[9.2px] font-black uppercase text-slate-900 leading-tight truncate w-full">${r.estudiante}</div>
+            <div class="text-[8.2px] font-black uppercase text-[#b80000] mb-0.5 tracking-wide">${r.gradoSeccion}</div>
             <div id="qr-${qrKey}" class="qr-box"></div>
           </div>
 
-          <div class="franja-pie px-2 py-1 flex items-center justify-between gap-1 text-[5.6px]">
+          <div class="franja-pie px-2.5 py-1 flex items-center justify-between gap-1.5 text-[6.5px]">
             <div class="leading-tight min-w-0">
               <div class="truncate"><strong>Apod.:</strong> ${r.apoderado}</div>
-              <div><strong>DNI:</strong> <span class="font-mono font-bold text-[#b80000]">${r.dni}</span></div>
+              <div><strong>DNI:</strong> <span class="font-mono font-black text-[#b80000] text-[7px]">${r.dni}</span></div>
             </div>
-            <span class="badge-amarillo font-mono font-black px-1 py-0.5 rounded shrink-0 text-[5.3px]">${r.seg}</span>
+            <span class="badge-amarillo font-mono font-black px-1.5 py-0.5 rounded shrink-0 text-[5.8px]">${r.seg}</span>
           </div>
         </div>
       `;
@@ -330,31 +356,37 @@
 
     function htmlReverso(r) {
       if (!r) return `<div class="carnet-vacio"></div>`;
+      const sellos = Array.from({ length: 8 }, (_, i) => `<div class="sello-mini">A${i + 1}</div>`).join('');
       return `
         <div class="carnet-card">
           ${htmlTramaSeguridad(r.seg, r.dni)}
           <div class="carnet-header justify-center">
-            <div class="text-[6.8px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
+            <div class="text-[7.5px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
           </div>
 
-          <div class="reverso-cuerpo flex-1 px-2.5 py-1.5 text-[5.65px] text-slate-800 flex flex-col justify-between leading-[1.28]">
-            <ul class="list-disc pl-3 space-y-[1.4px]">
-              <li>Este carnet es personal e intransferible.</li>
-              <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
-              <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
-              <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
+          <div class="reverso-cuerpo flex-1 px-2.5 py-1.5 text-[6.55px] text-slate-800 flex flex-col justify-between leading-[1.3]">
+            <ul class="list-disc pl-3 space-y-[1.2px]">
+              <li>Personal e intransferible.</li>
+              <li>Presentar en asambleas, faenas y reuniones para asistencia QR.</li>
+              <li>Inasistencia injustificada: multa aprobada en asamblea (S/ 50.00).</li>
+              <li>Extravío: duplicado en Secretaría previo pago.</li>
             </ul>
 
-            <div class="border-t border-yellow-400/90 pt-1 flex items-center justify-between text-[6.1px] font-extrabold text-[#7a0000]">
+            <div class="space-y-1">
+              <div class="text-[5.5px] font-extrabold uppercase text-[#7a0000]">Control de sellos de asistencia</div>
+              <div class="sellos-mini">${sellos}</div>
+            </div>
+
+            <div class="border-t border-yellow-400/90 pt-1 flex items-center justify-between text-[7px] font-extrabold text-[#7a0000]">
               <span>PIN de votación:</span>
-              <span class="font-mono text-[7.3px] tracking-[0.18em] bg-yellow-200/80 px-1.5 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
+              <span class="font-mono text-[8.2px] tracking-[0.2em] bg-yellow-200/85 px-1.5 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
             </div>
           </div>
 
-          <div class="franja-pie px-2.5 py-1 flex items-end justify-between text-[5.5px] text-slate-700">
+          <div class="franja-pie px-2.5 py-1 flex items-end justify-between text-[6px] text-slate-700">
             <div class="leading-tight">
               <div class="font-bold">Válido año escolar 2026</div>
-              <div class="font-mono text-[5px] text-slate-600">${r.seg}</div>
+              <div class="font-mono text-[5.4px] text-slate-600">${r.seg}</div>
             </div>
             <div class="text-center border-t border-slate-700 pt-0.5 px-2 font-bold">
               Junta Directiva APAFA
