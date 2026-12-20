@@ -6,10 +6,12 @@ export async function verificarAcceso() {
   if (rawOperador) {
     try {
       const op = JSON.parse(rawOperador);
-      if (op?.usuario && op?.rol) {
+      if (op?.id && op?.usuario && op?.rol) {
+        const nombre = op.nombre || op.nombre_completo || op.usuario;
         return {
           id: op.id,
-          nombre_completo: op.nombre || op.usuario,
+          nombre,
+          nombre_completo: nombre,
           email: `${op.usuario}@apafa.local`,
           rol: op.rol,
           tipo_sesion: 'operador'
@@ -34,15 +36,17 @@ export async function verificarAcceso() {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  const { data: perfil } = await supabase
-    .from('perfiles')
-    .select('nombre')
-    .eq('id', user.id)
-    .maybeSingle();
+  if (rolData && rolData.activo === false) {
+    await supabase.auth.signOut();
+    window.location.href = './login.html';
+    return null;
+  }
 
+  const nombreAuth = user.user_metadata?.nombre || user.email || 'Admin';
   return {
     id: user.id,
-    nombre_completo: perfil?.nombre || user.email,
+    nombre: nombreAuth,
+    nombre_completo: nombreAuth,
     email: user.email,
     rol: rolData?.activo ? rolData.rol : 'admin',
     tipo_sesion: 'auth'
