@@ -131,8 +131,8 @@
       z-index: 2;
     }
     .qr-box {
-      width: 34mm;
-      height: 34mm;
+      width: 33mm;
+      height: 33mm;
       padding: 1mm;
       border: 1.6px solid #b80000;
       border-radius: 1.5mm;
@@ -142,8 +142,7 @@
       justify-content: center;
       overflow: hidden;
     }
-    .qr-box > img,
-    .qr-box > canvas {
+    .qr-box > img {
       display: block;
       width: 100% !important;
       height: 100% !important;
@@ -204,7 +203,7 @@
         <div>
           <h2 class="font-extrabold text-[#b80000] text-lg">Carnets Compactos 3×4 (12 por Hoja A4)</h2>
           <p class="text-xs text-slate-600">
-            Frente con QR grande y trama antifraude; reverso oficial sin sellos con <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>).
+            1 carnet por padre (1 padre = 1 voto). En el reverso figuran todos sus hijos con grado/sección y el <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>).
           </p>
         </div>
         <button
@@ -218,7 +217,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input id="filtroBuscar" type="text" placeholder="DNI, estudiante o apoderado" class="rounded-xl border px-3 py-2 text-sm bg-white" />
+        <input id="filtroBuscar" type="text" placeholder="DNI, padre o estudiante" class="rounded-xl border px-3 py-2 text-sm bg-white" />
         <select id="filtroGrado" class="rounded-xl border px-3 py-2 text-sm bg-white">
           <option value="TODOS">Todos los grados</option>
           <option value="1">1.° Grado</option><option value="2">2.° Grado</option><option value="3">3.° Grado</option>
@@ -260,7 +259,7 @@
     function codigoSeguridad(dni, idx) {
       const base = String(dni || '00000000').slice(-4);
       const suf = (1000 + ((idx * 173 + Number(base)) % 8999)).toString(36).toUpperCase().slice(0, 6);
-      return `SEG-26-${base}${suf}`;
+      return `SEG-APA-${base}${suf}`;
     }
 
     function formatearGradoSeccion(raw) {
@@ -280,8 +279,14 @@
 
     async function cargarCarnets() {
       const [{ data: padres, error: errP }, { data: ests, error: errE }] = await Promise.all([
-        supabase.from('apafa_padres').select('id, dni, apellidos_nombres, pin_voto'),
-        supabase.from('apafa_estudiantes').select('id, padre_id, nombre_completo, grado_seccion').order('grado_seccion', { ascending: true })
+        supabase
+          .from('apafa_padres')
+          .select('id, dni, apellidos_nombres, pin_voto')
+          .order('apellidos_nombres', { ascending: true }),
+        supabase
+          .from('apafa_estudiantes')
+          .select('id, padre_id, nombre_completo, grado_seccion')
+          .order('grado_seccion', { ascending: true })
       ]);
 
       if (errP || errE) {
@@ -290,13 +295,25 @@
         return;
       }
 
-      const padreMap = new Map((padres || []).map((p) => [p.id, p]));
-      registros = (ests || []).map((e, idx) => {
-        const p = padreMap.get(e.padre_id) || {};
+      const hijosPorPadre = new Map();
+      (ests || []).forEach((e) => {
+        const arr = hijosPorPadre.get(e.padre_id) || [];
+        arr.push({
+          nombre: e.nombre_completo || '—',
+          aula: formatearGradoSeccion(e.grado_seccion)
+        });
+        hijosPorPadre.set(e.padre_id, arr);
+      });
+
+      registros = (padres || []).map((p, idx) => {
+        const hijos = hijosPorPadre.get(p.id) || [];
+        const principal = hijos[0] || { nombre: p.apellidos_nombres || '—', aula: '—' };
+        const aulasResumen = [...new Set(hijos.map((h) => h.aula).filter(Boolean))].join(' · ');
         return {
-          id: e.id,
-          estudiante: e.nombre_completo || '—',
-          gradoSeccion: formatearGradoSeccion(e.grado_seccion),
+          id: p.id,
+          estudiante: principal.nombre,
+          gradoSeccion: aulasResumen || principal.aula,
+          hijos,
           apoderado: p.apellidos_nombres || '—',
           dni: p.dni || '',
           pinVoto: p.pin_voto || '----',
@@ -313,11 +330,18 @@
       const s = document.getElementById('filtroSeccion').value;
 
       return registros.filter((r) => {
-        const gs = String(r.gradoSeccion).toUpperCase();
-        const matchQ = !q || r.dni.toLowerCase().includes(q) || r.estudiante.toLowerCase().includes(q) || r.apoderado.toLowerCase().includes(q);
-        const matchG = g === 'TODOS' || gs.includes(g);
-        const matchS = s === 'TODAS' || gs.includes(s);
-        return matchQ && matchG && matchS;
+        const matchQ =
+          !q ||
+          r.dni.toLowerCase().includes(q) ||
+          r.apoderado.toLowerCase().includes(q) ||
+          r.hijos.some((h) => h.nombre.toLowerCase().includes(q));
+        const matchGS =
+          (g === 'TODOS' && s === 'TODAS') ||
+          r.hijos.some((h) => {
+            const a = String(h.aula).toUpperCase();
+            return (g === 'TODOS' || a.includes(g)) && (s === 'TODAS' || a.includes(s));
+          });
+        return matchQ && matchGS;
       });
     }
 
@@ -334,12 +358,12 @@
               <div class="text-[7.2px] font-black uppercase truncate tracking-tight">I.E. "NUESTRA SRA. DE LAS MERCEDES"</div>
               <div class="text-[6.2px] font-extrabold uppercase text-yellow-200 mt-0.5">PRIMARIA</div>
             </div>
-            <span class="badge-amarillo text-[6.5px] font-black px-1.5 py-0.5 rounded shrink-0">APAFA</span>
+            <span class="badge-amarillo text-[6.5px] font-black px-1.5 py-0.5 rounded shrink-0">QR</span>
           </div>
 
           <div class="flex-1 flex flex-col items-center justify-center px-3 py-0.5 text-center relative z-10">
-            <div class="text-[9.2px] font-black uppercase text-slate-900 leading-tight truncate w-full">${r.estudiante}</div>
-            <div class="text-[8.5px] font-black uppercase text-[#b80000] mb-0.5 tracking-wide">${r.gradoSeccion}</div>
+            <div class="text-[9px] font-black uppercase text-slate-900 leading-tight truncate w-full">${r.estudiante}</div>
+            <div class="text-[8.2px] font-black uppercase text-[#b80000] mb-0.5 tracking-wide">${r.gradoSeccion}</div>
             <div id="qr-${qrKey}" class="qr-box"></div>
           </div>
 
@@ -356,6 +380,25 @@
 
     function htmlReverso(r) {
       if (!r) return `<div class="carnet-vacio"></div>`;
+      const hijosVisibles = r.hijos.slice(0, 5);
+      const extraHijos = r.hijos.length > 5 ? `<div class="text-[5.2px] text-slate-500">+${r.hijos.length - 5} estudiante(s) más</div>` : '';
+      const bloqueHijosHtml = hijosVisibles.length
+        ? `
+          <div class="border border-yellow-400/90 bg-white/90 rounded px-2 py-0.5 space-y-0.5">
+            <div class="text-[5.6px] font-black uppercase text-[#b80000]">
+              Estudiante(s) a cargo (${r.hijos.length}):
+            </div>
+            ${hijosVisibles.map((h) => `
+              <div class="flex items-center justify-between gap-1 text-[5.7px] leading-tight">
+                <span class="truncate font-semibold text-slate-800">• ${h.nombre}</span>
+                <span class="font-mono font-black text-[#7a0000] shrink-0">${h.aula}</span>
+              </div>
+            `).join('')}
+            ${extraHijos}
+          </div>
+        `
+        : '';
+
       return `
         <div class="carnet-card">
           ${htmlTramaSeguridad(r.seg, r.dni)}
@@ -363,26 +406,28 @@
             <div class="text-[7.6px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
           </div>
 
-          <div class="reverso-cuerpo flex-1 px-3 py-2 text-[7.1px] text-slate-800 flex flex-col justify-between leading-[1.35]">
-            <ul class="list-disc pl-3.5 space-y-1">
-              <li>Este carnet es personal e intransferible.</li>
-              <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
-              <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
-              <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
+          <div class="reverso-cuerpo flex-1 px-2.5 py-1.5 text-[6.1px] text-slate-800 flex flex-col justify-between leading-[1.25]">
+            <ul class="list-disc pl-3 space-y-0.5">
+              <li>Personal e intransferible (1 padre = 1 voto).</li>
+              <li>Presentar en asambleas y reuniones para registro QR.</li>
+              <li>Inasistencia injustificada: multa aprobada en asamblea (S/ 50.00).</li>
+              <li>Extravío: duplicado en Secretaría previo pago.</li>
             </ul>
 
-            <div class="border-t border-yellow-400 pt-1.5 flex items-center justify-between text-[7.6px] font-extrabold text-[#7a0000]">
+            ${bloqueHijosHtml}
+
+            <div class="border-t border-yellow-400 pt-1 flex items-center justify-between text-[7.2px] font-extrabold text-[#7a0000]">
               <span>PIN de votación:</span>
-              <span class="font-mono text-[9px] tracking-[0.2em] bg-yellow-200/85 px-2 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
+              <span class="font-mono text-[8.6px] tracking-[0.2em] bg-yellow-200/85 px-1.5 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
             </div>
           </div>
 
-          <div class="franja-pie px-3 py-1.5 flex items-end justify-between text-[6.3px] text-slate-700">
+          <div class="franja-pie px-2.5 py-1 flex items-end justify-between text-[6px] text-slate-700">
             <div class="leading-tight">
-              <div class="font-bold">Válido para asambleas APAFA</div>
-              <div class="font-mono text-[5.6px] text-slate-600">${r.seg}</div>
+              <div class="font-bold">Documento de control APAFA</div>
+              <div class="font-mono text-[5.4px] text-slate-600">${r.seg}</div>
             </div>
-            <div class="text-center border-t border-slate-700 pt-0.5 px-3 font-bold">
+            <div class="text-center border-t border-slate-700 pt-0.5 px-2.5 font-bold">
               Junta Directiva APAFA
             </div>
           </div>
