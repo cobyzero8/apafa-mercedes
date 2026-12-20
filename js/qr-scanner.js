@@ -21,10 +21,10 @@ export class EscanerQrMovil {
     if (this.activo) return;
     await this.scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1.0 },
+      { fps: 15, qrbox: { width: 230, height: 230 }, aspectRatio: 1.0 },
       (decodedText) => {
         const ahora = Date.now();
-        if (decodedText === this.ultimoCodigo && ahora - this.ultimoTiempo < 2500) return;
+        if (decodedText === this.ultimoCodigo && ahora - this.ultimoTiempo < 1800) return;
         this.ultimoCodigo = decodedText;
         this.ultimoTiempo = ahora;
         this.alEscanear?.(decodedText);
