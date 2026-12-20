@@ -66,6 +66,7 @@
             id="jPin"
             type="password"
             required
+            maxlength="6"
             inputmode="numeric"
             placeholder="Ingresa tu PIN"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
@@ -135,6 +136,24 @@
     const formAdmin = document.getElementById('formAdmin');
     const msgEstado = document.getElementById('msgEstado');
 
+    // Si ya hay sesión activa (operador o Admin), redirigir al panel
+    try {
+      const rawOp = sessionStorage.getItem('apafa_operador');
+      if (rawOp) {
+        const op = JSON.parse(rawOp);
+        if (op?.id && op?.usuario && op?.rol) {
+          window.location.href = './panel.html';
+        }
+      } else {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          window.location.href = './panel.html';
+        }
+      }
+    } catch (_) {
+      sessionStorage.removeItem('apafa_operador');
+    }
+
     function mostrarMensaje(texto, esError = true) {
       msgEstado.textContent = texto;
       msgEstado.className = esError
@@ -170,7 +189,7 @@
 
       try {
         const p_usuario = document.getElementById('jUsuario').value.trim().toLowerCase();
-        const p_pin = document.getElementById('jPin').value.trim();
+        const p_pin = document.getElementById('jPin').value.replace(/\D/g, '').trim();
 
         const { data, error } = await supabase.rpc('login_apafa_usuario', {
           p_usuario,
