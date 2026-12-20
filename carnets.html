@@ -51,7 +51,7 @@
     .carnet-header {
       background: linear-gradient(90deg, #b80000 0%, #8e0000 100%);
       color: #ffffff;
-      padding: 1.6mm 2.2mm;
+      padding: 1.5mm 2.2mm;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -60,6 +60,15 @@
       z-index: 2;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+    }
+    .escudo-header {
+      width: 4.6mm;
+      height: 5.6mm;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 1mm;
+      padding: 0.4mm;
+      flex-shrink: 0;
     }
     .badge-amarillo {
       background: #facc15;
@@ -122,35 +131,26 @@
       z-index: 2;
     }
     .qr-box {
-      padding: 0.9mm;
+      width: 34mm;
+      height: 34mm;
+      padding: 1mm;
       border: 1.6px solid #b80000;
       border-radius: 1.5mm;
       background: #ffffff;
-      line-height: 0;
-    }
-    .qr-box img,
-    .qr-box canvas {
-      display: block;
-      width: 31mm !important;
-      height: 31mm !important;
-    }
-    .sellos-mini {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 2px;
-    }
-    .sello-mini {
-      border: 0.8px solid #d4af37;
-      border-radius: 1mm;
-      background: #ffffff;
-      height: 5.4mm;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      font-size: 4.8px;
-      font-weight: 700;
-      color: #7a0000;
-      padding-bottom: 0.4px;
+      overflow: hidden;
+    }
+    .qr-box > img,
+    .qr-box > canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+    }
+    .qr-box > canvas {
+      display: none !important;
     }
     @media print {
       * {
@@ -204,7 +204,7 @@
         <div>
           <h2 class="font-extrabold text-[#b80000] text-lg">Carnets Compactos 3×4 (12 por Hoja A4)</h2>
           <p class="text-xs text-slate-600">
-            Encabezado y datos ampliados, grado/sección directo, lateral solo <strong>APAFA</strong>, reverso con viñetas grandes, control de sellos y <strong>PIN de votación</strong>.
+            Frente con QR grande y trama antifraude; reverso oficial sin sellos con <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>).
           </p>
         </div>
         <button
@@ -329,7 +329,7 @@
           <div class="texto-vertical">APAFA</div>
 
           <div class="carnet-header">
-            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-4.5 h-5.5 object-contain bg-white rounded-sm p-0.5 shrink-0" onerror="this.style.display='none'" />
+            <img src="./assets/logo-mercedes.png" alt="Logo" class="escudo-header" onerror="this.style.display='none'" />
             <div class="text-center leading-none flex-1 min-w-0">
               <div class="text-[7.2px] font-black uppercase truncate tracking-tight">I.E. "NUESTRA SRA. DE LAS MERCEDES"</div>
               <div class="text-[6.2px] font-extrabold uppercase text-yellow-200 mt-0.5">PRIMARIA</div>
@@ -339,7 +339,7 @@
 
           <div class="flex-1 flex flex-col items-center justify-center px-3 py-0.5 text-center relative z-10">
             <div class="text-[9.2px] font-black uppercase text-slate-900 leading-tight truncate w-full">${r.estudiante}</div>
-            <div class="text-[8.2px] font-black uppercase text-[#b80000] mb-0.5 tracking-wide">${r.gradoSeccion}</div>
+            <div class="text-[8.5px] font-black uppercase text-[#b80000] mb-0.5 tracking-wide">${r.gradoSeccion}</div>
             <div id="qr-${qrKey}" class="qr-box"></div>
           </div>
 
@@ -356,39 +356,33 @@
 
     function htmlReverso(r) {
       if (!r) return `<div class="carnet-vacio"></div>`;
-      const sellos = Array.from({ length: 8 }, (_, i) => `<div class="sello-mini">A${i + 1}</div>`).join('');
       return `
         <div class="carnet-card">
           ${htmlTramaSeguridad(r.seg, r.dni)}
           <div class="carnet-header justify-center">
-            <div class="text-[7.5px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
+            <div class="text-[7.6px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
           </div>
 
-          <div class="reverso-cuerpo flex-1 px-2.5 py-1.5 text-[6.55px] text-slate-800 flex flex-col justify-between leading-[1.3]">
-            <ul class="list-disc pl-3 space-y-[1.2px]">
-              <li>Personal e intransferible.</li>
-              <li>Presentar en asambleas, faenas y reuniones para asistencia QR.</li>
-              <li>Inasistencia injustificada: multa aprobada en asamblea (S/ 50.00).</li>
-              <li>Extravío: duplicado en Secretaría previo pago.</li>
+          <div class="reverso-cuerpo flex-1 px-3 py-2 text-[7.1px] text-slate-800 flex flex-col justify-between leading-[1.35]">
+            <ul class="list-disc pl-3.5 space-y-1">
+              <li>Este carnet es personal e intransferible.</li>
+              <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
+              <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
+              <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
             </ul>
 
-            <div class="space-y-1">
-              <div class="text-[5.5px] font-extrabold uppercase text-[#7a0000]">Control de sellos de asistencia</div>
-              <div class="sellos-mini">${sellos}</div>
-            </div>
-
-            <div class="border-t border-yellow-400/90 pt-1 flex items-center justify-between text-[7px] font-extrabold text-[#7a0000]">
+            <div class="border-t border-yellow-400 pt-1.5 flex items-center justify-between text-[7.6px] font-extrabold text-[#7a0000]">
               <span>PIN de votación:</span>
-              <span class="font-mono text-[8.2px] tracking-[0.2em] bg-yellow-200/85 px-1.5 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
+              <span class="font-mono text-[9px] tracking-[0.2em] bg-yellow-200/85 px-2 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
             </div>
           </div>
 
-          <div class="franja-pie px-2.5 py-1 flex items-end justify-between text-[6px] text-slate-700">
+          <div class="franja-pie px-3 py-1.5 flex items-end justify-between text-[6.3px] text-slate-700">
             <div class="leading-tight">
               <div class="font-bold">Válido año escolar 2026</div>
-              <div class="font-mono text-[5.4px] text-slate-600">${r.seg}</div>
+              <div class="font-mono text-[5.6px] text-slate-600">${r.seg}</div>
             </div>
-            <div class="text-center border-t border-slate-700 pt-0.5 px-2 font-bold">
+            <div class="text-center border-t border-slate-700 pt-0.5 px-3 font-bold">
               Junta Directiva APAFA
             </div>
           </div>
@@ -452,8 +446,8 @@
         if (!el) return;
         new QRCode(el, {
           text: `MERCEDES-${dni}`,
-          width: 180,
-          height: 180,
+          width: 220,
+          height: 220,
           correctLevel: QRCode.CorrectLevel.M
         });
       });
