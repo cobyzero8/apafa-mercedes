@@ -88,7 +88,7 @@
     <section class="no-print mercedes-card p-5 space-y-4">
       <h2 class="font-extrabold text-[#b80000] text-lg">Votación Virtual (Solo Asistentes con Ingreso)</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div id="bloqueCrearVotacion" class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <select id="selEvento" class="rounded-xl border px-3 py-2 text-sm bg-white"></select>
         <input id="inputTituloVotacion" type="text" placeholder="Ej. Aprobar balance anual 2026" class="rounded-xl border px-3 py-2 text-sm bg-white" />
         <button id="btnCrearVotacion" type="button" class="bg-[#b80000] text-white font-bold text-sm rounded-xl px-4 py-2 cursor-pointer">
@@ -96,7 +96,7 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-red-50/70 p-4 rounded-xl border border-red-200">
+      <div id="bloqueEmitirVoto" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-red-50/70 p-4 rounded-xl border border-red-200">
         <div>
           <label class="block text-xs font-bold mb-1">Votación activa</label>
           <select id="selVotacion" class="w-full rounded-xl border px-3 py-2 text-sm bg-white"></select>
@@ -130,6 +130,21 @@
 
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
+
+    const rol = String(usuario.rol || '').toLowerCase();
+    const puedeVerReportes = ['admin', 'fiscalizador', 'directiva', 'tesorero'].includes(rol);
+    const puedeGestionarVotacion = ['admin', 'directiva'].includes(rol);
+
+    if (!puedeVerReportes) {
+      window.location.href = './panel.html';
+      throw new Error('Sin permiso para reportes');
+    }
+
+    if (!puedeGestionarVotacion) {
+      document.getElementById('bloqueCrearVotacion')?.classList.add('hidden');
+      document.getElementById('bloqueEmitirVoto')?.classList.add('hidden');
+    }
+
     document.getElementById('infoUsuario').textContent =
       `${usuario.nombre_completo || usuario.usuario || 'Operador'} — Rol: ${usuario.rol || 'admin'}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
