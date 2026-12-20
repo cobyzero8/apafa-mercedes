@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reportes y Votación Virtual · APAFA Mercedes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <style>
+    @media print {
+      .no-print, header { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="mercedes-bg min-h-screen text-slate-800">
+  <header class="mercedes-header text-white px-4 py-3.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-extrabold text-sm sm:text-lg uppercase">Reportes y Votación Virtual</h1>
+        <p id="infoUsuario" class="text-xs text-yellow-200">Cargando sesión...</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="./panel.html" class="bg-black/25 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl border border-yellow-300/60">
+          Volver al panel
+        </a>
+        <button id="btnSalir" type="button" class="bg-yellow-400 text-[#7a0000] font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl cursor-pointer">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- REPORTE POR PADRE / GRADO / SECCIÓN -->
+    <section class="mercedes-card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-extrabold text-[#b80000] text-lg">Reporte por Padre, Grado o Sección</h2>
+          <p class="text-xs text-slate-600">Consolidado de asistencias, tardanzas, pagos y saldo.</p>
+        </div>
+        <div class="no-print flex gap-2">
+          <button id="btnCsv" type="button" class="bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+            Exportar CSV
+          </button>
+          <button onclick="window.print()" class="bg-[#b80000] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="no-print grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="repBuscar" type="text" placeholder="DNI o apellido del padre" class="rounded-xl border px-3 py-2 text-sm bg-white" />
+        <select id="repGrado" class="rounded-xl border px-3 py-2 text-sm bg-white">
+          <option value="TODOS">Todos los grados</option>
+          <option value="1">1.° Grado</option><option value="2">2.° Grado</option><option value="3">3.° Grado</option>
+          <option value="4">4.° Grado</option><option value="5">5.° Grado</option><option value="6">6.° Grado</option>
+        </select>
+        <select id="repSeccion" class="rounded-xl border px-3 py-2 text-sm bg-white">
+          <option value="TODAS">Todas las secciones</option>
+          <option value="A">Sección A</option><option value="B">Sección B</option>
+          <option value="C">Sección C</option><option value="D">Sección D</option>
+        </select>
+        <div id="repResumen" class="rounded-xl bg-amber-50 border border-yellow-300 px-3 py-2 text-xs font-bold flex items-center">
+          0 registros
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-red-100">
+        <table class="w-full text-sm text-left border-collapse min-w-[760px]">
+          <thead>
+            <tr class="bg-red-50 text-[#a80000] border-b border-red-200">
+              <th class="py-2 px-3">DNI</th>
+              <th class="py-2 px-3">Apoderado</th>
+              <th class="py-2 px-3">Grado/Sección</th>
+              <th class="py-2 px-3 text-center">Asist.</th>
+              <th class="py-2 px-3 text-center">Tard.</th>
+              <th class="py-2 px-3 text-right">Pagado</th>
+              <th class="py-2 px-3 text-right">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="tablaReporte" class="divide-y divide-red-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VOTACIÓN VIRTUAL SOLO PARA ASISTENTES CON INGRESO -->
+    <section class="no-print mercedes-card p-5 space-y-4">
+      <h2 class="font-extrabold text-[#b80000] text-lg">Votación Virtual (Solo Asistentes con Ingreso)</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <select id="selEvento" class="rounded-xl border px-3 py-2 text-sm bg-white"></select>
+        <input id="inputTituloVotacion" type="text" placeholder="Ej. Aprobar balance anual 2026" class="rounded-xl border px-3 py-2 text-sm bg-white" />
+        <button id="btnCrearVotacion" type="button" class="bg-[#b80000] text-white font-bold text-sm rounded-xl px-4 py-2 cursor-pointer">
+          Crear y abrir votación
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-red-50/70 p-4 rounded-xl border border-red-200">
+        <div>
+          <label class="block text-xs font-bold mb-1">Votación activa</label>
+          <select id="selVotacion" class="w-full rounded-xl border px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">DNI del asistente</label>
+          <input id="votoDni" type="text" maxlength="8" placeholder="8 dígitos" class="w-full rounded-xl border px-3 py-2 text-sm bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Opción</label>
+          <select id="votoOpcion" class="w-full rounded-xl border px-3 py-2 text-sm bg-white">
+            <option value="A favor">A favor</option>
+            <option value="En contra">En contra</option>
+            <option value="Abstención">Abstención</option>
+          </select>
+        </div>
+        <button id="btnEmitirVoto" type="button" class="bg-yellow-400 text-[#7a0000] font-extrabold text-sm rounded-xl px-4 py-2 cursor-pointer">
+          Registrar voto
+        </button>
+      </div>
+
+      <p id="votoMsg" class="text-xs font-bold text-[#b80000]"></p>
+
+      <div id="resumenVotos" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from './js/config.js';
+    import { verificarAcceso, cerrarSesion } from './js/auth.js';
+
+    const usuario = await verificarAcceso();
+    if (!usuario) throw new Error('Sin sesión');
+    document.getElementById('infoUsuario').textContent =
+      `${usuario.nombre_completo || usuario.usuario || 'Operador'} — Rol: ${usuario.rol || 'admin'}`;
+    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    let filasReporte = [];
+
+    const soles = (n) => `S/ ${Number(n || 0).toFixed(2)}`;
+
+    function parseGradoSec(raw) {
+      const s = String(raw || '').toUpperCase();
+      return {
+        grado: (s.match(/[1-6]/) || [''])[0],
+        seccion: (s.replace(/^\s*[1-6]?\s*[°º.-]?\s*/, '').match(/[A-D]/) || [''])[0]
+      };
+    }
+
+    async function cargarReporte() {
+      const [{ data: padres }, { data: ests }, { data: asists }, { data: movs }] = await Promise.all([
+        supabase.from('apafa_padres').select('id, dni, apellidos_nombres'),
+        supabase.from('apafa_estudiantes').select('padre_id, grado_seccion'),
+        supabase.from('apafa_asistencias').select('padre_id, estado, hora_entrada'),
+        supabase.from('apafa_movimientos_caja').select('padre_id, tipo, monto')
+      ]);
+
+      const estByPadre = new Map();
+      (ests || []).forEach((e) => {
+        const arr = estByPadre.get(e.padre_id) || [];
+        arr.push(e.grado_seccion || '');
+        estByPadre.set(e.padre_id, arr);
+      });
+
+      const asistByPadre = new Map();
+      (asists || []).forEach((a) => {
+        const cur = asistByPadre.get(a.padre_id) || { asist: 0, tard: 0 };
+        const st = String(a.estado || '').toLowerCase();
+        if (st === 'presente' || a.hora_entrada) cur.asist += 1;
+        if (st === 'tardanza') cur.tard += 1;
+        asistByPadre.set(a.padre_id, cur);
+      });
+
+      const pagosByPadre = new Map();
+      (movs || []).filter((m) => m.padre_id).forEach((m) => {
+        const cur = pagosByPadre.get(m.padre_id) || { pagado: 0, saldo: 0 };
+        if (String(m.tipo).toLowerCase() === 'ingreso') cur.pagado += Number(m.monto || 0);
+        pagosByPadre.set(m.padre_id, cur);
+      });
+
+      filasReporte = (padres || []).map((p) => {
+        const aulas = estByPadre.get(p.id) || [];
+        const parsed = parseGradoSec(aulas[0]);
+        const as = asistByPadre.get(p.id) || { asist: 0, tard: 0 };
+        const pg = pagosByPadre.get(p.id) || { pagado: 0, saldo: 0 };
+        return {
+          dni: p.dni || '',
+          padre: p.apellidos_nombres || '',
+          aulas: aulas.join(', ') || '—',
+          grado: parsed.grado,
+          seccion: parsed.seccion,
+          asist: as.asist,
+          tard: as.tard,
+          pagado: pg.pagado,
+          saldo: pg.saldo
+        };
+      });
+
+      pintarReporte();
+    }
+
+    function filtrarReporte() {
+      const q = document.getElementById('repBuscar').value.trim().toLowerCase();
+      const g = document.getElementById('repGrado').value;
+      const s = document.getElementById('repSeccion').value;
+      return filasReporte.filter((r) =>
+        (!q || r.dni.toLowerCase().includes(q) || r.padre.toLowerCase().includes(q)) &&
+        (g === 'TODOS' || r.grado === g) &&
+        (s === 'TODAS' || r.seccion === s)
+      );
+    }
+
+    function pintarReporte() {
+      const rows = filtrarReporte();
+      document.getElementById('repResumen').textContent = `${rows.length} padre(s) en reporte`;
+      document.getElementById('tablaReporte').innerHTML = rows.map((r) => `
+        <tr>
+          <td class="py-2 px-3 font-mono">${r.dni}</td>
+          <td class="py-2 px-3 font-medium">${r.padre}</td>
+          <td class="py-2 px-3">${r.aulas}</td>
+          <td class="py-2 px-3 text-center">${r.asist}</td>
+          <td class="py-2 px-3 text-center">${r.tard}</td>
+          <td class="py-2 px-3 text-right">${soles(r.pagado)}</td>
+          <td class="py-2 px-3 text-right font-bold text-[#b80000]">${soles(r.saldo)}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      const rows = filtrarReporte();
+      const csv = [
+        ['DNI', 'Apoderado', 'Grado/Seccion', 'Asistencias', 'Tardanzas', 'Pagado', 'Saldo'].join(','),
+        ...rows.map((r) => [r.dni, `"${r.padre}"`, `"${r.aulas}"`, r.asist, r.tard, r.pagado, r.saldo].join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'reporte_apafa_padres.csv';
+      a.click();
+    });
+
+    async function cargarVotaciones() {
+      const { data: eventos } = await supabase.from('apafa_eventos').select('id, titulo, fecha').order('fecha', { ascending: false });
+      document.getElementById('selEvento').innerHTML = (eventos || [])
+        .map((e) => `<option value="${e.id}">${e.titulo} (${e.fecha})</option>`).join('');
+
+      const { data: vots } = await supabase.from('apafa_votaciones').select('id, titulo, estado, evento_id').order('creado_en', { ascending: false });
+      const selV = document.getElementById('selVotacion');
+      selV.innerHTML = (vots || [])
+        .map((v) => `<option value="${v.id}" data-evento="${v.evento_id}">${v.titulo} [${v.estado}]</option>`).join('');
+      await refrescarConteoVotos();
+    }
+
+    async function refrescarConteoVotos() {
+      const selV = document.getElementById('selVotacion');
+      const votId = selV.value;
+      const eventoId = selV.selectedOptions[0]?.dataset?.evento;
+      if (!votId || !eventoId) return;
+
+      const [{ data: habilitados }, { data: votos }] = await Promise.all([
+        supabase.from('apafa_asistencias').select('padre_id').eq('evento_id', eventoId).not('hora_entrada', 'is', null),
+        supabase.from('apafa_votos').select('opcion').eq('votacion_id', votId)
+      ]);
+
+      const totalHabilitados = new Set((habilitados || []).map((x) => x.padre_id)).size;
+      const counts = { 'A favor': 0, 'En contra': 0, 'Abstención': 0 };
+      (votos || []).forEach((v) => { counts[v.opcion] = (counts[v.opcion] || 0) + 1; });
+      const totalEmitidos = (votos || []).length;
+
+      document.getElementById('resumenVotos').innerHTML = `
+        <div class="rounded-xl bg-slate-100 p-3"><strong>Habilitados (ingreso):</strong> ${totalHabilitados}</div>
+        <div class="rounded-xl bg-emerald-50 p-3"><strong>A favor:</strong> ${counts['A favor']}</div>
+        <div class="rounded-xl bg-red-50 p-3"><strong>En contra:</strong> ${counts['En contra']}</div>
+        <div class="rounded-xl bg-amber-50 p-3"><strong>Total votos:</strong> ${totalEmitidos} / ${totalHabilitados}</div>
+      `;
+    }
+
+    document.getElementById('btnCrearVotacion').addEventListener('click', async () => {
+      const evento_id = document.getElementById('selEvento').value;
+      const titulo = document.getElementById('inputTituloVotacion').value.trim();
+      if (!evento_id || !titulo) return;
+      const { error } = await supabase.from('apafa_votaciones').insert({ evento_id, titulo, estado: 'abierta' });
+      document.getElementById('votoMsg').textContent = error ? error.message : 'Votación abierta.';
+      await cargarVotaciones();
+    });
+
+    document.getElementById('btnEmitirVoto').addEventListener('click', async () => {
+      const p_votacion_id = document.getElementById('selVotacion').value;
+      const p_dni = document.getElementById('votoDni').value.trim();
+      const p_opcion = document.getElementById('votoOpcion').value;
+      const { data, error } = await supabase.rpc('emitir_voto_asistente', { p_votacion_id, p_dni, p_opcion });
+      document.getElementById('votoMsg').textContent = error ? error.message : (data.error || data.mensaje);
+      await refrescarConteoVotos();
+    });
+
+    ['repBuscar', 'repGrado', 'repSeccion'].forEach((id) =>
+      document.getElementById(id).addEventListener('input', pintarReporte)
+    );
+    document.getElementById('selVotacion').addEventListener('change', refrescarConteoVotos);
+
+    await Promise.all([cargarReporte(), cargarVotaciones()]);
+  </script>
+</body>
+</html>
