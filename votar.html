@@ -99,14 +99,14 @@
         <option value="">No hay votación abierta en este momento</option>
       </select>
       <p id="subEstado" class="text-xs sm:text-sm text-slate-600">
-        Solo votan los padres que marcaron su ingreso a la reunión.
+        Solo votan los padres que marcaron su ingreso a la reunión (1 padre = 1 voto).
       </p>
     </section>
 
-    <!-- Identificación: DNI o Escáner QR -->
+    <!-- Identificación: DNI + PIN del fotocheck o Escáner QR -->
     <section class="mercedes-card p-4 sm:p-5 space-y-3">
-      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-        <div class="flex-1">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-6">
           <label for="inputDni" class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
             1. Escribe tu DNI (8 números)
           </label>
@@ -116,16 +116,30 @@
             inputmode="numeric"
             maxlength="8"
             placeholder="Ej. 70110104"
-            class="w-full rounded-2xl border-2 border-red-300 px-4 py-3 text-2xl sm:text-3xl font-black text-center tracking-[0.2em] bg-white focus:outline-none focus:border-[#b80000]"
+            class="w-full rounded-2xl border-2 border-red-300 px-4 py-3 text-2xl font-black text-center tracking-[0.15em] bg-white focus:outline-none focus:border-[#b80000]"
+          />
+        </div>
+
+        <div class="sm:col-span-3">
+          <label for="inputPin" class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+            PIN (reverso)
+          </label>
+          <input
+            id="inputPin"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="4 dígitos"
+            class="w-full rounded-2xl border-2 border-yellow-400 px-3 py-3 text-2xl font-black text-center tracking-[0.2em] bg-amber-50 focus:outline-none focus:border-[#b80000]"
           />
         </div>
 
         <button
           id="btnEscanearQr"
           type="button"
-          class="sm:self-end bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-sm sm:text-base px-5 py-4 rounded-2xl shadow cursor-pointer"
+          class="sm:col-span-3 bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-sm px-4 py-3.5 rounded-2xl shadow cursor-pointer"
         >
-          📷 Escanear Carnet QR
+          📷 Escanear QR
         </button>
       </div>
 
@@ -189,9 +203,18 @@
           <span class="w-3 h-3 rounded-full bg-red-600 dot-vivo inline-block"></span>
           Resultados en Tiempo Real
         </h2>
-        <span id="liveTotales" class="text-xs sm:text-sm font-black bg-amber-100 text-[#7a0000] px-3 py-1 rounded-full border border-yellow-400">
-          0 / 0 votos
-        </span>
+        <div class="flex items-center gap-2">
+          <span id="liveTotales" class="text-xs sm:text-sm font-black bg-amber-100 text-[#7a0000] px-3 py-1 rounded-full border border-yellow-400">
+            0 / 0 votos
+          </span>
+          <button
+            id="btnRefrescarLive"
+            type="button"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full border border-slate-300 cursor-pointer"
+          >
+            Actualizar
+          </button>
+        </div>
       </div>
 
       <div class="space-y-3">
@@ -270,6 +293,7 @@
 
     const selVotacion = document.getElementById('selVotacion');
     const inputDni = document.getElementById('inputDni');
+    const inputPin = document.getElementById('inputPin');
     const boxMensaje = document.getElementById('boxMensaje');
     const overlayExito = document.getElementById('overlayExito');
     const textoExitoOpcion = document.getElementById('textoExitoOpcion');
@@ -288,10 +312,15 @@
     }
 
     function mostrarMensaje(texto, esError = true) {
-      boxMensaje.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'border-red-300', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-300', 'border-2');
+      boxMensaje.classList.remove(
+        'hidden', 'bg-red-100', 'text-red-800', 'border-red-300',
+        'bg-emerald-100', 'text-emerald-800', 'border-emerald-300', 'border-2'
+      );
       boxMensaje.classList.add(
         'border-2',
-        ...(esError ? ['bg-red-100', 'text-red-800', 'border-red-300'] : ['bg-emerald-100', 'text-emerald-800', 'border-emerald-300'])
+        ...(esError
+          ? ['bg-red-100', 'text-red-800', 'border-red-300']
+          : ['bg-emerald-100', 'text-emerald-800', 'border-emerald-300'])
       );
       boxMensaje.textContent = texto;
       if (esError) hablar(texto);
@@ -350,11 +379,25 @@
       timerLive = setInterval(actualizarMarcadorVivo, 3000);
     }
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (timerLive) {
+          clearInterval(timerLive);
+          timerLive = null;
+        }
+      } else if (selVotacion.value) {
+        actualizarMarcadorVivo();
+        iniciarTiempoReal();
+      }
+    });
+
+    document.getElementById('btnRefrescarLive').addEventListener('click', actualizarMarcadorVivo);
     selVotacion.addEventListener('change', actualizarMarcadorVivo);
 
     async function emitirVoto(opcion) {
       const p_votacion_id = selVotacion.value;
       const p_dni = inputDni.value.replace(/\D/g, '').slice(0, 8);
+      const p_pin = inputPin.value.replace(/\D/g, '').slice(0, 4);
 
       if (!p_votacion_id) {
         mostrarMensaje('No hay una votación abierta.');
@@ -370,7 +413,8 @@
       const { data, error } = await supabase.rpc('emitir_voto_asistente', {
         p_votacion_id,
         p_dni,
-        p_opcion: opcion
+        p_opcion: opcion,
+        p_pin: p_pin || null
       });
 
       if (error) {
@@ -389,6 +433,7 @@
       hablar(`Gracias. Su voto ${opcion} fue registrado correctamente.`);
 
       inputDni.value = '';
+      inputPin.value = '';
       setTimeout(() => {
         overlayExito.classList.add('hidden');
       }, 2600);
@@ -419,8 +464,9 @@
             const match = String(texto || '').match(/\d{8}/);
             if (match) {
               inputDni.value = match[0];
-              hablar('Carnet leído. Ahora toque un botón de color para votar.');
-              mostrarMensaje('Carnet leído. Ahora toca SÍ, NO o PASO.', false);
+              hablar('Carnet leído. Ahora ingrese su PIN de 4 dígitos si aplica y toque un botón de color para votar.');
+              mostrarMensaje('Carnet leído. Ingresa el PIN del reverso y toca SÍ, NO o PASO.', false);
+              inputPin.focus();
               await cerrarCamara();
             }
           }
