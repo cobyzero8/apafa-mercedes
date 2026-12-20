@@ -22,7 +22,7 @@
     .grid-3x4 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 68mm);
+      grid-template-rows: repeat(4, 64mm);
       gap: 2.5mm;
     }
     .carnet {
@@ -34,23 +34,30 @@
       flex-direction: column;
       justify-content: space-between;
       box-sizing: border-box;
-      position: relative;
+      height: 64mm;
     }
     .carnet-vacio {
       border: 1px dashed #e2e8f0;
       border-radius: 3mm;
       background: transparent;
+      height: 64mm;
+    }
+    .sellos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
     }
     .sello-box {
       border: 1px solid #cbd5e1;
-      border-radius: 1.2mm;
-      height: 11.5mm;
+      border-radius: 2px;
+      height: 7.5mm;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      font-size: 6.5px;
+      font-size: 6px;
       color: #64748b;
       padding-bottom: 1px;
+      background: #fff;
     }
     @media print {
       .no-print, header {
@@ -94,13 +101,12 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
-    <!-- Controles y filtros -->
     <section class="mercedes-card p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="font-extrabold text-[#b80000] text-lg">Impresión Doble Cara (Frente + Reverso Espejo)</h2>
           <p class="text-xs text-slate-600">
-            12 carnets por hoja A4. El reverso incluye el <strong>PIN de 4 dígitos</strong> (<code class="font-mono">pin_voto</code>) para votación y los casilleros de sellos alineados en espejo horizontal.
+            12 carnets por hoja A4. Reverso compacto con datos legibles, PIN de 4 dígitos (<code class="font-mono">pin_voto</code>) y sellos discretos.
           </p>
         </div>
         <button
@@ -147,7 +153,6 @@
       </div>
     </section>
 
-    <!-- Contenedor de hojas A4 -->
     <section id="contenedorHojas" class="space-y-6"></section>
   </main>
 
@@ -163,7 +168,7 @@
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
     document.getElementById('btnImprimir').addEventListener('click', () => window.print());
 
-    let padrón = [];
+    let padron = [];
 
     function parseGradoSec(raw) {
       const s = String(raw || '').toUpperCase();
@@ -197,17 +202,16 @@
         hijosByPadre.set(e.padre_id, arr);
       });
 
-      padrón = (padres || []).map((p) => {
+      padron = (padres || []).map((p) => {
         const hijos = hijosByPadre.get(p.id) || [];
         const aulas = [...new Set(hijos.map((h) => h.grado_seccion).filter(Boolean))];
-        const parsedAulas = aulas.map(parseGradoSec);
         return {
           id: p.id,
           dni: p.dni || '',
           nombre: p.apellidos_nombres || '',
           pin_voto: p.pin_voto || '',
           aulas,
-          parsedAulas
+          parsedAulas: aulas.map(parseGradoSec)
         };
       });
 
@@ -219,7 +223,7 @@
       const g = document.getElementById('filtroGrado').value;
       const s = document.getElementById('filtroSeccion').value;
 
-      return padrón.filter((p) => {
+      return padron.filter((p) => {
         const matchQ = !q || p.dni.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q);
         const matchGS =
           (g === 'TODOS' && s === 'TODAS') ||
@@ -233,34 +237,34 @@
       const aulasTxt = p.aulas.length ? p.aulas.join(' · ') : 'Primaria';
       return `
         <div class="carnet">
-          <div style="background: linear-gradient(135deg, #b80000 0%, #8a0000 100%);" class="text-white px-2 py-1.5 flex items-center justify-between gap-1">
-            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-6 h-7 object-contain bg-white rounded p-0.5 shrink-0" onerror="this.style.display='none'" />
+          <div style="background: linear-gradient(135deg, #b80000 0%, #8a0000 100%);" class="text-white px-2 py-1 flex items-center justify-between gap-1">
+            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-5 h-6 object-contain bg-white rounded p-0.5 shrink-0" onerror="this.style.display='none'" />
             <div class="text-center flex-1 leading-tight">
-              <div class="text-[7px] font-black uppercase tracking-wide text-yellow-300">I.E. Nuestra Sra. de las Mercedes</div>
-              <div class="text-[8px] font-extrabold uppercase">Carnet APAFA · Primaria</div>
+              <div class="text-[6.5px] font-black uppercase text-yellow-300">I.E. Nuestra Sra. de las Mercedes</div>
+              <div class="text-[7.5px] font-extrabold uppercase">Carnet APAFA · Primaria</div>
             </div>
-            <span class="text-[6.5px] font-bold bg-yellow-400 text-[#7a0000] px-1 py-0.5 rounded">2026</span>
+            <span class="text-[6px] font-bold bg-yellow-400 text-[#7a0000] px-1 py-0.5 rounded">2026</span>
           </div>
 
           <div class="flex-1 px-2 py-1.5 flex items-center gap-2">
-            <div id="qr-${p.id}" class="w-[22mm] h-[22mm] shrink-0 flex items-center justify-center border border-slate-300 rounded p-0.5 bg-white"></div>
+            <div id="qr-${p.id}" class="w-[21mm] h-[21mm] shrink-0 flex items-center justify-center border border-slate-300 rounded p-0.5 bg-white"></div>
             <div class="min-w-0 flex-1 space-y-1">
               <div>
-                <div class="text-[6.5px] font-bold uppercase text-slate-500">Apoderado(a)</div>
+                <div class="text-[6px] font-bold uppercase text-slate-500">Apoderado(a)</div>
                 <div class="text-[8.5px] font-black text-slate-900 leading-tight break-words">${p.nombre}</div>
               </div>
               <div>
-                <div class="text-[6.5px] font-bold uppercase text-slate-500">DNI</div>
+                <div class="text-[6px] font-bold uppercase text-slate-500">DNI</div>
                 <div class="text-[10px] font-black font-mono text-[#b80000] leading-none">${p.dni}</div>
               </div>
               <div>
-                <div class="text-[6.5px] font-bold uppercase text-slate-500">Grado / Sección</div>
+                <div class="text-[6px] font-bold uppercase text-slate-500">Grado / Sección</div>
                 <div class="text-[7.5px] font-bold text-slate-800 leading-tight">${aulasTxt}</div>
               </div>
             </div>
           </div>
 
-          <div class="bg-amber-50 border-t border-yellow-400 px-2 py-1 text-center text-[6.5px] font-bold text-[#7a0000]">
+          <div class="bg-amber-50 border-t border-yellow-400 px-2 py-0.5 text-center text-[6px] font-bold text-[#7a0000]">
             Presentar en cada Asamblea · Huanta
           </div>
         </div>
@@ -269,27 +273,28 @@
 
     function htmlReverso(p) {
       if (!p) return `<div class="carnet-vacio"></div>`;
-      const casilleros = Array.from({ length: 8 }, (_, i) => `<div class="sello-box">Asamb. ${i + 1}</div>`).join('');
+      const casilleros = Array.from({ length: 8 }, (_, i) => `<div class="sello-box">A${i + 1}</div>`).join('');
       return `
         <div class="carnet">
-          <div class="bg-[#7a0000] text-yellow-200 px-2 py-1 text-center">
-            <div class="text-[7.5px] font-black uppercase">Control de Asistencia / Sellos</div>
-            <div class="text-[6.5px] font-mono text-white truncate">${p.dni} · ${p.nombre}</div>
+          <div class="bg-[#7a0000] text-white px-2.5 py-1.5 leading-tight">
+            <div class="text-[7px] font-black uppercase tracking-wide text-yellow-300">Control de Asistencia y Sellos</div>
+            <div class="text-[8px] font-bold truncate">${p.nombre}</div>
+            <div class="text-[7px] font-mono text-yellow-100">DNI: ${p.dni}</div>
           </div>
 
-          <div class="flex-1 px-2 py-1.5 flex flex-col justify-between">
-            <div class="grid grid-cols-4 gap-1">
+          <div class="flex-1 px-2.5 py-2 flex flex-col justify-between">
+            <div class="sellos-grid">
               ${casilleros}
             </div>
 
-            <div class="border-t border-dashed border-slate-400 mt-1.5 pt-1 flex items-center justify-between gap-1 bg-red-50 rounded px-2 py-1">
+            <div class="border border-yellow-400 bg-red-50 rounded px-2.5 py-1 flex items-center justify-between">
               <span class="text-[7px] font-extrabold uppercase text-slate-700">PIN Votación:</span>
-              <span class="text-[12px] font-mono font-black tracking-widest text-[#b80000]">${p.pin_voto || '----'}</span>
+              <span class="text-[12px] font-mono font-black tracking-[0.2em] text-[#b80000]">${p.pin_voto || '----'}</span>
             </div>
           </div>
 
           <div class="bg-slate-100 border-t border-slate-300 px-2 py-0.5 text-center text-[6px] text-slate-600">
-            Voto personal (1 padre = 1 voto). Conserve su PIN en reserva.
+            1 padre = 1 voto · Conserve su PIN en reserva
           </div>
         </div>
       `;
@@ -307,7 +312,7 @@
         return;
       }
 
-      const tamHoja = 12; // 3 columnas x 4 filas
+      const tamHoja = 12;
       const hojasHtml = [];
       const qrsPendientes = [];
 
@@ -329,7 +334,6 @@
         }
 
         if (cara === 'AMBAS' || cara === 'REVERSO') {
-          // Espejo horizontal por fila de 3 columnas para impresión doble cara
           const bloqueEspejo = [];
           for (let f = 0; f < 4; f++) {
             const fila = bloque.slice(f * 3, f * 3 + 3);
@@ -352,8 +356,8 @@
         if (!el) return;
         new QRCode(el, {
           text: `MERCEDES-${p.dni}`,
-          width: 78,
-          height: 78,
+          width: 74,
+          height: 74,
           correctLevel: QRCode.CorrectLevel.M
         });
       });
