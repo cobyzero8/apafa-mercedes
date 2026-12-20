@@ -36,6 +36,12 @@
       justify-content: space-between;
       box-sizing: border-box;
     }
+    .carnet-vacio {
+      border: 1px dashed #cbd5e1;
+      border-radius: 3mm;
+      height: 66mm;
+      background: transparent;
+    }
     .carnet-header {
       background: linear-gradient(90deg, #b80000 0%, #8e0000 100%);
       color: #ffffff;
@@ -118,7 +124,7 @@
         <div>
           <h2 class="font-extrabold text-[#b80000] text-lg">Modelo Oficial de Carnets QR (Frente + Reverso)</h2>
           <p class="text-xs text-slate-600">
-            Conserva el diseño original con código <code class="font-mono">SEG-...</code> y agrega el <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>) en el reverso.
+            Conserva el diseño original con código <code class="font-mono">SEG-...</code>, <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>) en el reverso y selección de cara para imprimir.
           </p>
         </div>
         <button
@@ -131,7 +137,7 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <input id="filtroBuscar" type="text" placeholder="DNI, estudiante o apoderado" class="rounded-xl border px-3 py-2 text-sm bg-white" />
         <select id="filtroGrado" class="rounded-xl border px-3 py-2 text-sm bg-white">
           <option value="TODOS">Todos los grados</option>
@@ -142,6 +148,11 @@
           <option value="TODAS">Todas las secciones</option>
           <option value="A">Sección A</option><option value="B">Sección B</option>
           <option value="C">Sección C</option><option value="D">Sección D</option>
+        </select>
+        <select id="filtroCara" class="rounded-xl border px-3 py-2 text-sm bg-white font-semibold">
+          <option value="AMBAS">Frente + Reverso (espejo)</option>
+          <option value="FRENTE">Solo Frente (QR)</option>
+          <option value="REVERSO">Solo Reverso (Texto + PIN)</option>
         </select>
         <div id="resumenCarnets" class="rounded-xl bg-amber-50 border border-yellow-300 px-3 py-2 text-xs font-bold flex items-center justify-center">
           0 carnets
@@ -215,7 +226,8 @@
       });
     }
 
-    function htmlFrente(r) {
+    function htmlFrente(r, qrKey) {
+      if (!r) return `<div class="carnet-vacio"></div>`;
       return `
         <div class="carnet-card">
           <div class="marca-agua">APAFA MERCEDES</div>
@@ -233,7 +245,7 @@
           <div class="flex-1 flex flex-col items-center justify-center px-4 py-1 text-center relative z-10">
             <div class="text-[11px] font-black uppercase text-slate-900 leading-tight">${r.estudiante}</div>
             <div class="text-[8px] font-extrabold uppercase text-[#b80000] mb-1">GRADO Y SECCIÓN: ${r.gradoSeccion}</div>
-            <div id="qr-${r.id}" class="p-1 border-2 border-[#b80000] rounded bg-white"></div>
+            <div id="qr-${qrKey}" class="p-1 border-2 border-[#b80000] rounded bg-white"></div>
           </div>
 
           <div class="px-3 py-1.5 border-t border-yellow-300 bg-amber-50/70 flex items-center justify-between gap-2 text-[7px] relative z-10">
@@ -248,6 +260,7 @@
     }
 
     function htmlReverso(r) {
+      if (!r) return `<div class="carnet-vacio"></div>`;
       return `
         <div class="carnet-card">
           <div class="carnet-header justify-center">
@@ -281,6 +294,7 @@
 
     function renderizar() {
       const lista = obtenerFiltrados();
+      const cara = document.getElementById('filtroCara').value;
       const cont = document.getElementById('contenedorHojas');
       document.getElementById('resumenCarnets').textContent = `${lista.length} carnet(s)`;
 
@@ -290,22 +304,56 @@
       }
 
       const hojas = [];
+      const qrsPendientes = [];
+
       for (let i = 0; i < lista.length; i += 3) {
         const fila = lista.slice(i, i + 3);
-        const pares = fila.map((r) => `${htmlFrente(r)}${htmlReverso(r)}`).join('');
-        hojas.push(`
-          <div class="hoja-a4 p-2 shadow-md">
-            <div class="grid-carnets">${pares}</div>
-          </div>
-        `);
+        while (fila.length < 3) fila.push(null);
+        const filaEspejo = [...fila].reverse();
+
+        if (cara === 'AMBAS') {
+          const frenteHtml = fila.map((r, idx) => {
+            if (!r) return htmlFrente(null, `f-${i}-${idx}`);
+            const qrKey = `f-${r.id}-${i}-${idx}`;
+            qrsPendientes.push({ dni: r.dni, qrKey });
+            return htmlFrente(r, qrKey);
+          }).join('');
+          const reversoHtml = filaEspejo.map((r) => htmlReverso(r)).join('');
+          hojas.push(`
+            <div class="hoja-a4 p-2 shadow-md space-y-3">
+              <div class="grid-carnets">${frenteHtml}</div>
+              <div class="grid-carnets">${reversoHtml}</div>
+            </div>
+          `);
+        } else if (cara === 'FRENTE') {
+          const frenteHtml = fila.map((r, idx) => {
+            if (!r) return htmlFrente(null, `solo-f-${i}-${idx}`);
+            const qrKey = `solo-f-${r.id}-${i}-${idx}`;
+            qrsPendientes.push({ dni: r.dni, qrKey });
+            return htmlFrente(r, qrKey);
+          }).join('');
+          hojas.push(`
+            <div class="hoja-a4 p-2 shadow-md">
+              <div class="grid-carnets">${frenteHtml}</div>
+            </div>
+          `);
+        } else {
+          const reversoHtml = filaEspejo.map((r) => htmlReverso(r)).join('');
+          hojas.push(`
+            <div class="hoja-a4 p-2 shadow-md">
+              <div class="grid-carnets">${reversoHtml}</div>
+            </div>
+          `);
+        }
       }
+
       cont.innerHTML = hojas.join('');
 
-      lista.forEach((r) => {
-        const el = document.getElementById(`qr-${r.id}`);
+      qrsPendientes.forEach(({ dni, qrKey }) => {
+        const el = document.getElementById(`qr-${qrKey}`);
         if (!el) return;
         new QRCode(el, {
-          text: `MERCEDES-${r.dni}`,
+          text: `MERCEDES-${dni}`,
           width: 68,
           height: 68,
           correctLevel: QRCode.CorrectLevel.M
@@ -313,7 +361,7 @@
       });
     }
 
-    ['filtroBuscar', 'filtroGrado', 'filtroSeccion'].forEach((id) =>
+    ['filtroBuscar', 'filtroGrado', 'filtroSeccion', 'filtroCara'].forEach((id) =>
       document.getElementById(id).addEventListener('input', renderizar)
     );
 
