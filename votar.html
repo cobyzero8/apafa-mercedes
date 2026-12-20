@@ -62,14 +62,20 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           id="btnMostrarQr"
           type="button"
           class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow cursor-pointer"
         >
-          Ver QR
+          Ver QR Gigante
         </button>
+        <a
+          href="./panel.html"
+          class="bg-white/95 hover:bg-white text-[#7a0000] font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl shadow transition"
+        >
+          Panel
+        </a>
         <a
           href="./index.html"
           class="bg-black/25 hover:bg-black/40 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl border border-yellow-300/60"
@@ -90,7 +96,7 @@
         id="selVotacion"
         class="w-full max-w-xl mx-auto rounded-xl border-2 border-red-200 px-3 py-2.5 text-base sm:text-lg font-extrabold text-center bg-white text-slate-900"
       >
-        <option value="">Cargando votación...</option>
+        <option value="">No hay votación abierta en este momento</option>
       </select>
       <p id="subEstado" class="text-xs sm:text-sm text-slate-600">
         Solo votan los padres que marcaron su ingreso a la reunión.
@@ -176,7 +182,7 @@
 
     <div id="boxMensaje" class="hidden anim-pop rounded-2xl p-4 text-center font-extrabold text-base"></div>
 
-    <!-- MARCADOR EN TIEMPO REAL (visible en el celular de padres y comité) -->
+    <!-- MARCADOR EN TIEMPO REAL -->
     <section class="mercedes-card p-5 space-y-4 border-2 border-emerald-400">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-extrabold text-slate-900 text-base sm:text-lg flex items-center gap-2">
@@ -189,7 +195,6 @@
       </div>
 
       <div class="space-y-3">
-        <!-- A favor -->
         <div>
           <div class="flex justify-between text-sm font-extrabold text-emerald-800 mb-1">
             <span>✅ SÍ (A favor)</span>
@@ -200,7 +205,6 @@
           </div>
         </div>
 
-        <!-- En contra -->
         <div>
           <div class="flex justify-between text-sm font-extrabold text-red-800 mb-1">
             <span>❌ NO (En contra)</span>
@@ -211,7 +215,6 @@
           </div>
         </div>
 
-        <!-- Abstención -->
         <div>
           <div class="flex justify-between text-sm font-extrabold text-amber-800 mb-1">
             <span>✋ Paso (Abstención)</span>
@@ -395,7 +398,6 @@
       btn.addEventListener('click', () => emitirVoto(btn.dataset.opcion));
     });
 
-    // Escáner QR de carnet personal
     const wrapLectorQr = document.getElementById('wrapLectorQr');
     async function cerrarCamara() {
       if (qrScanner) {
@@ -431,7 +433,6 @@
 
     document.getElementById('btnCerrarQr').addEventListener('click', cerrarCamara);
 
-    // Modal QR Gigante
     const modalQr = document.getElementById('modalQrGigante');
     document.getElementById('btnMostrarQr').addEventListener('click', () => {
       const url = `${window.location.origin}${window.location.pathname}`;
