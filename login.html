@@ -6,6 +6,11 @@
   <title>Iniciar Sesión - APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <style>
+    .login-titulo-sombra {
+      text-shadow: 0 2px 8px rgba(122, 0, 0, 0.85);
+    }
+  </style>
 </head>
 <body class="mercedes-bg min-h-screen flex items-center justify-center p-4 text-slate-800">
   <main class="w-full max-w-md space-y-5">
@@ -16,10 +21,10 @@
         class="w-20 h-24 object-contain mx-auto bg-white rounded-xl p-1 border-2 border-yellow-300 shadow-lg"
         onerror="this.style.display='none'"
       />
-      <h1 class="font-extrabold text-white text-xl uppercase tracking-wide drop-shadow">
+      <h1 class="font-extrabold text-white text-xl uppercase tracking-wide login-titulo-sombra">
         APAFA · Primaria
       </h1>
-      <p class="text-yellow-200 text-xs sm:text-sm font-semibold">
+      <p class="text-yellow-200 text-xs sm:text-sm font-semibold login-titulo-sombra">
         I.E. Nuestra Señora de las Mercedes — Huanta
       </p>
     </div>
@@ -136,7 +141,6 @@
     const formAdmin = document.getElementById('formAdmin');
     const msgEstado = document.getElementById('msgEstado');
 
-    // Si ya hay sesión activa (operador o Admin), redirigir al panel
     try {
       const rawOp = sessionStorage.getItem('apafa_operador');
       if (rawOp) {
@@ -180,7 +184,6 @@
     tabJunta.addEventListener('click', () => activarPestana(true));
     tabAdmin.addEventListener('click', () => activarPestana(false));
 
-    // Login de los 6 cargos (Usuario + PIN vía RPC)
     formJunta.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btnEntrarJunta');
@@ -221,7 +224,6 @@
       }
     });
 
-    // Login del Admin (Supabase Auth)
     formAdmin.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btnEntrarAdmin');
