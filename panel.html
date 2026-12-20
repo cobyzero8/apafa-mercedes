@@ -57,7 +57,7 @@
       </span>
     </section>
 
-    <!-- Módulos principales (01 - 06) -->
+    <!-- Módulos principales (01 - 07) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <a
         href="./padron.html"
@@ -146,6 +146,40 @@
           Reportes por padre/grado/sección y votación de asistentes
         </p>
       </a>
+
+      <!-- Tarjeta 07: Votación en Vivo (QR / Link para padres) -->
+      <div
+        id="cardVotacionVivo"
+        class="hidden mercedes-card p-5 border-2 border-emerald-400 flex flex-col justify-between gap-3"
+      >
+        <a href="./votar.html" target="_blank" class="block">
+          <div class="flex items-center justify-between text-xs font-black text-emerald-700">
+            <span>07</span>
+            <span>Abrir &rarr;</span>
+          </div>
+          <h2 class="font-extrabold text-slate-900 text-base mt-2">Votación en Vivo</h2>
+          <p class="text-xs text-slate-600 mt-1">
+            Pantalla animada (SÍ / NO / Paso) + QR gigante para padres
+          </p>
+        </a>
+
+        <div class="flex gap-2 pt-2 border-t border-slate-200">
+          <button
+            id="btnCopiarLinkVoto"
+            type="button"
+            class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl cursor-pointer"
+          >
+            Copiar enlace
+          </button>
+          <a
+            href="./votar.html"
+            target="_blank"
+            class="bg-yellow-300 hover:bg-yellow-400 text-[#7a0000] text-xs font-extrabold py-2 px-3 rounded-xl text-center"
+          >
+            Ver QR
+          </a>
+        </div>
+      </div>
     </section>
 
     <!-- Gestión de usuarios de la Junta (solo admin / fiscalizador) -->
@@ -253,6 +287,20 @@
     if (rolesConTarjeta06.includes(rolActual)) {
       document.getElementById('cardReportesVotacion')?.classList.remove('hidden');
     }
+
+    if (['admin', 'fiscalizador', 'directiva'].includes(rolActual)) {
+      document.getElementById('cardVotacionVivo')?.classList.remove('hidden');
+    }
+
+    document.getElementById('btnCopiarLinkVoto')?.addEventListener('click', async () => {
+      const urlVoto = `${window.location.origin}${window.location.pathname.replace(/panel\.html$/, '')}votar.html`;
+      try {
+        await navigator.clipboard.writeText(urlVoto);
+        alert('Enlace copiado:\n' + urlVoto);
+      } catch {
+        prompt('Copia este enlace para enviarlo por WhatsApp:', urlVoto);
+      }
+    });
 
     if (esAdminOFiscal) {
       document.getElementById('secUsuariosJunta')?.classList.remove('hidden');
