@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carnets QR (3×4 A4) · APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <title>Carnets QR Primaria · APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -19,45 +19,57 @@
       page-break-after: always;
       box-sizing: border-box;
     }
-    .grid-3x4 {
+    .grid-carnets {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 64mm);
-      gap: 2.5mm;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4mm;
     }
-    .carnet {
-      border: 1.4px solid #b80000;
+    .carnet-card {
+      border: 1.5px solid #d4af37;
       border-radius: 3mm;
       overflow: hidden;
       background: #ffffff;
+      position: relative;
+      height: 66mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       box-sizing: border-box;
-      height: 64mm;
     }
-    .carnet-vacio {
-      border: 1px dashed #e2e8f0;
-      border-radius: 3mm;
-      background: transparent;
-      height: 64mm;
-    }
-    .sellos-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 3px;
-    }
-    .sello-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 2px;
-      height: 7.5mm;
+    .carnet-header {
+      background: linear-gradient(90deg, #b80000 0%, #8e0000 100%);
+      color: #ffffff;
+      padding: 2mm 3mm;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+    .marca-agua {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
       justify-content: center;
-      font-size: 6px;
-      color: #64748b;
-      padding-bottom: 1px;
-      background: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      color: rgba(184, 0, 0, 0.06);
+      letter-spacing: 3px;
+      transform: rotate(-18deg);
+      pointer-events: none;
+      user-select: none;
+    }
+    .texto-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #b80000;
+      position: absolute;
+      right: 1.5mm;
+      top: 50%;
+      transform: translateY(-50%);
     }
     @media print {
       .no-print, header {
@@ -86,7 +98,7 @@
   <header class="mercedes-header text-white px-4 py-3.5 no-print">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="font-extrabold text-sm sm:text-lg uppercase">Carnets QR · Formato 3×4 (A4)</h1>
+        <h1 class="font-extrabold text-sm sm:text-lg uppercase">Carnets QR Primaria · APAFA</h1>
         <p id="infoUsuario" class="text-xs text-yellow-200">Cargando sesión...</p>
       </div>
       <div class="flex gap-2">
@@ -101,12 +113,12 @@
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
-    <section class="mercedes-card p-5 space-y-4 no-print">
+    <section class="mercedes-card p-4 space-y-3 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-extrabold text-[#b80000] text-lg">Impresión Doble Cara (Frente + Reverso Espejo)</h2>
+          <h2 class="font-extrabold text-[#b80000] text-lg">Modelo Oficial de Carnets QR (Frente + Reverso)</h2>
           <p class="text-xs text-slate-600">
-            12 carnets por hoja A4. Reverso compacto con datos legibles, PIN de 4 dígitos (<code class="font-mono">pin_voto</code>) y sellos discretos.
+            Conserva el diseño original con código <code class="font-mono">SEG-...</code> y agrega el <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>) en el reverso.
           </p>
         </div>
         <button
@@ -119,35 +131,19 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input
-          id="filtroBuscar"
-          type="text"
-          placeholder="DNI o apellido (individual)"
-          class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-        />
-        <select id="filtroGrado" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="filtroBuscar" type="text" placeholder="DNI, estudiante o apoderado" class="rounded-xl border px-3 py-2 text-sm bg-white" />
+        <select id="filtroGrado" class="rounded-xl border px-3 py-2 text-sm bg-white">
           <option value="TODOS">Todos los grados</option>
-          <option value="1">1.° Grado</option>
-          <option value="2">2.° Grado</option>
-          <option value="3">3.° Grado</option>
-          <option value="4">4.° Grado</option>
-          <option value="5">5.° Grado</option>
-          <option value="6">6.° Grado</option>
+          <option value="1">1.° Grado</option><option value="2">2.° Grado</option><option value="3">3.° Grado</option>
+          <option value="4">4.° Grado</option><option value="5">5.° Grado</option><option value="6">6.° Grado</option>
         </select>
-        <select id="filtroSeccion" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+        <select id="filtroSeccion" class="rounded-xl border px-3 py-2 text-sm bg-white">
           <option value="TODAS">Todas las secciones</option>
-          <option value="A">Sección A</option>
-          <option value="B">Sección B</option>
-          <option value="C">Sección C</option>
-          <option value="D">Sección D</option>
+          <option value="A">Sección A</option><option value="B">Sección B</option>
+          <option value="C">Sección C</option><option value="D">Sección D</option>
         </select>
-        <select id="filtroCara" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
-          <option value="AMBAS">Frente + Reverso (espejo)</option>
-          <option value="FRENTE">Solo Frente (QR)</option>
-          <option value="REVERSO">Solo Reverso (Sellos + PIN)</option>
-        </select>
-        <div id="resumenCantidad" class="rounded-xl bg-amber-50 border border-yellow-300 px-3 py-2 text-xs font-bold flex items-center justify-center">
+        <div id="resumenCarnets" class="rounded-xl bg-amber-50 border border-yellow-300 px-3 py-2 text-xs font-bold flex items-center justify-center">
           0 carnets
         </div>
       </div>
@@ -168,50 +164,37 @@
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
     document.getElementById('btnImprimir').addEventListener('click', () => window.print());
 
-    let padron = [];
+    let registros = [];
 
-    function parseGradoSec(raw) {
-      const s = String(raw || '').toUpperCase();
-      return {
-        grado: (s.match(/[1-6]/) || [''])[0],
-        seccion: (s.replace(/^\s*[1-6]?\s*[°º.-]?\s*/, '').match(/[A-D]/) || [''])[0]
-      };
+    function codigoSeguridad(dni, idx) {
+      const base = String(dni || '00000000').slice(-4);
+      const suf = (1000 + ((idx * 173 + Number(base)) % 8999)).toString(36).toUpperCase().slice(0, 6);
+      return `SEG-26-${base}${suf}`;
     }
 
-    async function cargarDatos() {
-      const [{ data: padres, error: errP }, { data: ests }] = await Promise.all([
-        supabase
-          .from('apafa_padres')
-          .select('id, dni, apellidos_nombres, pin_voto')
-          .order('apellidos_nombres', { ascending: true }),
-        supabase
-          .from('apafa_estudiantes')
-          .select('padre_id, nombre_completo, grado_seccion')
+    async function cargarCarnets() {
+      const [{ data: padres, error: errP }, { data: ests, error: errE }] = await Promise.all([
+        supabase.from('apafa_padres').select('id, dni, apellidos_nombres, pin_voto'),
+        supabase.from('apafa_estudiantes').select('id, padre_id, nombre_completo, grado_seccion').order('grado_seccion', { ascending: true })
       ]);
 
-      if (errP) {
+      if (errP || errE) {
         document.getElementById('contenedorHojas').innerHTML =
-          `<div class="mercedes-card p-4 text-red-700 font-bold">Error al cargar padrón: ${errP.message}</div>`;
+          `<div class="mercedes-card p-4 text-red-700 font-bold">Error al cargar carnets: ${(errP || errE).message}</div>`;
         return;
       }
 
-      const hijosByPadre = new Map();
-      (ests || []).forEach((e) => {
-        const arr = hijosByPadre.get(e.padre_id) || [];
-        arr.push(e);
-        hijosByPadre.set(e.padre_id, arr);
-      });
-
-      padron = (padres || []).map((p) => {
-        const hijos = hijosByPadre.get(p.id) || [];
-        const aulas = [...new Set(hijos.map((h) => h.grado_seccion).filter(Boolean))];
+      const padreMap = new Map((padres || []).map((p) => [p.id, p]));
+      registros = (ests || []).map((e, idx) => {
+        const p = padreMap.get(e.padre_id) || {};
         return {
-          id: p.id,
+          id: e.id,
+          estudiante: e.nombre_completo || '—',
+          gradoSeccion: e.grado_seccion || '—',
+          apoderado: p.apellidos_nombres || '—',
           dni: p.dni || '',
-          nombre: p.apellidos_nombres || '',
-          pin_voto: p.pin_voto || '',
-          aulas,
-          parsedAulas: aulas.map(parseGradoSec)
+          pinVoto: p.pin_voto || '----',
+          seg: codigoSeguridad(p.dni, idx)
         };
       });
 
@@ -223,78 +206,74 @@
       const g = document.getElementById('filtroGrado').value;
       const s = document.getElementById('filtroSeccion').value;
 
-      return padron.filter((p) => {
-        const matchQ = !q || p.dni.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q);
-        const matchGS =
-          (g === 'TODOS' && s === 'TODAS') ||
-          p.parsedAulas.some((a) => (g === 'TODOS' || a.grado === g) && (s === 'TODAS' || a.seccion === s));
-        return matchQ && matchGS;
+      return registros.filter((r) => {
+        const gs = String(r.gradoSeccion).toUpperCase();
+        const matchQ = !q || r.dni.toLowerCase().includes(q) || r.estudiante.toLowerCase().includes(q) || r.apoderado.toLowerCase().includes(q);
+        const matchG = g === 'TODOS' || gs.includes(g);
+        const matchS = s === 'TODAS' || gs.includes(s);
+        return matchQ && matchG && matchS;
       });
     }
 
-    function htmlFrente(p) {
-      if (!p) return `<div class="carnet-vacio"></div>`;
-      const aulasTxt = p.aulas.length ? p.aulas.join(' · ') : 'Primaria';
+    function htmlFrente(r) {
       return `
-        <div class="carnet">
-          <div style="background: linear-gradient(135deg, #b80000 0%, #8a0000 100%);" class="text-white px-2 py-1 flex items-center justify-between gap-1">
-            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-5 h-6 object-contain bg-white rounded p-0.5 shrink-0" onerror="this.style.display='none'" />
-            <div class="text-center flex-1 leading-tight">
-              <div class="text-[6.5px] font-black uppercase text-yellow-300">I.E. Nuestra Sra. de las Mercedes</div>
-              <div class="text-[7.5px] font-extrabold uppercase">Carnet APAFA · Primaria</div>
+        <div class="carnet-card">
+          <div class="marca-agua">APAFA MERCEDES</div>
+          <div class="texto-vertical">APAFA</div>
+
+          <div class="carnet-header">
+            <img src="./assets/logo-mercedes.png" alt="Logo" class="w-6 h-7 object-contain bg-white rounded p-0.5 shrink-0" onerror="this.style.display='none'" />
+            <div class="text-center leading-tight flex-1">
+              <div class="text-[8.5px] font-black uppercase">I.E. "NUESTRA SEÑORA DE LAS MERCEDES"</div>
+              <div class="text-[7px] font-bold uppercase text-yellow-200">PRIMARIA</div>
             </div>
-            <span class="text-[6px] font-bold bg-yellow-400 text-[#7a0000] px-1 py-0.5 rounded">2026</span>
+            <span class="bg-yellow-400 text-[#7a0000] text-[7.5px] font-black px-1.5 py-0.5 rounded">2026</span>
           </div>
 
-          <div class="flex-1 px-2 py-1.5 flex items-center gap-2">
-            <div id="qr-${p.id}" class="w-[21mm] h-[21mm] shrink-0 flex items-center justify-center border border-slate-300 rounded p-0.5 bg-white"></div>
-            <div class="min-w-0 flex-1 space-y-1">
-              <div>
-                <div class="text-[6px] font-bold uppercase text-slate-500">Apoderado(a)</div>
-                <div class="text-[8.5px] font-black text-slate-900 leading-tight break-words">${p.nombre}</div>
-              </div>
-              <div>
-                <div class="text-[6px] font-bold uppercase text-slate-500">DNI</div>
-                <div class="text-[10px] font-black font-mono text-[#b80000] leading-none">${p.dni}</div>
-              </div>
-              <div>
-                <div class="text-[6px] font-bold uppercase text-slate-500">Grado / Sección</div>
-                <div class="text-[7.5px] font-bold text-slate-800 leading-tight">${aulasTxt}</div>
-              </div>
-            </div>
+          <div class="flex-1 flex flex-col items-center justify-center px-4 py-1 text-center relative z-10">
+            <div class="text-[11px] font-black uppercase text-slate-900 leading-tight">${r.estudiante}</div>
+            <div class="text-[8px] font-extrabold uppercase text-[#b80000] mb-1">GRADO Y SECCIÓN: ${r.gradoSeccion}</div>
+            <div id="qr-${r.id}" class="p-1 border-2 border-[#b80000] rounded bg-white"></div>
           </div>
 
-          <div class="bg-amber-50 border-t border-yellow-400 px-2 py-0.5 text-center text-[6px] font-bold text-[#7a0000]">
-            Presentar en cada Asamblea · Huanta
+          <div class="px-3 py-1.5 border-t border-yellow-300 bg-amber-50/70 flex items-center justify-between gap-2 text-[7px] relative z-10">
+            <div class="leading-tight">
+              <div><strong>Apoderado:</strong> ${r.apoderado}</div>
+              <div><strong>DNI:</strong> <span class="font-mono font-bold text-[#b80000]">${r.dni}</span></div>
+            </div>
+            <span class="bg-yellow-300 text-[#7a0000] font-mono font-black px-1.5 py-0.5 rounded shrink-0">${r.seg}</span>
           </div>
         </div>
       `;
     }
 
-    function htmlReverso(p) {
-      if (!p) return `<div class="carnet-vacio"></div>`;
-      const casilleros = Array.from({ length: 8 }, (_, i) => `<div class="sello-box">A${i + 1}</div>`).join('');
+    function htmlReverso(r) {
       return `
-        <div class="carnet">
-          <div class="bg-[#7a0000] text-white px-2.5 py-1.5 leading-tight">
-            <div class="text-[7px] font-black uppercase tracking-wide text-yellow-300">Control de Asistencia y Sellos</div>
-            <div class="text-[8px] font-bold truncate">${p.nombre}</div>
-            <div class="text-[7px] font-mono text-yellow-100">DNI: ${p.dni}</div>
+        <div class="carnet-card">
+          <div class="carnet-header justify-center">
+            <div class="text-[9px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
           </div>
 
-          <div class="flex-1 px-2.5 py-2 flex flex-col justify-between">
-            <div class="sellos-grid">
-              ${casilleros}
-            </div>
-
-            <div class="border border-yellow-400 bg-red-50 rounded px-2.5 py-1 flex items-center justify-between">
-              <span class="text-[7px] font-extrabold uppercase text-slate-700">PIN Votación:</span>
-              <span class="text-[12px] font-mono font-black tracking-[0.2em] text-[#b80000]">${p.pin_voto || '----'}</span>
+          <div class="flex-1 px-4 py-2 text-[8px] text-slate-800 space-y-1.5 leading-snug">
+            <ul class="list-disc pl-4 space-y-1">
+              <li>Este carnet es personal e intransferible.</li>
+              <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
+              <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
+              <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
+            </ul>
+            <div class="pt-1 text-[8px] font-extrabold text-[#7a0000]">
+              PIN de votación: <span class="font-mono text-[9.5px] tracking-widest">${r.pinVoto}</span>
             </div>
           </div>
 
-          <div class="bg-slate-100 border-t border-slate-300 px-2 py-0.5 text-center text-[6px] text-slate-600">
-            1 padre = 1 voto · Conserve su PIN en reserva
+          <div class="px-4 py-1.5 border-t border-yellow-400 flex items-end justify-between text-[7px] text-slate-700">
+            <div class="leading-tight">
+              <div class="font-bold">Válido año escolar 2026</div>
+              <div class="font-mono text-[6.5px] text-slate-500">${r.seg}</div>
+            </div>
+            <div class="text-center border-t border-slate-700 pt-0.5 px-4 font-bold">
+              Junta Directiva APAFA
+            </div>
           </div>
         </div>
       `;
@@ -302,72 +281,43 @@
 
     function renderizar() {
       const lista = obtenerFiltrados();
-      const cara = document.getElementById('filtroCara').value;
       const cont = document.getElementById('contenedorHojas');
-
-      document.getElementById('resumenCantidad').textContent = `${lista.length} carnet(s)`;
+      document.getElementById('resumenCarnets').textContent = `${lista.length} carnet(s)`;
 
       if (!lista.length) {
-        cont.innerHTML = `<div class="mercedes-card p-6 text-center text-slate-500 font-semibold">No hay carnets para mostrar con ese filtro.</div>`;
+        cont.innerHTML = `<div class="mercedes-card p-6 text-center text-slate-500">Sin carnets para mostrar.</div>`;
         return;
       }
 
-      const tamHoja = 12;
-      const hojasHtml = [];
-      const qrsPendientes = [];
-
-      for (let i = 0; i < lista.length; i += tamHoja) {
-        const bloque = lista.slice(i, i + tamHoja);
-        while (bloque.length < tamHoja) bloque.push(null);
-
-        if (cara === 'AMBAS' || cara === 'FRENTE') {
-          hojasHtml.push(`
-            <div class="hoja-a4 p-1 shadow-md">
-              <div class="grid-3x4">
-                ${bloque.map((p) => {
-                  if (p) qrsPendientes.push(p);
-                  return htmlFrente(p);
-                }).join('')}
-              </div>
-            </div>
-          `);
-        }
-
-        if (cara === 'AMBAS' || cara === 'REVERSO') {
-          const bloqueEspejo = [];
-          for (let f = 0; f < 4; f++) {
-            const fila = bloque.slice(f * 3, f * 3 + 3);
-            bloqueEspejo.push(...fila.reverse());
-          }
-          hojasHtml.push(`
-            <div class="hoja-a4 p-1 shadow-md">
-              <div class="grid-3x4">
-                ${bloqueEspejo.map((p) => htmlReverso(p)).join('')}
-              </div>
-            </div>
-          `);
-        }
+      const hojas = [];
+      for (let i = 0; i < lista.length; i += 3) {
+        const fila = lista.slice(i, i + 3);
+        const pares = fila.map((r) => `${htmlFrente(r)}${htmlReverso(r)}`).join('');
+        hojas.push(`
+          <div class="hoja-a4 p-2 shadow-md">
+            <div class="grid-carnets">${pares}</div>
+          </div>
+        `);
       }
+      cont.innerHTML = hojas.join('');
 
-      cont.innerHTML = hojasHtml.join('');
-
-      qrsPendientes.forEach((p) => {
-        const el = document.getElementById(`qr-${p.id}`);
+      lista.forEach((r) => {
+        const el = document.getElementById(`qr-${r.id}`);
         if (!el) return;
         new QRCode(el, {
-          text: `MERCEDES-${p.dni}`,
-          width: 74,
-          height: 74,
+          text: `MERCEDES-${r.dni}`,
+          width: 68,
+          height: 68,
           correctLevel: QRCode.CorrectLevel.M
         });
       });
     }
 
-    ['filtroBuscar', 'filtroGrado', 'filtroSeccion', 'filtroCara'].forEach((id) =>
+    ['filtroBuscar', 'filtroGrado', 'filtroSeccion'].forEach((id) =>
       document.getElementById(id).addEventListener('input', renderizar)
     );
 
-    await cargarDatos();
+    await cargarCarnets();
   </script>
 </body>
 </html>
