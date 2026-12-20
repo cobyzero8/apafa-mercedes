@@ -51,7 +51,7 @@
     .carnet-header {
       background: linear-gradient(90deg, #b80000 0%, #8e0000 100%);
       color: #ffffff;
-      padding: 1.3mm 2mm;
+      padding: 1.5mm 2mm;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -68,8 +68,15 @@
       print-color-adjust: exact;
     }
     .franja-pie {
-      background: #fef9c3;
-      border-top: 1px solid #facc15;
+      background: #fefce8;
+      border-top: 1px solid #eab308;
+      position: relative;
+      z-index: 2;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .reverso-cuerpo {
+      background: #fffdf5;
       position: relative;
       z-index: 2;
       -webkit-print-color-adjust: exact;
@@ -82,7 +89,7 @@
       pointer-events: none;
       user-select: none;
       z-index: 1;
-      opacity: 0.13;
+      opacity: 0.11;
     }
     .trama-grid {
       width: 170%;
@@ -92,12 +99,12 @@
       transform: rotate(-26deg);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4.5mm 3mm;
+      gap: 4.2mm 2.8mm;
       align-content: center;
       justify-items: center;
-      font-size: 6px;
+      font-size: 5.8px;
       font-weight: 900;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: #8e0000;
       text-transform: uppercase;
     }
@@ -179,7 +186,7 @@
         <div>
           <h2 class="font-extrabold text-[#b80000] text-lg">Carnets Compactos 3×4 (12 por Hoja A4)</h2>
           <p class="text-xs text-slate-600">
-            Formato más angosto y denso, QR ampliado, trama antifraude en el fondo con <code class="font-mono">SEG-...</code> y <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>) en el reverso.
+            Reverso oficial completo con viñetas originales, <strong>PIN de votación</strong> (<code class="font-mono">pin_voto</code>), trama de seguridad y espejo por fila.
           </p>
         </div>
         <button
@@ -330,15 +337,17 @@
             <div class="text-[6.8px] font-black uppercase tracking-wide">CARNET OFICIAL DE ASISTENCIA APAFA</div>
           </div>
 
-          <div class="flex-1 px-2.5 py-1.5 text-[6px] text-slate-800 space-y-1 leading-tight relative z-10">
-            <ul class="list-disc pl-3 space-y-0.5">
-              <li>Personal e intransferible.</li>
-              <li>Presentar en asambleas, faenas y reuniones para asistencia QR.</li>
-              <li>Inasistencia injustificada: multa aprobada en asamblea (S/ 50.00).</li>
-              <li>Extravío: duplicado en Secretaría previo pago.</li>
+          <div class="reverso-cuerpo flex-1 px-2.5 py-1.5 text-[5.65px] text-slate-800 flex flex-col justify-between leading-[1.28]">
+            <ul class="list-disc pl-3 space-y-[1.4px]">
+              <li>Este carnet es personal e intransferible.</li>
+              <li>Presentarlo obligatoriamente en asambleas, faenas y reuniones de APAFA para el registro de asistencia QR.</li>
+              <li>La inasistencia injustificada está sujeta a la multa aprobada en asamblea (S/ 50.00).</li>
+              <li>En caso de extravío, solicitar duplicado en Secretaría de APAFA, previa cancelación del monto de duplicado.</li>
             </ul>
-            <div class="pt-0.5 text-[6.8px] font-extrabold text-[#7a0000]">
-              PIN de votación: <span class="font-mono text-[8px] tracking-widest">${r.pinVoto}</span>
+
+            <div class="border-t border-yellow-400/90 pt-1 flex items-center justify-between text-[6.1px] font-extrabold text-[#7a0000]">
+              <span>PIN de votación:</span>
+              <span class="font-mono text-[7.3px] tracking-[0.18em] bg-yellow-200/80 px-1.5 py-0.5 rounded border border-yellow-500">${r.pinVoto}</span>
             </div>
           </div>
 
@@ -368,7 +377,7 @@
 
       const hojas = [];
       const qrsPendientes = [];
-      const porHoja = 12; // 3 columnas x 4 filas en A4
+      const porHoja = 12;
 
       for (let i = 0; i < lista.length; i += porHoja) {
         const bloque = lista.slice(i, i + porHoja);
