@@ -6,6 +6,30 @@
   <title>Panel de Control · APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <style>
+    .modulo-card {
+      border: 1.5px solid rgba(184, 0, 0, 0.28);
+      border-radius: 1.15rem;
+      box-shadow: 0 8px 22px -12px rgba(122, 0, 0, 0.28);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .modulo-card:hover {
+      transform: translateY(-2px);
+      border-color: #b80000;
+      box-shadow: 0 14px 28px -12px rgba(184, 0, 0, 0.36);
+    }
+    .modulo-vivo {
+      border: 1.5px solid rgba(5, 150, 105, 0.45);
+      border-radius: 1.15rem;
+      box-shadow: 0 8px 22px -12px rgba(5, 150, 105, 0.32);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .modulo-vivo:hover {
+      transform: translateY(-2px);
+      border-color: #059669;
+      box-shadow: 0 14px 28px -12px rgba(5, 150, 105, 0.42);
+    }
+  </style>
 </head>
 <body class="mercedes-bg min-h-screen text-slate-800">
   <header class="mercedes-header text-white px-4 py-3.5">
@@ -45,13 +69,13 @@
 
   <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
     <!-- Banner de cargo -->
-    <section class="mercedes-card p-4 flex flex-wrap items-center justify-between gap-3">
+    <section class="mercedes-card modulo-card p-4 flex flex-wrap items-center justify-between gap-3">
       <p id="bannerRol" class="text-xs sm:text-sm text-slate-700">
         <strong class="text-[#b80000]">Vista habilitada para tu cargo:</strong> Verificando permisos...
       </p>
       <span
         id="badgeRol"
-        class="bg-yellow-300 text-[#7a0000] text-xs font-extrabold px-3 py-1 rounded-full border border-yellow-500"
+        class="bg-red-50 text-[#8e0000] text-xs font-extrabold px-3 py-1 rounded-full border border-red-300"
       >
         Cargando
       </span>
@@ -59,105 +83,81 @@
 
     <!-- Módulos principales (01 - 07) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <a
-        href="./padron.html"
-        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
-      >
+      <a href="./padron.html" class="mercedes-card modulo-card p-5 block">
         <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
-          <span>01</span>
+          <span class="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">01</span>
           <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base mt-2">Padrón y QR</h2>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Padrón y QR</h2>
         <p class="text-xs text-slate-600 mt-1">
           Padres, hijos de Primaria y PDF de firmas
         </p>
       </a>
 
-      <a
-        href="./asistencia.html"
-        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
-      >
+      <a href="./asistencia.html" class="mercedes-card modulo-card p-5 block">
         <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
-          <span>02</span>
+          <span class="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">02</span>
           <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base mt-2">Asistencia y Acta PDF</h2>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Asistencia y Acta PDF</h2>
         <p class="text-xs text-slate-600 mt-1">
           Crear/habilitar reuniones, escanear QR y acta PDF
         </p>
       </a>
 
-      <a
-        href="./carnets.html"
-        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-yellow-400 transition block"
-      >
+      <a href="./carnets.html" class="mercedes-card modulo-card p-5 block">
         <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
-          <span>03</span>
+          <span class="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">03</span>
           <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base mt-2">Carnets QR</h2>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Carnets QR</h2>
         <p class="text-xs text-slate-600 mt-1">
           Imprimir individual, por sección o todos
         </p>
       </a>
 
-      <a
-        id="cardCajaCuotas"
-        href="./caja.html"
-        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
-      >
+      <a id="cardCajaCuotas" href="./caja.html" class="mercedes-card modulo-card p-5 block">
         <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
-          <span>04</span>
+          <span class="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">04</span>
           <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base mt-2">Caja y Cuotas</h2>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Caja y Cuotas</h2>
         <p class="text-xs text-slate-600 mt-1">
           Ingresos, multas y egresos con recibo
         </p>
       </a>
 
-      <a
-        id="cardFiscalizacion"
-        href="./fiscalizacion.html"
-        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
-      >
+      <a id="cardFiscalizacion" href="./fiscalizacion.html" class="mercedes-card modulo-card p-5 block">
         <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
-          <span>05</span>
+          <span class="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">05</span>
           <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base mt-2">Fiscalización</h2>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Fiscalización</h2>
         <p class="text-xs text-slate-600 mt-1">
           Auditoría y reportes de vigilancia
         </p>
       </a>
 
       <!-- Tarjeta 06: Reportes y Votación (visible según rol) -->
-      <a
-        id="cardReportesVotacion"
-        href="./reportes-votacion.html"
-        class="hidden mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
-      >
+      <a id="cardReportesVotacion" href="./reportes-votacion.html" class="hidden mercedes-card modulo-card p-5 block">
         <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
-          <span>06</span>
+          <span class="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">06</span>
           <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base mt-2">Reportes y Votación</h2>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Reportes y Votación</h2>
         <p class="text-xs text-slate-600 mt-1">
           Reportes por padre/grado/sección y votación de asistentes
         </p>
       </a>
 
       <!-- Tarjeta 07: Votación en Vivo (QR / Link para padres) -->
-      <div
-        id="cardVotacionVivo"
-        class="hidden mercedes-card p-5 border-2 border-emerald-400 flex flex-col justify-between gap-3"
-      >
+      <div id="cardVotacionVivo" class="hidden mercedes-card modulo-vivo p-5 flex flex-col justify-between gap-3">
         <a href="./votar.html" target="_blank" class="block">
           <div class="flex items-center justify-between text-xs font-black text-emerald-700">
-            <span>07</span>
+            <span class="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">07</span>
             <span>Abrir &rarr;</span>
           </div>
-          <h2 class="font-extrabold text-slate-900 text-base mt-2">Votación en Vivo</h2>
+          <h2 class="font-extrabold text-slate-900 text-base mt-2.5">Votación en Vivo</h2>
           <p class="text-xs text-slate-600 mt-1">
             Pantalla animada (A FAVOR / EN CONTRA / ABSTENCIÓN) + QR gigante para padres
           </p>
@@ -185,7 +185,7 @@
     <!-- Gestión de usuarios de la Junta (solo admin / fiscalizador) -->
     <section
       id="secUsuariosJunta"
-      class="hidden mercedes-card p-5 border-2 border-yellow-400 space-y-4"
+      class="hidden mercedes-card modulo-card p-5 space-y-4"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -196,7 +196,7 @@
             Agrega, modifica, activa o elimina miembros en <code class="font-mono">apafa_usuarios</code>. Todos pueden escanear QR en reuniones habilitadas.
           </p>
         </div>
-        <span class="bg-amber-100 text-[#7a0000] text-xs font-bold px-3 py-1 rounded-full">
+        <span class="bg-red-50 text-[#7a0000] border border-red-200 text-xs font-bold px-3 py-1 rounded-full">
           &bull; Huanta · Primaria
         </span>
       </div>
