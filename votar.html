@@ -168,8 +168,8 @@
           class="btn-voto rounded-3xl p-5 sm:p-7 bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl border-4 border-emerald-200 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
         >
           <span class="text-5xl sm:text-6xl leading-none">✅</span>
-          <span class="text-2xl sm:text-3xl font-black uppercase">SÍ</span>
-          <span class="text-xs sm:text-sm font-bold opacity-95">A favor</span>
+          <span class="text-xl sm:text-2xl font-black uppercase">A FAVOR</span>
+          <span class="text-xs font-bold opacity-95">Voto positivo</span>
         </button>
 
         <button
@@ -178,8 +178,8 @@
           class="btn-voto rounded-3xl p-5 sm:p-7 bg-red-600 hover:bg-red-500 text-white shadow-xl border-4 border-red-200 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
         >
           <span class="text-5xl sm:text-6xl leading-none">❌</span>
-          <span class="text-2xl sm:text-3xl font-black uppercase">NO</span>
-          <span class="text-xs sm:text-sm font-bold opacity-95">En contra</span>
+          <span class="text-xl sm:text-2xl font-black uppercase">EN CONTRA</span>
+          <span class="text-xs font-bold opacity-95">Voto negativo</span>
         </button>
 
         <button
@@ -188,8 +188,8 @@
           class="btn-voto rounded-3xl p-5 sm:p-7 bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-xl border-4 border-yellow-100 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
         >
           <span class="text-5xl sm:text-6xl leading-none">✋</span>
-          <span class="text-xl sm:text-2xl font-black uppercase">Paso</span>
-          <span class="text-xs sm:text-sm font-bold opacity-90">Abstención</span>
+          <span class="text-lg sm:text-xl font-black uppercase">ABSTENCIÓN</span>
+          <span class="text-xs font-bold opacity-90">Sin postura</span>
         </button>
       </div>
     </section>
@@ -220,7 +220,7 @@
       <div class="space-y-3">
         <div>
           <div class="flex justify-between text-sm font-extrabold text-emerald-800 mb-1">
-            <span>✅ SÍ (A favor)</span>
+            <span>✅ A FAVOR</span>
             <span id="lblFavor">0 (0%)</span>
           </div>
           <div class="w-full h-5 bg-emerald-100 rounded-full overflow-hidden">
@@ -230,7 +230,7 @@
 
         <div>
           <div class="flex justify-between text-sm font-extrabold text-red-800 mb-1">
-            <span>❌ NO (En contra)</span>
+            <span>❌ EN CONTRA</span>
             <span id="lblContra">0 (0%)</span>
           </div>
           <div class="w-full h-5 bg-red-100 rounded-full overflow-hidden">
@@ -240,11 +240,32 @@
 
         <div>
           <div class="flex justify-between text-sm font-extrabold text-amber-800 mb-1">
-            <span>✋ Paso (Abstención)</span>
+            <span>✋ ABSTENCIÓN</span>
             <span id="lblAbst">0 (0%)</span>
           </div>
           <div class="w-full h-5 bg-amber-100 rounded-full overflow-hidden">
             <div id="barAbst" class="h-full bg-amber-400 barra-anim rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuadro de opción ganadora y conteo por opción -->
+      <div id="boxGanador" class="rounded-2xl border-2 border-yellow-400 bg-amber-50 p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase text-[#7a0000]">Estado actual</span>
+          <span id="textoGanador" class="text-sm sm:text-base font-black text-slate-900">
+            Aún no hay votos registrados
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs font-extrabold">
+          <div class="bg-emerald-100 text-emerald-900 rounded-xl py-2 px-2 border border-emerald-300">
+            A FAVOR: <span id="cntFavor" class="font-black">0</span>
+          </div>
+          <div class="bg-red-100 text-red-900 rounded-xl py-2 px-2 border border-red-300">
+            EN CONTRA: <span id="cntContra" class="font-black">0</span>
+          </div>
+          <div class="bg-amber-100 text-amber-900 rounded-xl py-2 px-2 border border-amber-300">
+            ABSTENCIÓN: <span id="cntAbst" class="font-black">0</span>
           </div>
         </div>
       </div>
@@ -346,6 +367,21 @@
       iniciarTiempoReal();
     }
 
+    function calcularEstadoGanador(favor, contra, abst, total) {
+      if (total <= 0) return 'Aún no hay votos registrados';
+      const opciones = [
+        { label: 'A FAVOR', val: favor },
+        { label: 'EN CONTRA', val: contra },
+        { label: 'ABSTENCIÓN', val: abst }
+      ];
+      const maxVal = Math.max(favor, contra, abst);
+      const empatados = opciones.filter((o) => o.val === maxVal);
+      if (empatados.length > 1) {
+        return `Empate entre ${empatados.map((o) => o.label).join(' y ')} (${maxVal} votos)`;
+      }
+      return `Está ganando: ${empatados[0].label} (${maxVal} votos)`;
+    }
+
     async function actualizarMarcadorVivo() {
       const votId = selVotacion.value;
       if (!votId) return;
@@ -365,6 +401,12 @@
       document.getElementById('lblFavor').textContent = `${favor} (${pct(favor)}%)`;
       document.getElementById('lblContra').textContent = `${contra} (${pct(contra)}%)`;
       document.getElementById('lblAbst').textContent = `${abst} (${pct(abst)}%)`;
+
+      document.getElementById('cntFavor').textContent = favor;
+      document.getElementById('cntContra').textContent = contra;
+      document.getElementById('cntAbst').textContent = abst;
+
+      document.getElementById('textoGanador').textContent = calcularEstadoGanador(favor, contra, abst, total);
 
       document.getElementById('barFavor').style.width = `${pct(favor)}%`;
       document.getElementById('barContra').style.width = `${pct(contra)}%`;
@@ -428,7 +470,7 @@
       }
 
       await actualizarMarcadorVivo();
-      textoExitoOpcion.textContent = `Elegiste: ${opcion}`;
+      textoExitoOpcion.textContent = `Elegiste: ${opcion.toUpperCase()}`;
       overlayExito.classList.remove('hidden');
       hablar(`Gracias. Su voto ${opcion} fue registrado correctamente.`);
 
@@ -465,7 +507,7 @@
             if (match) {
               inputDni.value = match[0];
               hablar('Carnet leído. Ahora ingrese su PIN de 4 dígitos si aplica y toque un botón de color para votar.');
-              mostrarMensaje('Carnet leído. Ingresa el PIN del reverso y toca SÍ, NO o PASO.', false);
+              mostrarMensaje('Carnet leído. Ingresa el PIN del reverso y toca A FAVOR, EN CONTRA o ABSTENCIÓN.', false);
               inputPin.focus();
               await cerrarCamara();
             }
