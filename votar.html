@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Votación en Vivo · APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/mercedes-theme.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .anim-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+    .btn-voto {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-voto:active {
+      transform: scale(0.95);
+    }
+    .btn-voto:hover {
+      animation: pulseBtn 1.1s infinite;
+    }
+  </style>
+</head>
+<body class="mercedes-bg min-h-screen text-slate-800">
+  <header class="mercedes-header text-white px-4 py-3.5">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="./assets/logo-mercedes.png"
+          alt="Escudo I.E. Nuestra Sra. de las Mercedes - Huanta"
+          class="w-11 h-13 object-contain bg-white rounded-lg p-0.5 border-2 border-yellow-300 shadow shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
+            Votación APAFA · Primaria
+          </h1>
+          <p class="text-xs text-yellow-200 truncate">
+            I.E. Nuestra Señora de las Mercedes · Huanta
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btnMostrarQr"
+          type="button"
+          class="bg-yellow-400 hover:bg-yellow-300 text-[#7a0000] font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow cursor-pointer"
+        >
+          Ver QR Gigante
+        </button>
+        <a
+          href="./index.html"
+          class="bg-black/25 hover:bg-black/40 text-yellow-100 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl border border-yellow-300/60"
+        >
+          Inicio
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
+    <!-- Pregunta activa -->
+    <section class="mercedes-card p-5 text-center space-y-2 border-2 border-yellow-400">
+      <p class="text-xs font-black uppercase tracking-widest text-[#b80000]">
+        Votación abierta
+      </p>
+      <select
+        id="selVotacion"
+        class="w-full max-w-xl mx-auto rounded-xl border-2 border-red-200 px-3 py-2.5 text-base sm:text-lg font-extrabold text-center bg-white text-slate-900"
+      >
+        <option value="">Cargando votación...</option>
+      </select>
+      <p id="subEstado" class="text-xs sm:text-sm text-slate-600">
+        Solo votan los padres que marcaron su ingreso a la reunión.
+      </p>
+    </section>
+
+    <!-- Identificación: DNI o Escáner QR -->
+    <section class="mercedes-card p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div class="flex-1">
+          <label for="inputDni" class="block text-xs font-extrabold uppercase text-slate-600 mb-1">
+            1. Escribe tu DNI (8 números)
+          </label>
+          <input
+            id="inputDni"
+            type="text"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Ej. 70110104"
+            class="w-full rounded-2xl border-2 border-red-300 px-4 py-3.5 text-2xl sm:text-3xl font-black text-center tracking-[0.2em] bg-white focus:outline-none focus:border-[#b80000]"
+          />
+        </div>
+
+        <button
+          id="btnEscanearQr"
+          type="button"
+          class="sm:self-end bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-sm sm:text-base px-5 py-4 rounded-2xl shadow cursor-pointer"
+        >
+          📷 Escanear Carnet QR
+        </button>
+      </div>
+
+      <!-- Contenedor cámara QR -->
+      <div id="wrapLectorQr" class="hidden space-y-2">
+        <div id="lectorQr" class="w-full max-w-sm mx-auto rounded-2xl overflow-hidden border-2 border-red-400"></div>
+        <button
+          id="btnCerrarQr"
+          type="button"
+          class="block mx-auto text-xs font-bold text-red-700 underline cursor-pointer"
+        >
+          Cerrar cámara
+        </button>
+      </div>
+    </section>
+
+    <!-- Botones gigantes de votación -->
+    <section class="space-y-3">
+      <p class="text-center text-sm sm:text-base font-extrabold text-slate-800 uppercase">
+        2. Toca un botón grande para votar
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button
+          type="button"
+          data-opcion="A favor"
+          class="btn-voto rounded-3xl p-6 sm:p-8 bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl border-4 border-emerald-200 flex flex-col items-center justify-center gap-2 cursor-pointer"
+        >
+          <span class="text-6xl leading-none">✅</span>
+          <span class="text-2xl sm:text-3xl font-black uppercase">SÍ</span>
+          <span class="text-xs sm:text-sm font-bold opacity-95">A favor</span>
+        </button>
+
+        <button
+          type="button"
+          data-opcion="En contra"
+          class="btn-voto rounded-3xl p-6 sm:p-8 bg-red-600 hover:bg-red-500 text-white shadow-xl border-4 border-red-200 flex flex-col items-center justify-center gap-2 cursor-pointer"
+        >
+          <span class="text-6xl leading-none">❌</span>
+          <span class="text-2xl sm:text-3xl font-black uppercase">NO</span>
+          <span class="text-xs sm:text-sm font-bold opacity-95">En contra</span>
+        </button>
+
+        <button
+          type="button"
+          data-opcion="Abstención"
+          class="btn-voto rounded-3xl p-6 sm:p-8 bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-xl border-4 border-yellow-100 flex flex-col items-center justify-center gap-2 cursor-pointer"
+        >
+          <span class="text-6xl leading-none">✋</span>
+          <span class="text-xl sm:text-2xl font-black uppercase">Paso</span>
+          <span class="text-xs sm:text-sm font-bold opacity-90">Abstención</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Mensaje de error / aviso -->
+    <div id="boxMensaje" class="hidden anim-pop rounded-2xl p-4 text-center font-extrabold text-base sm:text-lg"></div>
+  </main>
+
+  <!-- Pantalla animada de confirmación de voto -->
+  <div
+    id="overlayExito"
+    class="hidden fixed inset-0 z-50 bg-emerald-700/95 text-white flex flex-col items-center justify-center p-6 text-center"
+  >
+    <div class="anim-pop space-y-4">
+      <div class="text-8xl leading-none">🎉</div>
+      <div class="text-7xl leading-none">✅</div>
+      <h2 class="text-3xl sm:text-4xl font-black uppercase">¡Voto Registrado!</h2>
+      <p id="textoExitoOpcion" class="text-xl font-bold text-yellow-200"></p>
+      <p class="text-base opacity-95">Gracias por participar en la asamblea.</p>
+    </div>
+  </div>
+
+  <!-- Modal QR Gigante para proyectar o imprimir -->
+  <div
+    id="modalQrGigante"
+    class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 anim-pop">
+      <h2 class="text-xl font-black text-[#b80000] uppercase">Escanea para Votar</h2>
+      <div id="qrGiganteContenedor" class="flex justify-center p-3 bg-white border-4 border-yellow-400 rounded-2xl"></div>
+      <p id="urlVotarTexto" class="text-xs font-mono text-slate-600 break-all"></p>
+      <button
+        id="btnCerrarModalQr"
+        type="button"
+        class="w-full bg-[#b80000] text-white font-extrabold py-3 rounded-xl cursor-pointer"
+      >
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { supabase } from './js/config.js';
+
+    const selVotacion = document.getElementById('selVotacion');
+    const inputDni = document.getElementById('inputDni');
+    const boxMensaje = document.getElementById('boxMensaje');
+    const overlayExito = document.getElementById('overlayExito');
+    const textoExitoOpcion = document.getElementById('textoExitoOpcion');
+
+    let qrScanner = null;
+
+    function hablar(texto) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(texto);
+        msg.lang = 'es-PE';
+        msg.rate = 0.95;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    function mostrarMensaje(texto, esError = true) {
+      boxMensaje.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'border-red-300', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-300', 'border-2');
+      boxMensaje.classList.add(
+        'border-2',
+        ...(esError ? ['bg-red-100', 'text-red-800', 'border-red-300'] : ['bg-emerald-100', 'text-emerald-800', 'border-emerald-300'])
+      );
+      boxMensaje.textContent = texto;
+      if (esError) hablar(texto);
+    }
+
+    async function cargarVotacionesAbiertas() {
+      const { data, error } = await supabase
+        .from('apafa_votaciones')
+        .select('id, titulo')
+        .eq('estado', 'abierta')
+        .order('creado_en', { ascending: false });
+
+      if (error || !data?.length) {
+        selVotacion.innerHTML = `<option value="">No hay votación abierta en este momento</option>`;
+        return;
+      }
+
+      selVotacion.innerHTML = data
+        .map((v) => `<option value="${v.id}">${v.titulo}</option>`)
+        .join('');
+    }
+
+    async function emitirVoto(opcion) {
+      const p_votacion_id = selVotacion.value;
+      const p_dni = inputDni.value.replace(/\D/g, '').slice(0, 8);
+
+      if (!p_votacion_id) {
+        mostrarMensaje('No hay una votación abierta.');
+        return;
+      }
+      if (p_dni.length !== 8) {
+        mostrarMensaje('Primero escribe tu DNI de 8 números o escanea tu carnet QR.');
+        inputDni.focus();
+        return;
+      }
+
+      boxMensaje.classList.add('hidden');
+      const { data, error } = await supabase.rpc('emitir_voto_asistente', {
+        p_votacion_id,
+        p_dni,
+        p_opcion: opcion
+      });
+
+      if (error) {
+        mostrarMensaje('Error: ' + error.message);
+        return;
+      }
+
+      if (!data?.ok) {
+        mostrarMensaje(data?.error || 'No se pudo registrar el voto.');
+        return;
+      }
+
+      // Éxito animado + voz
+      textoExitoOpcion.textContent = `Elegiste: ${opcion}`;
+      overlayExito.classList.remove('hidden');
+      hablar(`Gracias. Su voto ${opcion} fue registrado correctamente.`);
+
+      inputDni.value = '';
+      setTimeout(() => {
+        overlayExito.classList.add('hidden');
+      }, 2800);
+    }
+
+    document.querySelectorAll('button[data-opcion]').forEach((btn) => {
+      btn.addEventListener('click', () => emitirVoto(btn.dataset.opcion));
+    });
+
+    // Escáner QR de carnet personal
+    const wrapLectorQr = document.getElementById('wrapLectorQr');
+    async function cerrarCamara() {
+      if (qrScanner) {
+        try { await qrScanner.stop(); } catch (_) {}
+        qrScanner = null;
+      }
+      wrapLectorQr.classList.add('hidden');
+    }
+
+    document.getElementById('btnEscanearQr').addEventListener('click', async () => {
+      wrapLectorQr.classList.remove('hidden');
+      if (qrScanner) return;
+      qrScanner = new Html5Qrcode('lectorQr');
+      try {
+        await qrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: 220 },
+          async (texto) => {
+            const match = String(texto || '').match(/\d{8}/);
+            if (match) {
+              inputDni.value = match[0];
+              hablar('Carnet leído. Ahora toque un botón de color para votar.');
+              mostrarMensaje('Carnet leído. Ahora toca SÍ, NO o PASO.', false);
+              await cerrarCamara();
+            }
+          }
+        );
+      } catch (err) {
+        mostrarMensaje('No se pudo abrir la cámara: ' + err.message);
+        await cerrarCamara();
+      }
+    });
+
+    document.getElementById('btnCerrarQr').addEventListener('click', cerrarCamara);
+
+    // Modal QR Gigante de la votación
+    const modalQr = document.getElementById('modalQrGigante');
+    document.getElementById('btnMostrarQr').addEventListener('click', () => {
+      const url = `${window.location.origin}${window.location.pathname}`;
+      const cont = document.getElementById('qrGiganteContenedor');
+      cont.innerHTML = '';
+      new QRCode(cont, { text: url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.H });
+      document.getElementById('urlVotarTexto').textContent = url;
+      modalQr.classList.remove('hidden');
+    });
+    document.getElementById('btnCerrarModalQr').addEventListener('click', () => {
+      modalQr.classList.add('hidden');
+    });
+
+    await cargarVotacionesAbiertas();
+  </script>
+</body>
+</html>
