@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel - APAFA I.E. Nuestra Sra. de las Mercedes</title>
+  <title>Panel de Control · APAFA I.E. Nuestra Sra. de las Mercedes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/mercedes-theme.css" />
 </head>
@@ -18,10 +18,10 @@
           onerror="this.style.display='none'"
         />
         <div class="min-w-0">
-          <h1 class="font-extrabold text-sm sm:text-lg tracking-wide uppercase truncate">
-            APAFA - I.E. Nuestra Sra. de las Mercedes
+          <h1 class="font-extrabold text-sm sm:text-lg uppercase truncate">
+            APAFA · I.E. Nuestra Sra. de las Mercedes
           </h1>
-          <p id="infoUsuario" class="text-xs text-yellow-200 font-medium truncate">Cargando sesión...</p>
+          <p id="infoUsuario" class="text-xs text-yellow-200 truncate">Cargando sesión...</p>
         </div>
       </div>
 
@@ -43,468 +43,349 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-4 sm:p-5 space-y-6">
-    <!-- Resumen del cargo activo -->
-    <section class="mercedes-card px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="text-xs sm:text-sm text-slate-700">
-        <span class="font-extrabold text-[#b80000]">Vista habilitada para tu cargo:</span>
-        <span id="resumenPermisos" class="font-medium">Cargando...</span>
-      </div>
-      <span id="badgeCargo" class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-yellow-100 text-[#9e0000] border border-yellow-300">
-        —
+  <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- Banner de cargo -->
+    <section class="mercedes-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <p id="bannerRol" class="text-xs sm:text-sm text-slate-700">
+        <strong class="text-[#b80000]">Vista habilitada para tu cargo:</strong> Verificando permisos...
+      </p>
+      <span
+        id="badgeRol"
+        class="bg-yellow-300 text-[#7a0000] text-xs font-extrabold px-3 py-1 rounded-full border border-yellow-500"
+      >
+        Cargando
       </span>
     </section>
 
-    <!-- Módulos APAFA (Primaria) -->
-    <section id="gridModulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <a id="cardPadron" href="./padron.html" class="mercedes-card p-5 block group hidden">
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">01</span>
-          <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
+    <!-- Módulos principales (01 - 06) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a
+        href="./padron.html"
+        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
+      >
+        <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
+          <span>01</span>
+          <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base">Padrón y QR</h2>
-        <p id="descPadron" class="text-xs text-slate-600 mt-1">Padres, hijos de Primaria y PDF de firmas</p>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2">Padrón y QR</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Padres, hijos de Primaria y PDF de firmas
+        </p>
       </a>
 
-      <a id="cardAsistencia" href="./asistencia.html" class="mercedes-card p-5 block group hidden">
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">02</span>
-          <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
+      <a
+        href="./asistencia.html"
+        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
+      >
+        <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
+          <span>02</span>
+          <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base">Asistencia y Acta PDF</h2>
-        <p id="descAsistencia" class="text-xs text-slate-600 mt-1">Escáner QR en celular y lista para firmar</p>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2">Asistencia y Acta PDF</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Crear/habilitar reuniones, escanear QR y acta PDF
+        </p>
       </a>
 
-      <a id="cardCarnets" href="./carnets.html" class="mercedes-card p-5 block group border-2 border-yellow-400/80 hidden">
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-yellow-100 text-[#9e0000]">03</span>
-          <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
+      <a
+        href="./carnets.html"
+        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-yellow-400 transition block"
+      >
+        <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
+          <span>03</span>
+          <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base">Carnets QR</h2>
-        <p class="text-xs text-slate-600 mt-1">Imprimir individual, por sección o todos</p>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2">Carnets QR</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Imprimir individual, por sección o todos
+        </p>
       </a>
 
-      <a id="cardFinanzas" href="./finanzas.html" class="mercedes-card p-5 block group hidden">
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">04</span>
-          <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
+      <a
+        id="cardCajaCuotas"
+        href="./caja.html"
+        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
+      >
+        <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
+          <span>04</span>
+          <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base">Caja y Cuotas</h2>
-        <p id="descFinanzas" class="text-xs text-slate-600 mt-1">Ingresos, multas y egresos con recibo</p>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2">Caja y Cuotas</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Ingresos, multas y egresos con recibo
+        </p>
       </a>
 
-      <a id="cardFiscalizacion" href="./fiscalizacion.html" class="mercedes-card p-5 block group hidden">
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#b80000]">05</span>
-          <span class="text-[#ff0000] font-bold group-hover:translate-x-1 transition">→</span>
+      <a
+        id="cardFiscalizacion"
+        href="./fiscalizacion.html"
+        class="mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
+      >
+        <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
+          <span>05</span>
+          <span>&rarr;</span>
         </div>
-        <h2 class="font-extrabold text-slate-900 text-base">Fiscalización</h2>
-        <p id="descFiscalizacion" class="text-xs text-slate-600 mt-1">Auditoría y reportes de vigilancia</p>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2">Fiscalización</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Auditoría y reportes de vigilancia
+        </p>
+      </a>
+
+      <!-- Tarjeta 06: Reportes y Votación (visible según rol) -->
+      <a
+        id="cardReportesVotacion"
+        href="./reportes-votacion.html"
+        class="hidden mercedes-card p-5 hover:border-yellow-400 border-2 border-transparent transition block"
+      >
+        <div class="flex items-center justify-between text-xs font-black text-[#b80000]">
+          <span>06</span>
+          <span>&rarr;</span>
+        </div>
+        <h2 class="font-extrabold text-slate-900 text-base mt-2">Reportes y Votación</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Reportes por padre/grado/sección y votación de asistentes
+        </p>
       </a>
     </section>
 
-    <!-- Gestión de usuarios de la Junta (Solo Admin) -->
-    <section id="secUsuariosApafa" class="mercedes-card p-5 border-2 border-yellow-400 hidden space-y-4">
+    <!-- Gestión de usuarios de la Junta (solo admin / fiscalizador) -->
+    <section
+      id="secUsuariosJunta"
+      class="hidden mercedes-card p-5 border-2 border-yellow-400 space-y-4"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-extrabold text-[#b80000] text-base">Usuarios de la Junta (Solo Admin / Fiscalizador)</h2>
+          <h2 class="font-extrabold text-[#b80000] text-base sm:text-lg">
+            Usuarios de la Junta (Solo Admin / Fiscalizador)
+          </h2>
           <p class="text-xs text-slate-600">
-            Agrega, modifica, activa o elimina miembros en <code>apafa_usuarios</code>. Todos pueden escanear QR en reuniones habilitadas.
+            Agrega, modifica, activa o elimina miembros en <code class="font-mono">apafa_usuarios</code>. Todos pueden escanear QR en reuniones habilitadas.
           </p>
         </div>
-        <span class="px-3 py-1 rounded-full bg-yellow-100 text-[#9e0000] text-xs font-bold border border-yellow-300">
-          ● Huanta · Primaria
+        <span class="bg-amber-100 text-[#7a0000] text-xs font-bold px-3 py-1 rounded-full">
+          &bull; Huanta · Primaria
         </span>
       </div>
 
-      <form id="formUsuarioApafa" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+      <form id="formUsuarioJunta" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <input id="usrId" type="hidden" />
         <input
-          id="uNombre"
+          id="usrNombre"
           type="text"
           required
           placeholder="Nombre completo"
-          class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
         />
         <input
-          id="uUsuario"
+          id="usrUsuario"
           type="text"
           required
           placeholder="Usuario (ej. tesorera)"
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
         />
         <input
-          id="uPin"
-          type="text"
-          required
+          id="usrPin"
+          type="password"
           placeholder="PIN / Clave"
-          class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff0000]"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
         />
         <select
-          id="uCargo"
-          class="sm:col-span-3 rounded-xl border-2 border-[#ff0000] px-3 py-2.5 text-sm font-semibold bg-white"
+          id="usrRol"
+          class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
         >
-          <option value="directiva">Presidente (directiva)</option>
-          <option value="directiva">Vicepresidente (directiva)</option>
-          <option value="directiva">Secretaria (directiva)</option>
-          <option value="tesorero">Tesorera (tesorero / Caja)</option>
-          <option value="fiscalizador">Vocal 1 (fiscalizador)</option>
-          <option value="fiscalizador">Vocal 2 (fiscalizador)</option>
-          <option value="admin">Fiscalizador / Admin (admin)</option>
+          <option value="directiva">Presidente / Directiva (directiva)</option>
+          <option value="tesorero">Tesorería (tesorero)</option>
+          <option value="fiscalizador">Fiscalizador / Vocal (fiscalizador)</option>
+          <option value="admin">Administrador (admin)</option>
         </select>
         <button
           type="submit"
-          id="btnGuardarUsuario"
-          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15; border-radius: 0.75rem; padding: 0.625rem 1rem; font-weight: 700; font-size: 0.875rem; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(255, 0, 0, 0.55);"
-          class="sm:col-span-2 w-full"
+          style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff;"
+          class="rounded-xl px-4 py-2 text-sm font-extrabold shadow cursor-pointer"
         >
           Guardar
         </button>
       </form>
 
+      <p id="usrMensaje" class="text-xs font-bold text-[#b80000]"></p>
+
       <div class="overflow-x-auto rounded-xl border border-red-100">
-        <table class="w-full text-sm text-left border-collapse min-w-[660px]">
+        <table class="w-full text-sm text-left border-collapse min-w-[640px]">
           <thead>
-            <tr class="bg-red-50 text-[#a80000] border-b-2 border-[#ff0000]/25">
+            <tr class="bg-red-50 text-[#a80000] border-b border-red-200">
               <th class="py-2.5 px-3">Nombre</th>
               <th class="py-2.5 px-3">Usuario</th>
               <th class="py-2.5 px-3">Rol / Permiso</th>
               <th class="py-2.5 px-3">Estado</th>
-              <th class="py-2.5 px-3">Acciones</th>
+              <th class="py-2.5 px-3 text-right">Acciones</th>
             </tr>
           </thead>
-          <tbody id="tablaUsuariosApafa" class="divide-y divide-red-100 bg-white"></tbody>
+          <tbody id="tablaUsuariosJunta" class="divide-y divide-red-100 bg-white"></tbody>
         </table>
       </div>
     </section>
-
-    <!-- Modal Modificar Usuario -->
-    <div id="modalEditarUsuario" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-      <div class="bg-white rounded-2xl p-6 max-w-md w-full border-2 border-yellow-400 shadow-2xl space-y-4">
-        <h3 class="font-extrabold text-[#b80000] text-base">Modificar Usuario de la Junta</h3>
-        <form id="formEditarUsuario" class="space-y-3">
-          <input type="hidden" id="editUserId" />
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre completo</label>
-            <input id="editNombre" type="text" required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Usuario</label>
-            <input id="editUsuario" type="text" required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nuevo PIN (dejar vacío para mantener)</label>
-            <input id="editPin" type="text" placeholder="Ej: 2026"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Rol / Permiso</label>
-              <select id="editRol" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white">
-                <option value="directiva">directiva</option>
-                <option value="tesorero">tesorero</option>
-                <option value="fiscalizador">fiscalizador</option>
-                <option value="admin">admin</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Estado</label>
-              <select id="editActivo" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white">
-                <option value="true">Activo</option>
-                <option value="false">Inactivo</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex gap-2 pt-2">
-            <button
-              type="button"
-              id="cancelarEditarUsuario"
-              class="w-1/2 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              style="background: linear-gradient(135deg, #ff0000 0%, #c80000 100%); color: #ffffff; border: 2px solid #facc15;"
-              class="w-1/2 py-2 rounded-xl text-sm font-bold cursor-pointer"
-            >
-              Guardar cambios
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
   </main>
 
   <script type="module">
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
 
-    const infoUsuario = document.getElementById('infoUsuario');
-    const secUsuariosApafa = document.getElementById('secUsuariosApafa');
-    const tablaUsuariosApafa = document.getElementById('tablaUsuariosApafa');
-
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
 
-    const rol = usuario.rol || 'fiscalizador';
-    const userHandle = String(usuario.usuario || '').toLowerCase();
-    const nombreMostrar = usuario.nombre_completo || usuario.nombre || usuario.usuario || 'Usuario';
-    const identificador = usuario.email || usuario.usuario || 'Junta';
+    const rolActual = String(usuario.rol || '').toLowerCase();
+    const nombreOperador = usuario.nombre || usuario.nombre_completo || usuario.usuario || 'Operador';
 
-    infoUsuario.textContent = `${nombreMostrar} (${identificador}) — Rol: ${rol}`;
+    document.getElementById('infoUsuario').textContent =
+      `${nombreOperador} (${usuario.email || usuario.usuario || 'Junta'}) — Rol: ${rolActual || 'operador'}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    const PERMISOS_POR_ROL = {
-      admin: {
-        badge: 'Admin / Fiscalizador',
-        resumen: 'Control total: padrón, reuniones, carnets, caja, auditoría y usuarios de la Junta.',
-        modulos: ['padron', 'asistencia', 'carnets', 'finanzas', 'fiscalizacion'],
-        descFinanzas: 'Ingresos, multas y egresos con recibo',
-        descAsistencia: 'Crear/habilitar reuniones, escanear QR y acta PDF'
-      },
-      directiva: {
-        badge: 'Junta Directiva',
-        resumen: 'Padrón, reuniones y QR, carnets, consulta de caja y vigilancia.',
-        modulos: ['padron', 'asistencia', 'carnets', 'finanzas', 'fiscalizacion'],
-        descFinanzas: 'Consulta de caja, cuotas y multas (solo lectura)',
-        descAsistencia: 'Habilitar reuniones, escanear QR y generar acta PDF'
-      },
-      tesorero: {
-        badge: 'Tesorería / Caja',
-        resumen: 'Registro de caja, cuotas y multas, más escaneo QR en reuniones habilitadas.',
-        modulos: ['asistencia', 'finanzas', 'fiscalizacion'],
-        descFinanzas: 'Registrar ingresos, multas de S/ 50 y egresos',
-        descAsistencia: 'Escanear QR en reuniones habilitadas'
-      },
-      fiscalizador: {
-        badge: 'Vocalía / Fiscalización',
-        resumen: 'Auditoría de asistencia y caja, consulta de padrón y escaneo QR.',
-        modulos: ['padron', 'asistencia', 'finanzas', 'fiscalizacion'],
-        descFinanzas: 'Revisión de movimientos y saldos (solo lectura)',
-        descAsistencia: 'Escanear QR y verificar auditoría de operador'
-      }
-    };
+    const esAdminOFiscal = ['admin', 'fiscalizador'].includes(rolActual);
+    const rolesConTarjeta06 = ['admin', 'fiscalizador', 'directiva', 'tesorero'];
 
-    const cfg = PERMISOS_POR_ROL[rol] || PERMISOS_POR_ROL.fiscalizador;
-    const cargoEtiqueta = userHandle ? `${cfg.badge} · ${userHandle}` : cfg.badge;
+    document.getElementById('badgeRol').textContent =
+      rolActual === 'admin' ? 'Admin / Fiscalizador' : (rolActual || 'Operador');
 
-    document.getElementById('badgeCargo').textContent = cargoEtiqueta;
-    document.getElementById('resumenPermisos').textContent = cfg.resumen;
+    document.getElementById('bannerRol').innerHTML = esAdminOFiscal
+      ? '<strong class="text-[#b80000]">Vista habilitada para tu cargo:</strong> Control total: padrón, reuniones, carnets, caja, reportes, votación, auditoría y usuarios de la Junta.'
+      : '<strong class="text-[#b80000]">Vista habilitada para tu cargo:</strong> Acceso a módulos asignados de la Junta APAFA.';
 
-    const mapaTarjetas = {
-      padron: document.getElementById('cardPadron'),
-      asistencia: document.getElementById('cardAsistencia'),
-      carnets: document.getElementById('cardCarnets'),
-      finanzas: document.getElementById('cardFinanzas'),
-      fiscalizacion: document.getElementById('cardFiscalizacion')
-    };
+    if (rolesConTarjeta06.includes(rolActual)) {
+      document.getElementById('cardReportesVotacion')?.classList.remove('hidden');
+    }
 
-    Object.entries(mapaTarjetas).forEach(([clave, el]) => {
-      if (!el) return;
-      el.classList.toggle('hidden', !cfg.modulos.includes(clave));
-    });
+    if (esAdminOFiscal) {
+      document.getElementById('secUsuariosJunta')?.classList.remove('hidden');
+      await cargarUsuariosJunta();
+    }
 
-    if (cfg.descFinanzas) document.getElementById('descFinanzas').textContent = cfg.descFinanzas;
-    if (cfg.descAsistencia) document.getElementById('descAsistencia').textContent = cfg.descAsistencia;
-
-    let usuariosCache = [];
-
-    async function cargarUsuariosApafa() {
+    async function cargarUsuariosJunta() {
+      const tbody = document.getElementById('tablaUsuariosJunta');
       const { data, error } = await supabase
         .from('apafa_usuarios')
         .select('id, nombre, usuario, rol, activo')
-        .order('creado_en', { ascending: true });
+        .order('nombre', { ascending: true });
 
       if (error) {
-        alert('Error al cargar usuarios: ' + error.message);
+        tbody.innerHTML = `<tr><td colspan="5" class="py-3 px-3 text-red-700">${error.message}</td></tr>`;
         return;
       }
 
-      usuariosCache = data || [];
-
-      if (usuariosCache.length === 0) {
-        tablaUsuariosApafa.innerHTML = `
-          <tr>
-            <td colspan="5" class="py-5 px-3 text-center text-slate-500">
-              No hay usuarios registrados en <code>apafa_usuarios</code> todavía.
-            </td>
-          </tr>
-        `;
+      const lista = data || [];
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-3 px-3 text-slate-500">Sin usuarios registrados.</td></tr>`;
         return;
       }
 
-      tablaUsuariosApafa.innerHTML = usuariosCache.map((u) => `
-        <tr class="hover:bg-red-50/60 transition">
-          <td class="py-2.5 px-3 font-medium">${u.nombre}</td>
-          <td class="py-2.5 px-3">${u.usuario}</td>
-          <td class="py-2.5 px-3 font-extrabold text-[#c80000]">${u.rol}</td>
+      tbody.innerHTML = lista.map((u) => `
+        <tr>
+          <td class="py-2.5 px-3 font-medium">${u.nombre || '—'}</td>
+          <td class="py-2.5 px-3 font-mono text-xs">${u.usuario || '—'}</td>
+          <td class="py-2.5 px-3 font-bold text-[#b80000]">${u.rol || '—'}</td>
           <td class="py-2.5 px-3">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
-              ${u.activo ? 'Activo' : 'Inactivo'}
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${u.activo !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+              ${u.activo !== false ? 'Activo' : 'Inactivo'}
             </span>
           </td>
-          <td class="py-2.5 px-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                data-id="${u.id}"
-                class="btnEditarUsuario px-2.5 py-1 rounded-lg bg-yellow-100 text-[#9e0000] border border-yellow-300 hover:bg-yellow-200 text-xs font-bold cursor-pointer"
-              >
-                Modificar
-              </button>
-              <button
-                type="button"
-                data-id="${u.id}"
-                data-activo="${!u.activo}"
-                class="btnToggleUsuario px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 text-xs font-bold cursor-pointer"
-              >
-                ${u.activo ? 'Desactivar' : 'Activar'}
-              </button>
-              <button
-                type="button"
-                data-id="${u.id}"
-                data-nombre="${u.nombre}"
-                class="btnEliminarUsuario px-2.5 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-bold cursor-pointer"
-              >
-                Eliminar
-              </button>
-            </div>
+          <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+            <button
+              type="button"
+              data-accion="editar"
+              data-id="${u.id}"
+              class="bg-yellow-300 hover:bg-yellow-400 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer"
+            >
+              Modificar
+            </button>
+            <button
+              type="button"
+              data-accion="toggle"
+              data-id="${u.id}"
+              data-activo="${u.activo !== false}"
+              class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer"
+            >
+              ${u.activo !== false ? 'Desactivar' : 'Activar'}
+            </button>
+            <button
+              type="button"
+              data-accion="eliminar"
+              data-id="${u.id}"
+              class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer"
+            >
+              Eliminar
+            </button>
           </td>
         </tr>
       `).join('');
 
-      tablaUsuariosApafa.querySelectorAll('.btnEditarUsuario').forEach((btn) => {
-        btn.addEventListener('click', () => abrirModalEditar(btn.dataset.id));
-      });
-
-      tablaUsuariosApafa.querySelectorAll('.btnToggleUsuario').forEach((btn) => {
+      tbody.querySelectorAll('button[data-accion]').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          const activo = btn.dataset.activo === 'true';
-          const { error: errUpd } = await supabase
-            .from('apafa_usuarios')
-            .update({ activo })
-            .eq('id', btn.dataset.id);
+          const accion = btn.dataset.accion;
+          const id = btn.dataset.id;
+          const msg = document.getElementById('usrMensaje');
 
-          if (errUpd) {
-            alert('Error al cambiar estado: ' + errUpd.message);
+          if (accion === 'editar') {
+            const item = lista.find((x) => String(x.id) === String(id));
+            if (!item) return;
+            document.getElementById('usrId').value = item.id;
+            document.getElementById('usrNombre').value = item.nombre || '';
+            document.getElementById('usrUsuario').value = item.usuario || '';
+            document.getElementById('usrRol').value = item.rol || 'directiva';
+            document.getElementById('usrPin').value = '';
+            msg.textContent = 'Editando usuario seleccionado. Guarda para aplicar cambios.';
             return;
           }
-          await cargarUsuariosApafa();
+
+          if (accion === 'toggle') {
+            const activoActual = btn.dataset.activo === 'true';
+            const { error: errT } = await supabase
+              .from('apafa_usuarios')
+              .update({ activo: !activoActual })
+              .eq('id', id);
+            msg.textContent = errT ? errT.message : 'Estado actualizado.';
+            await cargarUsuariosJunta();
+            return;
+          }
+
+          if (accion === 'eliminar') {
+            if (!confirm('¿Eliminar este usuario de la Junta?')) return;
+            const { error: errD } = await supabase
+              .from('apafa_usuarios')
+              .delete()
+              .eq('id', id);
+            msg.textContent = errD ? errD.message : 'Usuario eliminado.';
+            await cargarUsuariosJunta();
+          }
         });
       });
-
-      tablaUsuariosApafa.querySelectorAll('.btnEliminarUsuario').forEach((btn) => {
-        btn.addEventListener('click', () => eliminarUsuario(btn.dataset.id, btn.dataset.nombre));
-      });
     }
 
-    function abrirModalEditar(id) {
-      const u = usuariosCache.find((item) => String(item.id) === String(id));
-      if (!u) return;
-
-      document.getElementById('editUserId').value = u.id;
-      document.getElementById('editNombre').value = u.nombre;
-      document.getElementById('editUsuario').value = u.usuario;
-      document.getElementById('editPin').value = '';
-      document.getElementById('editRol').value = u.rol;
-      document.getElementById('editActivo').value = String(Boolean(u.activo));
-
-      const modal = document.getElementById('modalEditarUsuario');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    document.getElementById('cancelarEditarUsuario').addEventListener('click', () => {
-      const modal = document.getElementById('modalEditarUsuario');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    });
-
-    document.getElementById('formEditarUsuario').addEventListener('submit', async (e) => {
+    document.getElementById('formUsuarioJunta')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = document.getElementById('editUserId').value;
-      const nombre = document.getElementById('editNombre').value.trim();
-      const usuarioLogin = document.getElementById('editUsuario').value.trim().toLowerCase();
-      const pin = document.getElementById('editPin').value.trim();
-      const rol = document.getElementById('editRol').value;
-      const activo = document.getElementById('editActivo').value === 'true';
-
-      const payload = { nombre, usuario: usuarioLogin, rol, activo };
+      const msg = document.getElementById('usrMensaje');
+      const id = document.getElementById('usrId').value.trim();
+      const payload = {
+        nombre: document.getElementById('usrNombre').value.trim(),
+        usuario: document.getElementById('usrUsuario').value.trim(),
+        rol: document.getElementById('usrRol').value,
+        activo: true
+      };
+      const pin = document.getElementById('usrPin').value.trim();
       if (pin) payload.pin = pin;
 
-      const { error } = await supabase
-        .from('apafa_usuarios')
-        .update(payload)
-        .eq('id', id);
+      const res = id
+        ? await supabase.from('apafa_usuarios').update(payload).eq('id', id)
+        : await supabase.from('apafa_usuarios').insert(payload);
 
-      if (error) {
-        alert('Error al modificar usuario: ' + error.message);
+      if (res.error) {
+        msg.textContent = 'Error: ' + res.error.message;
         return;
       }
 
-      const modal = document.getElementById('modalEditarUsuario');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      await cargarUsuariosApafa();
-      alert('Usuario actualizado.');
+      document.getElementById('formUsuarioJunta').reset();
+      document.getElementById('usrId').value = '';
+      msg.textContent = id ? 'Usuario actualizado.' : 'Usuario agregado.';
+      await cargarUsuariosJunta();
     });
-
-    async function eliminarUsuario(id, nombre) {
-      if (!confirm(`¿Eliminar a "${nombre}" de apafa_usuarios?`)) return;
-
-      const { error } = await supabase
-        .from('apafa_usuarios')
-        .delete()
-        .eq('id', id);
-
-      if (error) {
-        alert('Error al eliminar usuario: ' + error.message);
-        return;
-      }
-      await cargarUsuariosApafa();
-    }
-
-    document.getElementById('formUsuarioApafa')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btnGuardar = document.getElementById('btnGuardarUsuario');
-      btnGuardar.disabled = true;
-
-      try {
-        const payload = {
-          nombre: document.getElementById('uNombre').value.trim(),
-          usuario: document.getElementById('uUsuario').value.trim().toLowerCase(),
-          pin: document.getElementById('uPin').value.trim(),
-          rol: document.getElementById('uCargo').value,
-          activo: true
-        };
-
-        const { error } = await supabase
-          .from('apafa_usuarios')
-          .upsert(payload, { onConflict: 'usuario' });
-
-        if (error) throw new Error('Error al guardar usuario: ' + error.message);
-
-        e.target.reset();
-        await cargarUsuariosApafa();
-        alert('Usuario guardado en apafa_usuarios.');
-      } catch (err) {
-        alert(err.message || 'No se pudo guardar el usuario.');
-      } finally {
-        btnGuardar.disabled = false;
-      }
-    });
-
-    if (rol === 'admin') {
-      secUsuariosApafa.classList.remove('hidden');
-      await cargarUsuariosApafa();
-    }
   </script>
 </body>
 </html>
