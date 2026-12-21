@@ -315,7 +315,7 @@
           gradoSeccion: aulasResumen || principal.aula,
           hijos,
           apoderado: p.apellidos_nombres || '—',
-          dni: p.dni || '',
+          dni: String(p.dni || '').trim(),
           pinVoto: p.pin_voto || '----',
           seg: codigoSeguridad(p.dni, idx)
         };
@@ -370,7 +370,7 @@
           <div class="franja-pie px-2.5 py-1 flex items-center justify-between gap-1.5 text-[6.5px]">
             <div class="leading-tight min-w-0">
               <div class="truncate"><strong>Apod.:</strong> ${r.apoderado}</div>
-              <div><strong>DNI:</strong> <span class="font-mono font-black text-[#b80000] text-[7px]">${r.dni}</span></div>
+              <div><strong>DNI:</strong> <span class="font-mono font-black text-[#b80000] text-[7px]">${r.dni || '—'}</span></div>
             </div>
             <span class="badge-amarillo font-mono font-black px-1.5 py-0.5 rounded shrink-0 text-[5.8px]">${r.seg}</span>
           </div>
@@ -487,6 +487,7 @@
       cont.innerHTML = hojas.join('');
 
       qrsPendientes.forEach(({ dni, qrKey }) => {
+        if (!dni) return;
         const el = document.getElementById(`qr-${qrKey}`);
         if (!el) return;
         new QRCode(el, {
