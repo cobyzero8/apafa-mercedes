@@ -166,6 +166,13 @@
     const panelCaja = document.getElementById('panelCaja');
     const buscarAuditoria = document.getElementById('buscarAuditoria');
 
+    function etiquetaEstadoAuditoria(estado) {
+      const e = String(estado || '').toLowerCase();
+      if (e === 'falto' || e === 'falta' || e === 'ausente') return 'Faltó';
+      if (e === 'asistio' || e === 'presente' || e === 'tardanza') return 'Asistió';
+      return estado || '—';
+    }
+
     function cambiarVista(vista) {
       vistaActiva = vista;
       const esAsis = vista === 'asistencias';
@@ -259,12 +266,14 @@
               const operador = r.escaneado_por_nombre
                 ? `${r.escaneado_por_nombre} (${r.escaneado_por_rol || 'cargo'})`
                 : (r.escaneado_por_usuario || '—');
+              const etEstado = etiquetaEstadoAuditoria(r.estado);
+              const clsEstado = etEstado === 'Faltó' ? 'text-red-700' : 'text-emerald-700';
               return `
                 <tr class="hover:bg-red-50/50">
                   <td class="py-2 px-3">${r.evento?.titulo || '—'}</td>
                   <td class="py-2 px-3 font-medium">${r.padre?.apellidos_nombres || '—'}</td>
                   <td class="py-2 px-3 text-xs">${r.dni_carnet || r.padre?.dni || '—'} · ${r.codigo_qr || ''}</td>
-                  <td class="py-2 px-3 font-bold text-[#b80000] uppercase">${r.estado || '—'}</td>
+                  <td class="py-2 px-3 font-bold ${clsEstado} uppercase">${etEstado}</td>
                   <td class="py-2 px-3 whitespace-nowrap text-xs">${hora}</td>
                   <td class="py-2 px-3 text-xs text-slate-700">${operador}</td>
                 </tr>
