@@ -22,6 +22,16 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+    @media screen and (max-width: 768px) {
+      #contenedorHojas {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 12px;
+      }
+      .hoja-a4 {
+        margin: 0 !important;
+      }
+    }
     .grid-carnets {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -142,14 +152,12 @@
       justify-content: center;
       overflow: hidden;
     }
-    .qr-box > img {
-      display: block;
+    .qr-box > img,
+    .qr-box > canvas {
+      display: block !important;
       width: 100% !important;
       height: 100% !important;
       max-width: none !important;
-    }
-    .qr-box > canvas {
-      display: none !important;
     }
     @media print {
       * {
