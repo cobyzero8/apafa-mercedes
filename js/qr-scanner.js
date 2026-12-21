@@ -1,9 +1,15 @@
-import { Html5Qrcode } from 'https://esm.sh/html5-qrcode@2.3.8';
-
 export function extraerDniDeQr(textoQr) {
   const limpio = String(textoQr || '').trim().toUpperCase();
   const match = limpio.match(/(\d{8})/);
   return match ? match[1] : null;
+}
+
+async function obtenerClaseHtml5Qrcode() {
+  if (typeof window !== 'undefined' && window.Html5Qrcode) {
+    return window.Html5Qrcode;
+  }
+  const mod = await import('https://esm.sh/html5-qrcode@2.3.8');
+  return mod.Html5Qrcode;
 }
 
 export class EscanerQrMovil {
@@ -11,7 +17,7 @@ export class EscanerQrMovil {
     this.contenedorId = contenedorId;
     this.alEscanear = alEscanear;
     this.alError = alError;
-    this.scanner = new Html5Qrcode(contenedorId);
+    this.scanner = null;
     this.activo = false;
     this.ultimoCodigo = '';
     this.ultimoTiempo = 0;
@@ -19,6 +25,10 @@ export class EscanerQrMovil {
 
   async iniciar() {
     if (this.activo) return;
+    const Html5QrcodeCls = await obtenerClaseHtml5Qrcode();
+    if (!this.scanner) {
+      this.scanner = new Html5QrcodeCls(this.contenedorId);
+    }
     await this.scanner.start(
       { facingMode: 'environment' },
       { fps: 15, qrbox: { width: 230, height: 230 }, aspectRatio: 1.0 },
@@ -35,7 +45,7 @@ export class EscanerQrMovil {
   }
 
   async detener() {
-    if (!this.activo) return;
+    if (!this.activo || !this.scanner) return;
     try {
       await this.scanner.stop();
       await this.scanner.clear();
