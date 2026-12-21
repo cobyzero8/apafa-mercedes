@@ -195,15 +195,21 @@
         { data: padres },
         { data: ests },
         { data: asistencias },
-        { data: votos },
-        { data: pagos }
+        { data: votos }
       ] = await Promise.all([
         supabase.from('apafa_padres').select('id, dni, apellidos_nombres'),
         supabase.from('apafa_estudiantes').select('padre_id, nombre_completo, grado_seccion'),
         supabase.from('apafa_asistencias').select('padre_id, hora_entrada').eq('evento_id', vot.evento_id).not('hora_entrada', 'is', null),
-        supabase.from('apafa_votos').select('padre_id, opcion').eq('votacion_id', vot.id),
-        supabase.from('apafa_pagos').select('padre_id, saldo_pendiente').then((res) => res).catch(() => ({ data: [] }))
+        supabase.from('apafa_votos').select('padre_id, opcion').eq('votacion_id', vot.id)
       ]);
+
+      let pagos = [];
+      try {
+        const resPagos = await supabase.from('apafa_pagos').select('padre_id, saldo_pendiente');
+        if (!resPagos.error) pagos = resPagos.data || [];
+      } catch (_) {
+        pagos = [];
+      }
 
       const habilitadosSet = new Set((asistencias || []).map((a) => a.padre_id));
       const votoMap = new Map((votos || []).map((v) => [v.padre_id, v.opcion]));
