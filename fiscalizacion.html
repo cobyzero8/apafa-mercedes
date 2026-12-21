@@ -66,7 +66,7 @@
         <div id="kpiSaldoCaja" class="text-2xl font-extrabold text-emerald-700 mt-1">S/ 0.00</div>
       </div>
       <div class="mercedes-card p-4 border-l-4 border-slate-700">
-        <div class="text-[11px] font-bold text-slate-500 uppercase">Multas Calc. (S/ 50)</div>
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Multas Cobradas</div>
         <div id="kpiMultas" class="text-2xl font-extrabold text-slate-900 mt-1">S/ 0.00</div>
       </div>
     </section>
@@ -147,6 +147,7 @@
   <script type="module">
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
+    import { formatearSoles, calcularTotalesCaja } from './js/finanzas.js';
 
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
@@ -154,8 +155,6 @@
     document.getElementById('infoUsuario').textContent =
       `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
-
-    const fmtSoles = (n) => `S/ ${Number(n || 0).toFixed(2)}`;
 
     let asistenciasAud = [];
     let cajaAud = [];
@@ -190,7 +189,7 @@
     document.getElementById('btnImprimir').addEventListener('click', () => window.print());
 
     async function cargarAuditoria() {
-      const [resPadres, resEventos, resAsis, resCaja] = await Promise.all([
+      const [resPadres, resEventos, resAsis, resCaja, resTotalesCaja] = await Promise.all([
         supabase.from('apafa_padres').select('id', { count: 'exact', head: true }),
         supabase.from('apafa_eventos').select('id, titulo, fecha, habilitada'),
         supabase
@@ -207,7 +206,10 @@
           .from('apafa_movimientos_caja')
           .select('*')
           .order('fecha', { ascending: false })
-          .limit(300)
+          .limit(300),
+        supabase
+          .from('apafa_movimientos_caja')
+          .select('tipo, categoria, monto')
       ]);
 
       const eventos = resEventos.data || [];
@@ -215,21 +217,17 @@
       asistenciasAud = resAsis.data || [];
       cajaAud = resCaja.data || [];
 
-      let ing = 0;
-      let egr = 0;
-      for (const m of cajaAud) {
-        if (m.tipo === 'ingreso') ing += Number(m.monto || 0);
-        else egr += Number(m.monto || 0);
-      }
+      const todosMov = resTotalesCaja.data || cajaAud;
+      const { saldo } = calcularTotalesCaja(todosMov);
 
-      const faltas = asistenciasAud.filter((a) =>
-        ['falta', 'ausente'].includes(String(a.estado || '').toLowerCase())
-      ).length;
+      const multasCobradas = todosMov
+        .filter((m) => m.tipo === 'ingreso' && String(m.categoria || '').toLowerCase() === 'multa')
+        .reduce((acc, m) => acc + Number(m.monto || 0), 0);
 
       document.getElementById('kpiPadres').textContent = resPadres.count ?? 0;
       document.getElementById('kpiReuniones').textContent = `${eventos.length} (${abiertas})`;
-      document.getElementById('kpiSaldoCaja').textContent = fmtSoles(ing - egr);
-      document.getElementById('kpiMultas').textContent = fmtSoles(faltas * 50);
+      document.getElementById('kpiSaldoCaja').textContent = formatearSoles(saldo);
+      document.getElementById('kpiMultas').textContent = formatearSoles(multasCobradas);
 
       renderTablas();
     }
@@ -294,7 +292,7 @@
                   <td class="py-2 px-3 uppercase text-xs font-bold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">${m.tipo}</td>
                   <td class="py-2 px-3 font-medium">${m.concepto || '—'}</td>
                   <td class="py-2 px-3">${m.nro_recibo || '—'}</td>
-                  <td class="py-2 px-3 text-right font-extrabold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">${fmtSoles(m.monto)}</td>
+                  <td class="py-2 px-3 text-right font-extrabold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">${formatearSoles(m.monto)}</td>
                   <td class="py-2 px-3 text-xs text-slate-700">${resp}</td>
                 </tr>
               `;
