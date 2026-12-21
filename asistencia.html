@@ -70,7 +70,7 @@
     <section id="secCrearEvento" class="mercedes-card p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-extrabold text-[#b80000] text-base">Nueva Asamblea / Faena / Reunión</h2>
-        <span class="text-xs font-semibold text-slate-600">Tolerancia automática: +15 min</span>
+        <span class="text-xs font-semibold text-slate-600">Tolerancia automática: +30 min (cierre de puerta)</span>
       </div>
       <form id="formEvento" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
         <input
@@ -165,9 +165,43 @@
         </div>
       </div>
 
-      <p id="estadoEvento" class="text-xs font-bold text-slate-600">
-        Ninguna reunión seleccionada.
-      </p>
+      <!-- Barra de acciones rápidas: aviso de cierre y lista de faltas por docente -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-yellow-300 rounded-xl p-3">
+        <p id="estadoEvento" class="text-xs font-bold text-slate-700">
+          Ninguna reunión seleccionada.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="btnAbrirModalFaltas"
+            type="button"
+            class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3 py-2 cursor-pointer"
+          >
+            Faltas por docente (WhatsApp)
+          </button>
+          <button
+            id="btnAvisoCierreWa"
+            type="button"
+            class="hidden rounded-xl bg-red-700 hover:bg-red-800 text-yellow-200 text-xs font-extrabold px-3 py-2 border border-yellow-400 cursor-pointer"
+          >
+            Avisar cierre de puerta (WA)
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner cuando vence la tolerancia de 30 min -->
+      <div
+        id="bannerCierrePuerta"
+        class="hidden rounded-2xl bg-red-700 text-white border-2 border-yellow-400 px-4 py-3 text-xs sm:text-sm font-extrabold flex flex-wrap items-center justify-between gap-2"
+      >
+        <span>Puerta cerrada: se cumplió la tolerancia de 30 minutos. No se permiten nuevos ingresos.</span>
+        <button
+          id="btnAvisoCierreBanner"
+          type="button"
+          class="bg-yellow-400 text-[#7a0000] px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer"
+        >
+          Enviar aviso por WhatsApp
+        </button>
+      </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-5 space-y-3">
@@ -289,9 +323,82 @@
     </div>
   </div>
 
+  <!-- Modal Faltas por Docente (Copiar / WhatsApp) -->
+  <div id="modalFaltas" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 max-w-lg w-full border-2 border-emerald-500 shadow-2xl space-y-4">
+      <div>
+        <h3 class="font-extrabold text-emerald-800 text-base">Lista de Inasistencias para Docente</h3>
+        <p class="text-xs text-slate-600 mt-1">
+          Genera el texto consolidado con los padres que <strong>no asistieron</strong> en el aula elegida para compartirlo con su docente.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Grado</label>
+          <select id="faltaGrado" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="1">1.° Grado</option>
+            <option value="2">2.° Grado</option>
+            <option value="3">3.° Grado</option>
+            <option value="4">4.° Grado</option>
+            <option value="5">5.° Grado</option>
+            <option value="6">6.° Grado</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Sección</label>
+          <select id="faltaSeccion" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="A">Sección A</option>
+            <option value="B">Sección B</option>
+            <option value="C">Sección C</option>
+            <option value="D">Sección D</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Cel. Docente (opc.)</label>
+          <input id="faltaCelDocente" type="tel" placeholder="9XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <textarea
+        id="textoFaltasDocente"
+        rows="9"
+        readonly
+        class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono bg-slate-50"
+      ></textarea>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="btnCerrarModalFaltas"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+        >
+          Cerrar
+        </button>
+        <button
+          id="btnCopiarFaltas"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-slate-900 text-yellow-300 text-sm font-extrabold cursor-pointer"
+        >
+          Copiar texto
+        </button>
+        <button
+          id="btnEnviarWaDocente"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold cursor-pointer"
+        >
+          Abrir WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
+
+    const TOLERANCIA_MIN = 30;
+    const MONTO_MULTA_DEFECTO = 'S/ 50.00';
 
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
@@ -318,6 +425,8 @@
     const tablaAsistencias = document.getElementById('tablaAsistencias');
     const mensajeScan = document.getElementById('mensajeScan');
     const selectTramo = document.getElementById('selectTramo');
+    const bannerCierrePuerta = document.getElementById('bannerCierrePuerta');
+    const btnAvisoCierreWa = document.getElementById('btnAvisoCierreWa');
 
     const toastScan = document.getElementById('toastScan');
     const toastInner = document.getElementById('toastInner');
@@ -453,9 +562,9 @@
       return `${hh}:${mm}:00`;
     }
 
-    function sumarMinutosHora(horaStr = '08:00', minutos = 15) {
+    function sumarMinutosHora(horaStr = '08:00', minutos = TOLERANCIA_MIN) {
       const base = horaATextoMinutos(horaStr);
-      if (base === null) return '08:15:00';
+      if (base === null) return '08:30:00';
       return minutosAHoraTexto(base + minutos);
     }
 
@@ -466,7 +575,7 @@
     function obtenerToleranciaEvento(ev) {
       const base = obtenerHoraBaseEvento(ev);
       const minBase = horaATextoMinutos(base);
-      if (minBase !== null) return minutosAHoraTexto(minBase + 15);
+      if (minBase !== null) return minutosAHoraTexto(minBase + TOLERANCIA_MIN);
       if (ev?.hora_tolerancia) {
         const minTol = horaATextoMinutos(ev.hora_tolerancia);
         if (minTol !== null) return minutosAHoraTexto(minTol);
@@ -474,14 +583,28 @@
       return null;
     }
 
+    function puertaCerradaPorTolerancia(ev) {
+      if (!ev) return false;
+      const tolStr = obtenerToleranciaEvento(ev);
+      const minTol = horaATextoMinutos(tolStr);
+      if (minTol === null) return false;
+      const ahora = new Date();
+      const hoy = ahora.toISOString().slice(0, 10);
+      if (ev.fecha && ev.fecha > hoy) return false;
+      if (ev.fecha && ev.fecha < hoy) return true;
+      const minActual = ahora.getHours() * 60 + ahora.getMinutes();
+      return minActual > minTol;
+    }
+
     function formatearHora(iso) {
       if (!iso) return '—';
       return new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function capitalizarEstado(estado) {
-      if (!estado) return '—';
-      return String(estado).charAt(0).toUpperCase() + String(estado).slice(1).toLowerCase();
+    function etiquetaEstado(estado) {
+      const e = String(estado || '').toLowerCase();
+      if (e === 'falto' || e === 'falta' || e === 'ausente') return 'Faltó';
+      return 'Asistió';
     }
 
     function etiquetaTipo(tipo) {
@@ -494,10 +617,18 @@
       return mapa[tipo] || tipo || 'Reunión';
     }
 
+    function abrirWhatsApp(numero, mensaje) {
+      const tel = String(numero || '').replace(/\D/g, '');
+      const url = tel
+        ? `https://wa.me/${tel.startsWith('51') ? tel : '51' + tel}?text=${encodeURIComponent(mensaje)}`
+        : `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
     async function cargarEstudiantesMapa() {
       const { data, error } = await supabase
         .from('apafa_estudiantes')
-        .select('padre_id, nivel, grado_seccion');
+        .select('padre_id, nivel, grado_seccion, nombre_completo');
 
       if (error || !data) return;
 
@@ -510,7 +641,8 @@
           nivel: est.nivel || 'Primaria',
           grado: parsed.grado,
           seccion: parsed.seccion,
-          etiqueta: est.grado_seccion || parsed.etiqueta
+          etiqueta: est.grado_seccion || parsed.etiqueta,
+          nombre: est.nombre_completo || ''
         });
         estudiantesPorPadre.set(String(est.padre_id), arr);
       });
@@ -572,19 +704,44 @@
       if (!eventoActual) {
         estadoEvento.textContent = 'Ninguna reunión seleccionada.';
         btnToggleHabilitada.textContent = 'Habilitar reunión';
+        bannerCierrePuerta.classList.add('hidden');
+        btnAvisoCierreWa.classList.add('hidden');
         return;
       }
       const base = obtenerHoraBaseEvento(eventoActual);
       const tol = obtenerToleranciaEvento(eventoActual);
       const inicioTxt = base ? String(base).slice(0, 5) : '—';
       const tolTxt = tol ? String(tol).slice(0, 5) : '—';
+      const vencido = puertaCerradaPorTolerancia(eventoActual);
 
       estadoEvento.innerHTML = eventoActual.habilitada
-        ? `Estado: <span class="text-emerald-700 font-extrabold">HABILITADA</span> · Inicio: ${inicioTxt} · Tolerancia (+15m): ${tolTxt} · Auditoría activa: ${etiquetaAuditoria}`
-        : `Estado: <span class="text-red-700 font-extrabold">CERRADA (no se puede escanear)</span> · Inicio: ${inicioTxt} · Tolerancia (+15m): ${tolTxt}`;
+        ? (vencido
+            ? `Estado: <span class="text-red-700 font-extrabold">PUERTA CERRADA (+30m vencidos)</span> · Inicio: ${inicioTxt} · Límite: ${tolTxt}`
+            : `Estado: <span class="text-emerald-700 font-extrabold">HABILITADA</span> · Inicio: ${inicioTxt} · Cierre (+30m): ${tolTxt} · Auditoría: ${etiquetaAuditoria}`)
+        : `Estado: <span class="text-red-700 font-extrabold">CERRADA</span> · Inicio: ${inicioTxt} · Cierre (+30m): ${tolTxt}`;
 
       btnToggleHabilitada.textContent = eventoActual.habilitada ? 'Cerrar reunión' : 'Habilitar reunión';
+      bannerCierrePuerta.classList.toggle('hidden', !vencido);
+      btnAvisoCierreWa.classList.toggle('hidden', !vencido);
     }
+
+    setInterval(actualizarEstadoEvento, 30000);
+
+    function enviarAvisoCierreWa() {
+      if (!eventoActual) return;
+      const base = String(obtenerHoraBaseEvento(eventoActual) || '—').slice(0, 5);
+      const tol = String(obtenerToleranciaEvento(eventoActual) || '—').slice(0, 5);
+      const msg =
+        `*AVISO DE CIERRE DE PUERTA · APAFA MERCEDES*\n` +
+        `Reunión: ${eventoActual.titulo}\n` +
+        `Fecha: ${eventoActual.fecha}\n` +
+        `Inicio: ${base} | Cierre (+30 min): ${tol}\n` +
+        `Estado: Se cerró el registro de ingreso. Asistentes registrados hasta el momento: ${asistencias.length}.`;
+      abrirWhatsApp('', msg);
+    }
+
+    btnAvisoCierreWa.addEventListener('click', enviarAvisoCierreWa);
+    document.getElementById('btnAvisoCierreBanner').addEventListener('click', enviarAvisoCierreWa);
 
     async function cargarAsistencias() {
       if (!eventoActual) {
@@ -654,6 +811,8 @@
       tablaAsistencias.innerHTML = asistencias.map((a) => {
         const aulas = obtenerAulasDeAsistencia(a);
         const aulaTxt = aulas.length ? aulas.map((x) => x.etiqueta).join(', ') : '—';
+        const etEstado = etiquetaEstado(a.estado);
+        const clsEstado = etEstado === 'Faltó' ? 'text-red-700' : 'text-emerald-700';
         return `
           <tr class="hover:bg-red-50/60">
             <td class="py-2 px-3 font-medium">${a.padre?.apellidos_nombres || '—'}</td>
@@ -661,7 +820,7 @@
             <td class="py-2 px-3 font-semibold text-slate-700">${aulaTxt}</td>
             <td class="py-2 px-3">${formatearHora(a.hora_entrada)}</td>
             <td class="py-2 px-3">${formatearHora(a.hora_salida)}</td>
-            <td class="py-2 px-3 font-bold text-[#c80000]">${capitalizarEstado(a.estado)}</td>
+            <td class="py-2 px-3 font-bold ${clsEstado}">${etEstado}</td>
             <td class="py-2 px-3 text-xs text-slate-600">${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})</td>
           </tr>
         `;
@@ -684,7 +843,7 @@
           fecha,
           tipo,
           hora_inicio: `${hora}:00`,
-          hora_tolerancia: sumarMinutosHora(hora, 15),
+          hora_tolerancia: sumarMinutosHora(hora, TOLERANCIA_MIN),
           habilitada: false
         })
         .select()
@@ -697,7 +856,7 @@
 
       document.getElementById('evTitulo').value = '';
       await cargarEventos(data.id);
-      alert('Reunión creada (cerrada por defecto). Habilítala cuando inicie el escaneo.');
+      alert('Reunión creada (tolerancia +30 min). Habilítala cuando inicie el escaneo.');
     });
 
     selectEvento.addEventListener('change', async () => {
@@ -742,6 +901,14 @@
         return;
       }
 
+      const tramo = selectTramo.value;
+
+      if (tramo === 'Entrada' && puertaCerradaPorTolerancia(eventoActual)) {
+        actualizarEstadoEvento();
+        mostrarAviso('err', 'Puerta cerrada (+30 min)', 'Se venció la tolerancia de 30 minutos para registrar ingreso.');
+        return;
+      }
+
       const ahoraMs = Date.now();
       if (limpio === ultimoCodigo && ahoraMs - ultimoTiempo < 1800) return;
       ultimoCodigo = limpio;
@@ -760,12 +927,10 @@
         return;
       }
 
-      await cargarEstudiantesMapa();
       const aulasPadre = estudiantesPorPadre.get(String(padre.id)) || [];
       const gradoSeccionDetectado = aulasPadre.map((x) => x.etiqueta).filter(Boolean).join(', ') || null;
       const nivelDetectado = aulasPadre[0]?.nivel || null;
 
-      const tramo = selectTramo.value;
       const existente = asistencias.find((a) => String(a.padre_id) === String(padre.id));
       const ahora = new Date();
 
@@ -775,16 +940,11 @@
           return;
         }
 
-        const minActual = ahora.getHours() * 60 + ahora.getMinutes();
-        const tolStr = obtenerToleranciaEvento(eventoActual);
-        const minTol = horaATextoMinutos(tolStr);
-        const estado = (minTol !== null && minActual > minTol) ? 'tardanza' : 'presente';
-
         const payloadBase = {
           evento_id: eventoActual.id,
           padre_id: padre.id,
           hora_entrada: ahora.toISOString(),
-          estado,
+          estado: 'asistio',
           dni_carnet: padre.dni,
           codigo_qr: padre.codigo_qr || `MERCEDES-${padre.dni}`,
           escaneado_por_usuario: userOperador,
@@ -804,14 +964,19 @@
         }
 
         if (errIns) {
-          mostrarAviso('err', 'Error al guardar', 'Error al registrar entrada: ' + errIns.message);
+          const msg = String(errIns.message || '').toLowerCase();
+          if (msg.includes('duplicate') || msg.includes('unique')) {
+            mostrarAviso('warn', 'Duplicado', `${padre.apellidos_nombres} ya fue registrado desde otro equipo.`);
+          } else {
+            mostrarAviso('err', 'Error al guardar', 'Error al registrar entrada: ' + errIns.message);
+          }
           return;
         }
 
         mostrarAviso(
           'ok',
-          'Entrada registrada',
-          `${padre.apellidos_nombres} (${capitalizarEstado(estado)})${gradoSeccionDetectado ? ` · ${gradoSeccionDetectado}` : ''}.`
+          'Asistió',
+          `${padre.apellidos_nombres}${gradoSeccionDetectado ? ` · ${gradoSeccionDetectado}` : ''}.`
         );
         await cargarAsistencias();
         return;
@@ -907,6 +1072,109 @@
       escaneando = false;
     });
 
+    // Modal Faltas por Docente (texto listo para copiar o enviar por WhatsApp)
+    const modalFaltas = document.getElementById('modalFaltas');
+    const faltaGrado = document.getElementById('faltaGrado');
+    const faltaSeccion = document.getElementById('faltaSeccion');
+    const textoFaltasDocente = document.getElementById('textoFaltasDocente');
+
+    async function construirTextoFaltas() {
+      if (!eventoActual) {
+        textoFaltasDocente.value = 'Selecciona una reunión primero.';
+        return;
+      }
+      const g = faltaGrado.value;
+      const s = faltaSeccion.value;
+      const aulaObjetivo = `${g}° ${s}`;
+
+      const [{ data: padres }, { data: ests }] = await Promise.all([
+        supabase.from('apafa_padres').select('id, dni, apellidos_nombres'),
+        supabase.from('apafa_estudiantes').select('padre_id, nombre_completo, grado_seccion')
+      ]);
+
+      const asistieronSet = new Set(
+        asistencias.filter((a) => !!a.hora_entrada).map((a) => String(a.padre_id))
+      );
+
+      const padresMap = new Map((padres || []).map((p) => [String(p.id), p]));
+      const faltaronMap = new Map();
+
+      (ests || []).forEach((est) => {
+        const parsed = parsearGradoSeccion(est.grado_seccion);
+        if (parsed.grado !== g || parsed.seccion !== s) return;
+        const pid = String(est.padre_id);
+        if (asistieronSet.has(pid)) return;
+        const p = padresMap.get(pid);
+        if (!p) return;
+        if (!faltaronMap.has(pid)) {
+          faltaronMap.set(pid, {
+            padre: p.apellidos_nombres || '—',
+            dni: p.dni || '—',
+            hijo: est.nombre_completo || '—'
+          });
+        }
+      });
+
+      const lista = [...faltaronMap.values()].sort((a, b) => a.padre.localeCompare(b.padre, 'es'));
+
+      if (!lista.length) {
+        textoFaltasDocente.value =
+          `APAFA - I.E. Nuestra Sra. de las Mercedes\n` +
+          `Reunión: ${eventoActual.titulo} (${eventoActual.fecha})\n` +
+          `Aula: ${aulaObjetivo}\n\n` +
+          `No se registran inasistencias en esta sección.`;
+        return;
+      }
+
+      const lineas = lista.map((item, idx) =>
+        `${idx + 1}. ${item.padre} (DNI: ${item.dni}) - Est.: ${item.hijo}`
+      );
+
+      textoFaltasDocente.value =
+        `*RELACIÓN DE INASISTENCIAS · APAFA MERCEDES*\n` +
+        `Reunión: ${eventoActual.titulo}\n` +
+        `Fecha: ${eventoActual.fecha}\n` +
+        `Aula: ${aulaObjetivo}\n` +
+        `Total que faltaron: ${lista.length}\n` +
+        `Multa referencial: ${MONTO_MULTA_DEFECTO}\n\n` +
+        lineas.join('\n') +
+        `\n\nPor favor apoyar con el recordatorio correspondiente.`;
+    }
+
+    document.getElementById('btnAbrirModalFaltas').addEventListener('click', async () => {
+      if (!eventoActual) {
+        alert('Selecciona una reunión primero.');
+        return;
+      }
+      await construirTextoFaltas();
+      modalFaltas.classList.remove('hidden');
+      modalFaltas.classList.add('flex');
+    });
+
+    faltaGrado.addEventListener('change', construirTextoFaltas);
+    faltaSeccion.addEventListener('change', construirTextoFaltas);
+
+    document.getElementById('btnCerrarModalFaltas').addEventListener('click', () => {
+      modalFaltas.classList.add('hidden');
+      modalFaltas.classList.remove('flex');
+    });
+
+    document.getElementById('btnCopiarFaltas').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(textoFaltasDocente.value);
+        mostrarAviso('ok', 'Copiado', 'Texto copiado al portapapeles.');
+      } catch (_) {
+        textoFaltasDocente.select();
+        document.execCommand('copy');
+        mostrarAviso('ok', 'Copiado', 'Texto copiado.');
+      }
+    });
+
+    document.getElementById('btnEnviarWaDocente').addEventListener('click', () => {
+      const cel = document.getElementById('faltaCelDocente').value;
+      abrirWhatsApp(cel, textoFaltasDocente.value);
+    });
+
     // PDF 1: Lista general de asistencia de la reunión
     document.getElementById('btnPdfActa').addEventListener('click', () => {
       if (!eventoActual) {
@@ -933,7 +1201,7 @@
             aulas.length ? aulas.map((x) => x.etiqueta).join(', ') : '—',
             formatearHora(a.hora_entrada),
             formatearHora(a.hora_salida),
-            capitalizarEstado(a.estado),
+            etiquetaEstado(a.estado),
             `${a.escaneado_por_nombre || a.escaneado_por_usuario || '—'} (${a.escaneado_por_rol || '—'})`,
             ''
           ];
@@ -943,7 +1211,7 @@
       doc.save(`acta-general-${eventoActual.fecha}.pdf`);
     });
 
-    // Modal PDF 2: Padrón formal de firmas en vertical (sin recuadros, 3 columnas, encabezado solo en hoja 1)
+    // Modal PDF 2: Padrón formal de firmas en vertical
     const modalFirmas = document.getElementById('modalFirmas');
     const resumenAulasModal = document.getElementById('resumenAulasModal');
 
