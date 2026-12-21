@@ -362,12 +362,14 @@
           return true;
         })
         .sort((a, b) => {
+          const gA = parseInt(a.gradoNum || '99', 10);
+          const gB = parseInt(b.gradoNum || '99', 10);
+          if (gA !== gB) return gA - gB;
           if (modoAgrupacion.value === 'seccion') {
-            return a.grado_seccion.localeCompare(b.grado_seccion, 'es') ||
-              a.apellidos_nombres.localeCompare(b.apellidos_nombres, 'es');
+            return String(a.seccion).localeCompare(String(b.seccion), 'es') ||
+              String(a.apellidos_nombres).localeCompare(String(b.apellidos_nombres), 'es');
           }
-          return a.gradoNum.localeCompare(b.gradoNum, 'es') ||
-            a.apellidos_nombres.localeCompare(b.apellidos_nombres, 'es');
+          return String(a.apellidos_nombres).localeCompare(String(b.apellidos_nombres), 'es');
         });
     }
 
@@ -464,7 +466,11 @@
 
       const estudianteId = document.getElementById('editEstudianteId').value;
       const padreId = document.getElementById('editPadreId').value;
-      const dni = document.getElementById('editDni').value.trim();
+      const dni = document.getElementById('editDni').value.replace(/\D/g, '').slice(0, 8);
+      if (dni.length !== 8) {
+        return alert('El DNI debe tener exactamente 8 dígitos.');
+      }
+
       const apellidos_nombres = document.getElementById('editPadreNombre').value.trim().toUpperCase();
       const telefono = document.getElementById('editTelefono').value.trim() || null;
       const nombre_completo = document.getElementById('editEstudianteNombre').value.trim().toUpperCase();
@@ -499,6 +505,7 @@
 
     async function eliminarRegistro(estudianteId, nombreEstudiante) {
       if (!confirm(`¿Eliminar a "${nombreEstudiante}" del padrón de Primaria?`)) return;
+      if (!confirm('Confirma nuevamente: esta acción eliminará el vínculo del estudiante.')) return;
 
       const { error } = await supabase
         .from('apafa_estudiantes')
@@ -541,7 +548,11 @@
       btnGuardar.disabled = true;
 
       try {
-        const dni = document.getElementById('dni').value.trim();
+        const dni = document.getElementById('dni').value.replace(/\D/g, '').slice(0, 8);
+        if (dni.length !== 8) {
+          throw new Error('Ingresa un DNI válido de 8 dígitos.');
+        }
+
         const apellidos_nombres = document.getElementById('apellidosNombres').value.trim().toUpperCase();
         const telefono = document.getElementById('telefono').value.trim() || null;
         const codigo_qr = `MERCEDES-${dni}`;
