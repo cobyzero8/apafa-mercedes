@@ -270,8 +270,8 @@
         : 'Sin estudiante vinculado';
 
       const asist = Array.isArray(data.asistencias) ? data.asistencias : [];
-      const presentes = asist.filter((a) => String(a.estado).toLowerCase() === 'presente').length;
-      const tardanzas = asist.filter((a) => String(a.estado).toLowerCase() === 'tardanza').length;
+      const presentes = asist.filter((a) => String(a.estado || '').toLowerCase() === 'presente').length;
+      const tardanzas = asist.filter((a) => String(a.estado || '').toLowerCase() === 'tardanza').length;
       document.getElementById('resAsistResumen').textContent =
         `${presentes} presente(s) · ${tardanzas} tardanza(s)`;
 
