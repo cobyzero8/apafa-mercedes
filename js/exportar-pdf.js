@@ -117,6 +117,11 @@ export function generarPDFListaActa(evento, asistencias) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
+  const titulo = String(evento?.titulo || 'REUNIÓN').toUpperCase();
+  const fecha = evento?.fecha || '—';
+  const horaInicio = evento?.hora_inicio || '--:--';
+  const tipo = String(evento?.tipo || 'ASAMBLEA').toUpperCase();
+
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(255, 0, 0);
@@ -124,22 +129,25 @@ export function generarPDFListaActa(evento, asistencias) {
 
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(11);
-  doc.text(`LISTA DE ASISTENCIA PARA ACTA: ${evento.titulo.toUpperCase()}`, 105, 23, { align: 'center' });
+  doc.text(`LISTA DE ASISTENCIA PARA ACTA: ${titulo}`, 105, 23, { align: 'center' });
 
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Fecha: ${evento.fecha}   |   Hora inicio: ${evento.hora_inicio}   |   Tipo: ${evento.tipo.toUpperCase()}`, 105, 29, { align: 'center' });
+  doc.text(`Fecha: ${fecha}   |   Hora inicio: ${horaInicio}   |   Tipo: ${tipo}`, 105, 29, { align: 'center' });
 
-  const ordenados = [...asistencias].sort((a, b) =>
-    a.padres.apellidos_nombres.localeCompare(b.padres.apellidos_nombres, 'es')
+  const lista = Array.isArray(asistencias) ? asistencias : [];
+  const ordenados = [...lista].sort((a, b) =>
+    String(a?.padres?.apellidos_nombres || '').localeCompare(String(b?.padres?.apellidos_nombres || ''), 'es')
   );
 
   const filas = ordenados.map((item, index) => [
     index + 1,
-    item.padres.apellidos_nombres,
-    item.padres.dni,
-    item.hora_entrada ? new Date(item.hora_entrada).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : '--:--',
-    item.estado.toUpperCase(),
+    item?.padres?.apellidos_nombres || '—',
+    item?.padres?.dni || '—',
+    item?.hora_entrada
+      ? new Date(item.hora_entrada).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
+      : '--:--',
+    String(item?.estado || '—').toUpperCase(),
     ''
   ]);
 
@@ -176,5 +184,5 @@ export function generarPDFListaActa(evento, asistencias) {
   doc.text('Secretario de Actas', 105, yFinal + 5, { align: 'center' });
   doc.text('Consejo de Vigilancia', 165, yFinal + 5, { align: 'center' });
 
-  doc.save(`Lista_Acta_${evento.fecha}_${evento.titulo.replace(/\s+/g, '_')}.pdf`);
+  doc.save(`Lista_Acta_${fecha}_${titulo.replace(/\s+/g, '_')}.pdf`);
 }
