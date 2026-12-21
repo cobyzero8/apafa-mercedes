@@ -67,7 +67,7 @@
       </div>
     </section>
 
-    <!-- Formulario de registro (Solo Tesorera / Admin) -->
+    <!-- Formulario de registro (Solo Tesorera / Directiva / Admin) -->
     <section id="secFormCaja" class="mercedes-card p-4 sm:p-5 border-2 border-yellow-400 hidden no-print space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-extrabold text-[#b80000] text-sm sm:text-base">
@@ -125,7 +125,7 @@
           id="mConcepto"
           type="text"
           required
-          placeholder="Concepto (ej: Cuota 2026 - Juan Pérez / Compra de plumones)"
+          placeholder="Concepto (ej: Cuota - Juan Pérez / Compra de plumones)"
           class="sm:col-span-9 rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
         />
 
@@ -187,6 +187,7 @@
   <script type="module">
     import { supabase } from './js/config.js';
     import { verificarAcceso, cerrarSesion } from './js/auth.js';
+    import { formatearSoles, calcularTotalesCaja } from './js/finanzas.js';
 
     const usuario = await verificarAcceso();
     if (!usuario) throw new Error('Sin sesión');
@@ -195,7 +196,8 @@
       `${usuario.nombre_completo} (${usuario.email}) — Rol: ${usuario.rol}`;
     document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
 
-    const puedeEditar = ['admin', 'tesorero'].includes(usuario.rol);
+    const rolActual = String(usuario.rol || '').toLowerCase();
+    const puedeEditar = ['admin', 'tesorero', 'directiva'].includes(rolActual);
     if (puedeEditar) {
       document.getElementById('secFormCaja').classList.remove('hidden');
     }
@@ -215,14 +217,19 @@
     const buscarMov = document.getElementById('buscarMov');
     let movimientosCache = [];
 
-    const fmtSoles = (n) => `S/ ${Number(n || 0).toFixed(2)}`;
-
     async function cargarMovimientos() {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('apafa_movimientos_caja')
         .select('*')
         .order('fecha', { ascending: false })
         .order('creado_en', { ascending: false });
+
+      if (error && String(error.message || '').includes('creado_en')) {
+        ({ data, error } = await supabase
+          .from('apafa_movimientos_caja')
+          .select('*')
+          .order('fecha', { ascending: false }));
+      }
 
       if (error) {
         alert('Error al cargar movimientos de caja: ' + error.message);
@@ -237,13 +244,9 @@
       const fTipo = filtroTipo.value;
       const q = buscarMov.value.trim().toLowerCase();
 
-      let totalIng = 0;
-      let totalEgr = 0;
+      const { totalIng, totalEgr, saldo } = calcularTotalesCaja(movimientosCache);
 
       const filtrados = movimientosCache.filter((m) => {
-        if (m.tipo === 'ingreso') totalIng += Number(m.monto || 0);
-        else totalEgr += Number(m.monto || 0);
-
         if (fTipo && m.tipo !== fTipo) return false;
         if (q) {
           const texto = `${m.concepto || ''} ${m.nro_recibo || ''} ${m.categoria || ''}`.toLowerCase();
@@ -252,9 +255,9 @@
         return true;
       });
 
-      document.getElementById('kpiIngresos').textContent = fmtSoles(totalIng);
-      document.getElementById('kpiEgresos').textContent = fmtSoles(totalEgr);
-      document.getElementById('kpiSaldo').textContent = fmtSoles(totalIng - totalEgr);
+      document.getElementById('kpiIngresos').textContent = formatearSoles(totalIng);
+      document.getElementById('kpiEgresos').textContent = formatearSoles(totalEgr);
+      document.getElementById('kpiSaldo').textContent = formatearSoles(saldo);
 
       if (!filtrados.length) {
         tablaCaja.innerHTML = `
@@ -284,7 +287,7 @@
             <td class="py-2.5 px-3 font-medium">${m.concepto || '—'}</td>
             <td class="py-2.5 px-3">${m.nro_recibo || '—'}</td>
             <td class="py-2.5 px-3 text-right font-extrabold ${esIng ? 'text-emerald-700' : 'text-[#b80000]'}">
-              ${esIng ? '+' : '-'} ${fmtSoles(m.monto)}
+              ${esIng ? '+' : '-'} ${formatearSoles(m.monto)}
             </td>
             <td class="py-2.5 px-3 text-xs text-slate-600">${auditor}</td>
             <td class="py-2.5 px-3 no-print">
@@ -306,6 +309,7 @@
         tablaCaja.querySelectorAll('.btnEliminarMov').forEach((btn) => {
           btn.addEventListener('click', async () => {
             if (!confirm('¿Eliminar este movimiento de caja?')) return;
+            if (!confirm('Confirma nuevamente: esta acción borrará el registro del libro de caja.')) return;
             const { error } = await supabase
               .from('apafa_movimientos_caja')
               .delete()
